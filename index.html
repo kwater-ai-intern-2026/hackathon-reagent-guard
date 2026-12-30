@@ -39,8 +39,9 @@
     </div>
     <div class="find sidefind"><label for="sq" class="sr">사업장 검색</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg>
       <button type="button" class="sidefind-btn" id="sideFind" data-act="findopen" aria-label="사업장 검색"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg></button>
-      <input id="sq" type="search" placeholder="사업장 검색" autocomplete="off">
-      <div id="found" hidden></div></div>
+      <div class="cbx"><input id="sq" type="text" role="combobox" aria-expanded="false" aria-controls="sq-list" aria-autocomplete="list" placeholder="사업장 검색" autocomplete="off" data-cb="site">
+        <button type="button" class="cbx-x" aria-label="입력 지우기" tabindex="-1" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <ul class="cbx-list" id="sq-list" role="listbox" aria-label="사업장 목록" hidden></ul></div></div>
     <nav aria-label="관리자" id="navAdm" hidden><h2>관리자</h2>
       <div class="menu"><button data-act="go" data-v="adm_dash"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="8" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="12" width="7" height="8" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg><span class="lb">대시보드</span></button><button data-act="go" data-v="adm_req"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5L19 7"/></svg><span class="lb">구입 승인</span><span class="cnt red" id="reqBadge" hidden></span></button><button data-act="go" data-v="adm_buy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2zM8.5 9h7M8.5 13h7"/></svg><span class="lb">사업장별 구입 이력</span></button><button data-act="go" data-v="adm_stock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></svg><span class="lb">사업장별 약품 현황</span></button><button data-act="go" data-v="adm_users"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.300 3.200-5 6.500-5s5.700 1.700 6.500 5M16 5.500a3.500 3.500 0 0 1 0 6.500M18 15.500c1.700.6 2.900 2 3.500 4.500"/></svg><span class="lb">사용자·발령 관리</span></button></div></nav>
     <nav aria-label="자료" id="navSite"><h2>사업장 자료</h2>
@@ -73,6 +74,7 @@
 <script src="js/lib/stock.js"></script>
 <script src="js/dialogs.js"></script>
 <script src="js/msds-viewer.js"></script>
+<script src="js/lib/combo.js"></script>
 <script src="js/lib/chem-picker.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/main.js"></script>

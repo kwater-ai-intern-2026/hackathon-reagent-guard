@@ -9,7 +9,7 @@ const arrow='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5
 const qLabel=q=>`${num(q.qty)} ${esc(q.unit)}`;
 const empty=(t,s='')=>`<div class="pad" style="text-align:center;padding:40px 20px"><p><b>${t}</b></p>${s?`<p class="dim">${s}</p>`:''}</div>`;
 const hbars=(rows,max)=>`<div class="hbs">${rows.map(([n,v])=>`<div class="hb" title="${esc(n)}: ${v}건"><span>${esc(n)}</span><div class="tr"><i style="width:${max?Math.max(v?3:0,Math.round(v/max*100)):0}%"></i></div><b>${v}<small>건</small></b></div>`).join('')}</div>`;
-const aSel=(k,opts,v,label)=>`<label class="af"><span>${label}</span><select data-adm="${k}">${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+const aSel=(k,opts,v,label)=>`<label class="af"><span>${label}</span><select data-adm="${k}" data-cb>${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
 const siteOpts=rg=>[['','전체 사업장'],...SITES.filter(s=>!rg||s.region===rg).map(s=>[s.id,s.name])];
 const regOpts=()=>[['','전체 유역본부'],...regions().map(r=>[r,r])];
 
@@ -109,7 +109,7 @@ Object.assign(ACT,{
   rej:b=>{const q=db.requests.find(x=>x.id===b.dataset.id);if(!q||q.st!=='pending'){toast('이미 처리된 요청입니다.');return}
     open('구입 반려',`<p><b>${esc(sObj(q.site).name)}</b>의 ${esc(q.name)} ${qLabel(q)} 요청을 반려합니다.</p><div class="form">${fld('note','반려 사유 (요청자에게 보입니다)','','area','w')}</div>`,okBtn('반려'),f=>{if(!f.note)return'반려 사유를 적어 주세요.';done(API.reqDecide(q.id,false,f.note),q.name+' 요청을 반려했습니다.')})},
   usredit:b=>{const u=db.users.find(x=>x.id===b.dataset.id);if(!u)return;
-    open('사용자 정보 수정: '+esc(u.name),`<div class="form">${fld('name','이름',u.name)}<label><span>발령지 (사업장)</span><select name="site">${optSites(u.site)}</select></label></div><p class="dim">현재 발령지: ${esc(sObj(u.site).region)} · ${esc(sObj(u.site).name)}</p>`,okBtn('저장'),f=>{
+    open('사용자 정보 수정: '+esc(u.name),`<div class="form">${fld('name','이름',u.name)}<label><span>발령지 (사업장)</span><select name="site" data-cb>${optSites(u.site)}</select></label></div><p class="dim">현재 발령지: ${esc(sObj(u.site).region)} · ${esc(sObj(u.site).name)}</p>`,okBtn('저장'),f=>{
       if(!f.name)return'이름을 입력하세요.';if(f.name===u.name&&f.site===u.site)return'바뀐 내용이 없습니다.';
       const mv=f.site!==u.site;done(API.userSave(u.id,{name:f.name,site:f.site}),mv?`${f.name} 님을 ${sObj(f.site).name}(으)로 발령했습니다.`:'사용자 정보를 저장했습니다.')})},
   reqnew:()=>{if(!canEdit(S.site))return;

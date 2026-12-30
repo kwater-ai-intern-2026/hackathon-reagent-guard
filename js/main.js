@@ -1,20 +1,22 @@
 /* ===== 6. 누르기와 입력 ===== */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){if(!b.closest('aside')){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)}const side=b.closest('aside')&&b.dataset.act!=='side';if(b.closest('.menu')||side)$('#app').classList.remove('drawer');ACT[b.dataset.act](b);if(b.closest('.menu')||side)sideSync()}if(!e.target.closest('.find'))$('#found').hidden=true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){if(!b.closest('aside')){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)}const side=b.closest('aside')&&b.dataset.act!=='side';if(b.closest('.menu')||side)$('#app').classList.remove('drawer');ACT[b.dataset.act](b);if(b.closest('.menu')||side)sideSync()}});
 document.addEventListener('input',e=>{if(D.open&&e.target.name){const f=D.querySelector('form'),n=e.target.name;if(n.startsWith('n_')&&f._items)$('#msg').value=orderText();if((n==='used'||n==='uu')&&f.elements.used){const r=get(D.querySelector('[data-act=stock]').dataset.id),q=spent(r,+f.elements.used.value||0,f.elements.uu.value),a=$('#aft');a.textContent=q<0?'남은 양보다 많음':num(q)+' '+r.unit;a.className=q<0?'bad':'';$('#bkv').innerHTML=beaker({...r,left:Math.max(q,0),hist:[...r.hist,{d:today(),q:Math.max(q,0)}]},72)}if(n==='place'&&f.elements.to)f.querySelector('[name=to][value=""]').checked=true;
     if(['q','full'].includes(n)&&$('#bkv')){const q=f.elements.q.value,u=+f.elements.full.value;$('#bkv').innerHTML=beaker({left:q,full:Math.max(u,+q),hist:q===''?[]:[{d:today(),q:+q}],unit:'',lead:0,spare:0},72)}}
   if(D.open&&['name','place','kind','s_avoid'].includes(e.target.name)){const k=D.querySelector('[name=kind]');if(e.target.name==='name'&&k&&!k.dataset.set)k.value=guessKind(e.target.value);if(e.target.name==='kind')k.dataset.set='1';mixHint()}if(e.target.id==='q'){S.q=e.target.value;S.filter='all';if(S.use!=='전체 용도'){S.use='전체 용도';document.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===0))}drawList()}if(e.target.id==='sq')find();if(e.target.dataset.auto){delete e.target.dataset.auto;const g=e.target.closest('label').querySelector('.tag');if(g){g.textContent='고쳐 적음';g.className='tag from'}e.target.dataset.edited='1'}});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='file'&&t.closest('.reader')&&t.files[0]){readFile(t.files[0]);return}if(t.id==='photo'&&t.files[0]){setPhoto(t.files[0]);return}if(t.id==='ss'){S.sheet=t.value;render()}
   if(t.dataset.chk){const r=get(t.dataset.id),c=CHECKS.find(x=>x[0]===t.dataset.chk),on=t.checked;change(r.site,`${r.name}: 점검표 ‘${c[1]}’ ${on?'확인함':'확인 취소'}`,()=>{r.check[c[0]]=on});const n=document.querySelector(`[data-chk="${c[0]}"][data-id="${r.id}"]`);if(n)n.focus({preventScroll:true})}});
-function find(){const k=$('#sq').value.trim().toLowerCase(),f=$('#found');
-  const hit=SITES.filter(s=>s.name.toLowerCase().includes(k));
-  f.innerHTML=hit.length?regions().map(rg=>{const a=hit.filter(s=>s.region===rg);if(!a.length)return'';
-    return `<div class="fgrp"><h4>${esc(rg)} <span class="dim">${a.length}곳</span></h4>${a.map(s=>{const n=itemsOf(s.id).length;
-      return `<button${s.id===S.site?' class="on"':''} data-act="site" data-id="${s.id}"><span class="row between"><b>${esc(s.name)}</b>${s.id===S.site?'<span class="dim">내 사업장</span>':n?`<span class="dim">시약 ${n}건</span>`:''}</span>${n?nums(s.id):''}</button>`}).join('')}</div>`}).join('')
-    :'<p>찾는 사업장이 없습니다. 이름을 다시 확인하세요.';f.hidden=false}
-$('#sq').addEventListener('focus',find);
-$('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){const k=$('#sq').value.trim().toLowerCase();if(!k)return;const bs=[...$('#found').querySelectorAll('button')];
-  const b=bs.find(x=>x.querySelector('b').textContent.trim().toLowerCase()===k)||bs[0];if(b)b.click()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#found').hidden=true;if($('#app').classList.contains('drawer'))ACT.side()}});
+/* 사이드바 사업장 검색: 콤보박스. 목록은 화면 위에 띄워서 아래 메뉴를 밀지 않는다 */
+CB.reg.site={max:300,minW:360,maxH:440,
+  groups(q){
+    const k=CB.strip(q),hit=s=>!k||CB.strip(s.name).includes(k)||CB.strip(s.region).includes(k),mine=S.user&&SITES.find(s=>s.id===S.user.site);
+    const o=s=>{const n=itemsOf(s.id).length;return {v:s.id,l:s.name,on:s.id===S.site,m:(s.id===S.site?'<em class="own">보는 중</em>':'')+(n?`시약 ${n}건`:'')}};
+    const g=[];if(!k&&mine)g.push({t:'내 사업장',a:[o(mine)]});
+    regions().forEach(r=>{const a=SITES.filter(s=>s.region===r&&hit(s)&&!(!k&&mine&&s.id===mine.id));if(a.length)g.push({t:r,a:a.map(o)})});
+    return g},
+  none:'찾는 사업장이 없습니다.<br><small>이름을 다시 확인하세요.</small>',
+  pick(v,inp){inp.value='';inp.dataset.label='';ACT.site({dataset:{id:v}});if(mobile()){$('#app').classList.remove('drawer');sideSync()}inp.blur()}};
+$('#sq').dataset.label='';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#app').classList.contains('drawer'))ACT.side()}});
 /* 파일을 끌어다 놓기 */
 ['dragover','dragleave','drop'].forEach(t=>D.addEventListener(t,e=>{const z=$('#reader');if(!z)return;e.preventDefault();z.classList.toggle('over',t==='dragover');if(t==='drop'&&e.dataTransfer.files[0]){const i=z.querySelector('input[type=file]');i.files=e.dataTransfer.files;i.dispatchEvent(new Event('change',{bubbles:true}))}}));
 /* ===== 7. 시작 ===== */

@@ -1,14 +1,13 @@
 /* 버튼 색: 올리면 옅은 하늘색, 누르거나 선택하면 #00B9ED */
 @media(hover:hover){
  button.me:hover{background:var(--hover);border-color:var(--hit)}
- .btn:hover,.who:hover,.bkb:hover,.jar:hover,.tile:hover,.menu button:hover,.ico:hover,.seg button:hover,#found button:hover,.name:hover{background:var(--hover);border-color:var(--hit);color:var(--blue)}
+ .btn:hover,.who:hover,.bkb:hover,.jar:hover,.tile:hover,.menu button:hover,.ico:hover,.seg button:hover,.name:hover{background:var(--hover);border-color:var(--hit);color:var(--blue)}
  .btn.main:hover{background:#0073c4;border-color:#0073c4;color:#fff}
  .btn.sos:hover{background:#961212;border-color:#961212;color:#fff}
 }
-#found button:focus-visible{background:var(--hover)}
 .menu button[aria-current],.me[aria-current],.seg button[aria-pressed=true],.tile[aria-pressed=true]{background:var(--on);border-color:var(--hit);color:var(--ink);font-weight:700}
 .tile[aria-pressed=true] strong{color:var(--ink)}
-.bkb:active,.jar:active,.bkb.hit,.jar.hit,.btn:active,.btn.main:active,.btn.sos:active,.who:active,.tile:active,.menu button:active,.ico:active,.seg button:active,#found button:active,.name:active,
+.bkb:active,.jar:active,.bkb.hit,.jar.hit,.btn:active,.btn.main:active,.btn.sos:active,.who:active,.tile:active,.menu button:active,.ico:active,.seg button:active,.name:active,
 .btn.hit,.btn.main.hit,.btn.sos.hit,.who.hit,.ico.hit,.name.hit,.menu button.hit{background:var(--on);border-color:var(--hit);color:var(--ink)}
 
 @media(max-width:860px){

@@ -6,9 +6,9 @@
 body{background:#040F22}
 #app{color:#fff;--mid:#bccddf}
 #app::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 20%,rgba(0,91,172,.42) 0%,rgba(4,15,34,0) 52%),radial-gradient(circle at 85% 82%,rgba(20,184,166,.28) 0%,rgba(4,15,34,0) 50%),#040F22}
-.card,.today,.tile,.stat,.seg,.btn,.notice,#found,input,select,textarea{color:var(--ink);--mid:#52606d}
+.card,.today,.tile,.stat,.seg,.btn,.notice,input,select,textarea{color:var(--ink);--mid:#52606d}
 .notice.bad{color:var(--bad)}
-#app :focus-visible{outline-color:#5EEAD4}#app .card :focus-visible,#app .tl2 :focus-visible,#app #found :focus-visible{outline-color:var(--blue)}#app .tl1 :focus-visible{outline-color:#fff}
+#app :focus-visible{outline-color:#5EEAD4}#app .card :focus-visible,#app .tl2 :focus-visible,#app .cbx-list :focus-visible{outline-color:var(--blue)}#app .tl1 :focus-visible{outline-color:#fff}
 aside{background:rgba(4,15,34,.38);border-color:rgba(255,255,255,.13)}
 .in{gap:24px}.brand{padding:4px 0 0 10px}.wm{margin-bottom:0}.wm img{width:200px}.mini img{width:176px}
 .me{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}

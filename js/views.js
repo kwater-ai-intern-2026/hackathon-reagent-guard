@@ -79,7 +79,7 @@ const VIEW={
     <div class="row"><button class="btn" data-act="logout">로그아웃</button>${db.mode==='demo'?'<button class="btn" data-act="reset">시연 자료 처음으로 되돌리기</button>':''}</div>
     <p class="dim">미리보기 파일입니다. 창을 닫거나 새로 고치면 처음으로 돌아갑니다.</p></div>`,
   sheet:()=>{const a=itemsOf(S.site);const r=a.find(x=>x.id===S.sheet)||a[0];if(!r)return none('등록된 시약이 없습니다');
-    return `<div class="row noprint"><label for="ss"><b>시약 고르기</b></label><select id="ss" style="width:auto;max-width:100%">${a.map(x=>`<option value="${x.id}" ${x===r?'selected':''}>${esc(x.name)} · ${esc(x.place)}</option>`).join('')}</select><button class="btn main" data-act="print">인쇄 또는 PDF 저장</button></div>
+    return `<div class="row noprint"><label for="ss"><b>시약 고르기</b></label><select id="ss" data-cb>${a.map(x=>`<option value="${x.id}" ${x===r?'selected':''}>${esc(x.name)} · ${esc(x.place)}</option>`).join('')}</select><button class="btn main" data-act="print">인쇄 또는 PDF 저장</button></div>
     ${sheetCard(r)}`},
   diff:()=>{const a=itemsOf(S.site).filter(r=>r.diff);
     return readOnly()+(a.length?a.map(r=>`<section class="card"><div class="row between pad"><h2 class="t">${esc(r.name)}</h2>${canEdit(r.site)?`<button class="btn main" data-act="diffok" data-id="${r.id}">개정 내용 확인함</button>`:'<span class="dim">아직 확인하지 않음</span>'}</div>

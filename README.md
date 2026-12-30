@@ -28,6 +28,8 @@ js/                     위에서 아래 순서로 불러온다 (index.html 참�
   dialogs.js            창, 버튼 동작(ACT), 발주 요청
   msds-viewer.js        MSDS 원본 보기·대조
   admin.js              관리자 화면, 구입 요청 화면
+  lib/combo.js          공통 콤보박스 (사업장 검색, 선택 상자 → 검색·키보드 목록으로 바꿈)
+  lib/chem-picker.js    구입 요청의 시약명 고르기·판매 업체 후보
   main.js               클릭·입력 처리, 시작
 ```
 

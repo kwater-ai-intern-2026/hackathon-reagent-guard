@@ -139,6 +139,10 @@ dialog::backdrop{background:rgba(20,32,43,.5)}
 .dh h2{font-size:21px;line-height:1.35;letter-spacing:-.01em}
 .db{padding:22px 26px;display:grid;gap:18px}
 .df{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 26px;background:#fff;border-top:1px solid var(--line)}
+/* MSDS 원본 미리보기: 새 창을 열지 않고 창 안에서 바로 보여 준다 */
+.pdfbox{max-height:min(52vh,600px);overflow:auto;display:grid;gap:10px;justify-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:#e9edf1}
+.pdfbox canvas{display:block;max-width:100%;height:auto;background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(20,32,43,.18)}
+.pdfbox p{padding:28px 8px;text-align:center}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .form .w{grid-column:1/-1}
 .form label>span{display:block;margin-bottom:5px;font-weight:700;font-size:14px}
@@ -808,7 +812,9 @@ const ACT={
     ed?`<button type="button" class="btn" data-act="edit" data-id="${r.id}">정보 고치기</button><button type="button" class="btn" data-act="stock" data-id="${r.id}">남은 양 적기</button>${r.st==='old'?`<button type="button" class="btn" data-act="place" data-id="${r.id}">새 MSDS 비치 완료</button>`:''}${t[0]!=='edit'?`<button type="button" class="btn main" data-act="${t[0]}" data-id="${r.id}">${esc(t[1])}</button>`:''}`:'')},
   sos:b=>{const r=get(b.dataset.id);open('응급 상황: '+esc(r.name),`<div class="sosbox"><p><b>위급하면 먼저 119에 신고하세요.</b></p><div class="row"><a class="btn sos" href="tel:119">119 전화</a><button type="button" class="btn" data-act="file" data-id="${r.id}">MSDS 원본 보기</button></div><dl>${SAFE.filter(s=>SOS.includes(s[0])).map(s=>`<dt>${s[1]}</dt><dd>${val(r.safe[s[0]])}</dd>`).join('')}</dl></div>${warnOld(r)}<p class="dim">시연용 가상 자료입니다. 실제 사고에는 비치된 MSDS 원본과 119 안내를 따르세요.</p>`,`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button>`)},
   file:b=>{const r=get(b.dataset.id),d=mem[r.id]?null:docOf(r),f=mem[r.id]||(d?new File([b64(d.data)],d.file,{type:'application/pdf'}):null);
-    if(f){const url=URL.createObjectURL(f);open('MSDS 원본: '+esc(r.name),`<p>${esc(f.name||'MSDS 파일')}${d?' <span class="dim">· 시약 이름으로 찾은 원본 파일</span>':''}</p><p><a class="btn main" href="${url}" target="_blank" rel="noopener">파일 열기</a> <a class="btn" href="${url}" download="${esc(f.name||'MSDS')}">내려받기</a></p>`,`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button>`)}
+    if(f){const url=URL.createObjectURL(f),nm=esc(f.name||'MSDS');
+      open('MSDS 원본: '+esc(r.name),`<p>${nm}${d?' <span class="dim">· 시약 이름으로 찾은 원본 파일</span>':''}</p><div class="pdfbox" id="pdfbox" tabindex="0" aria-label="${esc(r.name)} MSDS 원본 미리보기"><p class="dim">PDF를 불러오는 중…</p></div>`,`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button><a class="btn" href="${url}" download="${nm}">내려받기</a>`);
+      showPdf($('#pdfbox'),f)}
     else{const ed=canEdit(r.site);open('MSDS 원본: '+esc(r.name),`<p><b>등록된 원본 파일이 없습니다.</b> 비치된 종이 MSDS를 확인하세요.</p>${ed?`<div class="form">${fileFld}</div>`:''}`,`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button>${ed?okBtn('파일 올리기'):''}`,f=>{if(!f.file||!f.file.size)return'올릴 파일을 고르세요.';change(r.site,`${r.name}: MSDS 원본 파일을 올림`,()=>takeFile(r.id,f))})}},
   tosheet:b=>{S.sheet=b.dataset.id;S.view='sheet';D.close();render();scrollTo(0,0)},
   ask:b=>{const r=get(b.dataset.id);
@@ -988,6 +994,31 @@ async function pdfLines(file){
   pages.forEach((p,n)=>p.forEach((r,i)=>{if(pages.length>1&&seen[key(r)]>=lim&&(i>=p.length-5||(n&&i<6)))return;
     if(/^\s*(쪽|페이지|page)?\s*[:：]?\s*\d+\s*\/\s*\d+\s*$/i.test(full(r)))return;rows.push(r)}));
   return untable(rows,full);
+}
+/* MSDS 원본을 대화상자 안에서 바로 그려 준다 (새 창·다운로드 없이 열림) */
+let pdfRun=0;
+async function showPdf(box,file){
+  const id=++pdfRun;if(!box)return;
+  try{
+    const task=pdfLib().getDocument({data:new Uint8Array(await file.arrayBuffer()),CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,verbosity:0});
+    const doc=await task.promise;
+    if(id!==pdfRun||!box.isConnected)return;
+    box.innerHTML='';
+    const w=Math.max(280,Math.min((box.clientWidth||660)-24,720)),dpr=Math.min(window.devicePixelRatio||1,1.5);
+    for(let n=1;n<=doc.numPages;n++){
+      if(id!==pdfRun||!box.isConnected)return;
+      const page=await doc.getPage(n),v0=page.getViewport({scale:1}),vp=page.getViewport({scale:w/v0.width*dpr});
+      const cv=document.createElement('canvas');
+      cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+      cv.style.width=Math.floor(vp.width/dpr)+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';
+      cv.setAttribute('aria-label',n+'쪽');
+      box.append(cv);
+      await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    }
+    task.destroy();
+  }catch(e){
+    if(id===pdfRun&&box)box.innerHTML='<p class="bad">PDF를 화면에 띄우지 못했습니다. ‘내려받기’로 파일을 받아 열어 보세요.</p>';
+  }
 }
 /* 한 줄을 칸으로 나눈다. cx(오른쪽 칸이 시작하는 자리)를 알면 거기서도 나눈다 */
 function cut(a,cx){const seg=[];let end=null;

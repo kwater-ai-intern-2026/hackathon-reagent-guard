@@ -113,10 +113,10 @@ Object.assign(ACT,{
       if(!f.name)return'이름을 입력하세요.';if(f.name===u.name&&f.site===u.site)return'바뀐 내용이 없습니다.';
       const mv=f.site!==u.site;done(API.userSave(u.id,{name:f.name,site:f.site}),mv?`${f.name} 님을 ${sObj(f.site).name}(으)로 발령했습니다.`:'사용자 정보를 저장했습니다.')})},
   reqnew:()=>{if(!canEdit(S.site))return;
-    const names=[...new Set([...db.items.map(r=>r.name),...(window.CHEM_DB||[]).map(c=>c.n)])];
-    open('새 시약 구입 요청',`<p>시약명을 입력하거나 목록에서 고르면 판매 업체가 자동으로 채워집니다. 수량은 모두 <b>L</b> 단위로 적습니다.</p><div class="form"><label><span>시약명 (필수)</span><input type="text" name="name" list="rnames" autocomplete="off" placeholder="예: 염산, 황산, 수산화나트륨"><small class="dim chem-hint" id="chemhint" hidden></small></label><datalist id="rnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label><span>판매 업체 (자동 입력, 고칠 수 있음)</span><input type="text" name="maker" list="rmakers" autocomplete="off"></label><datalist id="rmakers">${(window.VENDORS||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label><span>수량 (L, 필수)</span><input type="number" name="qty" min="0" step="any" inputmode="decimal"></label>${needFld()}${fld('why','요청 사유 (필수)','','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
-      if(!f.name)return'시약명을 입력하세요.';if(!(+f.qty>0))return'수량(L)을 0보다 크게 적으세요.';{const m=needCheck(f);if(m)return m}if(!f.why)return'요청 사유를 적어 주세요.';
-      const it=db.items.find(r=>r.site===S.site&&r.name===f.name);done(API.reqAdd({item:it?it.id:'',name:f.name,maker:f.maker||makerFor(f.name),qty:+f.qty,unit:'L',reason:f.why,need:f.d}),'구입 요청을 보냈습니다. 관리자에게 바로 전달되었습니다.')})},
+    open('새 시약 구입 요청',`<p>시약명을 입력하거나 목록에서 고르세요. 판매 업체 후보가 나오면 한 곳을 고릅니다. 수량은 모두 <b>L</b> 단위로 적습니다.</p><div class="form">${CP.html()}<label><span>수량 (L, 필수)</span><input type="number" name="qty" min="0" step="any" inputmode="decimal"></label>${needFld()}${fld('why','요청 사유 (필수)','','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
+      if(!f.name)return'시약명을 입력하세요.';if(!f.maker)return'판매 업체를 고르세요.';if(!(+f.qty>0))return'수량(L)을 0보다 크게 적으세요.';{const m=needCheck(f);if(m)return m}if(!f.why)return'요청 사유를 적어 주세요.';
+      const it=db.items.find(r=>r.site===S.site&&r.name===f.name);done(API.reqAdd({item:it?it.id:'',name:f.name,maker:f.maker,qty:+f.qty,unit:'L',reason:f.why,need:f.d}),'구입 요청을 보냈습니다. 관리자에게 바로 전달되었습니다.')});
+    const n=$('#rname');if(n)n.focus({preventScroll:true})},
   reqcancel:b=>done(API.reqCancel(b.dataset.id),'구입 요청을 취소했습니다.')
 });
 /* 관리자 화면의 선택·검색 칸 */
@@ -124,8 +124,8 @@ const admSearch=k=>{const n=document.querySelector(`[data-adm="${k}"]`);if(n){n.
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||(t.tagName==='INPUT'&&t.type!=='checkbox'))return;S[k]=t.type==='checkbox'?(t.checked?'1':''):t.value;if(k==='br')S.bs='';render();const n=document.querySelector(`[data-adm="${k}"]`);if(n)n.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||t.tagName!=='INPUT'||t.type!=='search')return;e.preventDefault();if((S[k]||'')===t.value)return;S[k]=t.value;render();admSearch(k)});
 document.addEventListener('search',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||t.tagName!=='INPUT'||t.type!=='search')return;if(t.value===''&&S[k]){S[k]='';render();admSearch(k)}});
-/* 시약명을 쓰면 판매 업체(CSV 기준)를 바로 채운다. 새 시약 요청과 새 시약 등록에서 같이 쓴다 */
-document.addEventListener('input',e=>{const t=e.target;if(!D.open||!t.name)return;const f=D.querySelector('form'),mk=f&&f.elements.maker;if(!mk)return;
+/* 시약명을 쓰면 판매 업체(CSV 대표 업체)를 바로 채운다. 새 시약 등록 창에서 쓴다 (구입 요청 창은 js/lib/chem-picker.js) */
+document.addEventListener('input',e=>{const t=e.target;if(!D.open||!t.name)return;const f=D.querySelector('form'),mk=f&&f.elements.maker;if(!mk||mk.tagName!=='INPUT')return;
   if(t.name==='maker'){mk.dataset.vauto='';return}
   if(t.name!=='name')return;const n=t.value.trim(),h=$('#chemhint');
   if(n&&(!mk.value||mk.dataset.vauto==='1')){mk.value=makerFor(n);mk.dataset.vauto='1'}else if(!n&&mk.dataset.vauto==='1')mk.value='';

@@ -1,0 +1,38 @@
+/* 구입 요청 화면: 시약명 콤보박스, 판매 업체 카드 */
+.combo>label>span{display:block;margin-bottom:5px;font-weight:700;font-size:14px}
+.cbx{position:relative}
+.cbx input[type=text]{padding-right:84px}
+.cbx-x,.cbx-t{position:absolute;top:5px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--mid)}
+.cbx-x{right:42px}.cbx-t{right:6px}.cbx-x[hidden]{display:none}
+.cbx-x svg.i,.cbx-t svg.i{width:18px;height:18px}
+@media(hover:hover){.cbx-x:hover,.cbx-t:hover{background:var(--hover);color:var(--blue)}}
+.cbx input[aria-expanded=true]{border-color:var(--blue);outline:2px solid var(--hit);outline-offset:0}
+.cbx input[aria-expanded=true]~.cbx-t svg{transform:rotate(180deg)}
+.cbx-list{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 6px);max-height:min(340px,46vh);overflow-y:auto;margin:0;padding:6px;list-style:none;border:1px solid #87929e;border-radius:14px;background:#fff;box-shadow:0 16px 40px rgba(20,32,43,.24);overscroll-behavior:contain}
+.cbx-list[hidden]{display:none}
+.cg{position:sticky;top:-6px;z-index:1;margin:0 -6px;padding:8px 18px 6px;background:#f2f4f6;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mid)}
+.cg:first-child{margin-top:-6px;border-radius:13px 13px 0 0}
+.cg small{margin-left:4px;font-weight:400}
+.cbx-list [role=option]{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;margin-top:2px;padding:6px 12px;border-radius:10px;cursor:pointer;scroll-margin:34px 0 6px}
+.cbx-list [role=option][aria-selected=true]{background:var(--on)}
+.cn{min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.cn mark{padding:0 1px;border-radius:3px;background:#ffe27a;color:inherit}
+.cm{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mid)}
+.cm .own{padding:2px 8px;border-radius:99px;background:#e1f1fd;color:#005596;font-style:normal;font-weight:700;font-size:12px}
+.sg{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}.sg.d{background:#fde4e0;color:#a11616}.sg.w{background:#ffedd9;color:#8f3600}
+.cn-none{padding:16px 12px;color:var(--mid);text-align:center;line-height:1.6}
+.chem-hint{display:block;margin-top:6px}
+/* 판매 업체 후보 */
+.vpick{min-width:0;margin:0;padding:0;border:0}
+.vpick legend{padding:0;margin-bottom:6px;font-weight:700;font-size:14px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.vempty{grid-column:1/-1;margin:0;padding:14px 16px;border:1px dashed #b9c2cc;border-radius:14px;font-size:14px}
+.vopt{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:1px solid #87929e;border-radius:14px;background:#fff;cursor:pointer}
+.vopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.vopt .rd{flex:none;width:20px;height:20px;border:2px solid #87929e;border-radius:50%;background:#fff}
+.vopt b{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.vopt em{flex:none;padding:2px 8px;border-radius:99px;background:#eef1f4;color:var(--mid);font-size:12px;font-style:normal}
+@media(hover:hover){.vopt:hover{border-color:var(--blue);background:var(--hover)}}
+.vopt:has(input:checked){border-color:var(--blue);background:var(--on);box-shadow:inset 0 0 0 1px var(--blue)}
+.vopt:has(input:checked) .rd{border-color:var(--blue);background:radial-gradient(circle,var(--blue) 0 4px,#fff 5px)}
+.vopt:has(input:focus-visible){outline:3px solid var(--hit);outline-offset:2px}

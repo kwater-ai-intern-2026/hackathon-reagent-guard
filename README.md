@@ -8,7 +8,7 @@
 index.html              뼈대 (시작/로그인/앱 영역, CSS·JS 연결)
 assets/
   css/                  fonts → base → layout → dialog → start → components
-                        → msds-reader → login → home → interaction → admin → theme (이 순서로 불러온다. theme은 어두운 배경 테마)
+                        → msds-reader → login → home → interaction → admin → combo → theme (이 순서로 불러온다. theme은 어두운 배경 테마)
   fonts/                Pretendard 등 글꼴 파일
   img/                  MSDS Partner 로고·아이콘(SVG)
   vendor/pdfjs.js       PDF 읽기 라이브러리
@@ -42,6 +42,8 @@ docs/plan.html          MVP 기획안
 docs/archive/           이전 버전 HTML·zip (참고용, 앱에서 쓰지 않음)
 tools/msds/             MSDS 공공 API에서 CSV를 만드는 파이썬 (msds_pipeline.py)와 샘플 PDF
 dataset/                분석용 자료 (msds_dataset.csv, 전국 사업장 목록 PDF)
+dataset/chemical_vendors.csv  시약별 판매 업체 후보 2~3곳 (vendor_1이 대표). 엑셀로 고친 뒤 build_chemicals.py 실행
+tools/build_chemicals.py      두 CSV로 data/chemicals.js 를 만든다 (구입 요청 화면의 시약·업체 목록)
 ```
 
 ## Vercel 배포 (여러 사람이 같은 자료를 보려면)

@@ -40,3 +40,18 @@ button.me:hover{background:rgba(255,255,255,.16);border-color:#5EEAD4}
 @media(hover:hover){#sideClose:hover{border-color:transparent;background:linear-gradient(160deg,#005BAC,#14B8A6);color:#fff}}
 #sideClose:active{background:#14B8A6;color:#fff}
 #sideClose:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}
+
+/* 스크롤바: 기본 막대(밝고 각지고 화살표가 있음) 대신 가늘고 둥근 막대로. 어두운 바탕에는 밝은 막대, 밝은 상자에는 어두운 막대 */
+html{scrollbar-width:thin;scrollbar-color:rgba(188,205,223,.38) transparent}
+/* 사이드바는 막대를 숨기고 휠·터치로만 스크롤한다 (오른쪽 가장자리가 각져 보이지 않게) */
+aside{scrollbar-width:none}aside::-webkit-scrollbar{display:none}
+/* 밝은 상자(목록·창·표): 화살표 없는 둥근 막대. 위아래 끝이 둥근 모서리에 닿지 않게 비워 둔다 */
+dialog,.cbx-list,textarea,.scroll{scrollbar-color:auto}   /* html에서 상속된 색 설정이 아래 막대 모양을 막지 않게 */
+dialog::-webkit-scrollbar,.cbx-list::-webkit-scrollbar,textarea::-webkit-scrollbar,.scroll::-webkit-scrollbar{width:12px;height:12px}
+dialog::-webkit-scrollbar-thumb,.cbx-list::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:8px;background:rgba(20,32,43,.3) padding-box}
+dialog::-webkit-scrollbar-thumb:hover,.cbx-list::-webkit-scrollbar-thumb:hover,.scroll::-webkit-scrollbar-thumb:hover{background:rgba(20,32,43,.5) padding-box}
+dialog::-webkit-scrollbar-track,.cbx-list::-webkit-scrollbar-track,textarea::-webkit-scrollbar-track,.scroll::-webkit-scrollbar-track{background:transparent}
+.cbx-list::-webkit-scrollbar-track{margin:8px 0}
+dialog::-webkit-scrollbar-button,.cbx-list::-webkit-scrollbar-button,textarea::-webkit-scrollbar-button,.scroll::-webkit-scrollbar-button{display:none}
+dialog::-webkit-scrollbar-corner,.cbx-list::-webkit-scrollbar-corner,textarea::-webkit-scrollbar-corner,.scroll::-webkit-scrollbar-corner{background:transparent}
+@supports (-moz-appearance:none){dialog,.cbx-list,textarea,.scroll{scrollbar-width:thin;scrollbar-color:rgba(20,32,43,.32) transparent}}

@@ -19,7 +19,65 @@
 </head>
 <body>
 <div id="start" class="lp" hidden>
+<svg class="lp-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lpBodyG" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="124"><stop offset="0" stop-color="#bfeaff"/><stop offset=".5" stop-color="#82d7f9"/><stop offset="1" stop-color="#55bcee"/></linearGradient>
+    <linearGradient id="lpBellyG" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="112"><stop offset="0" stop-color="#d9f4ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fe2ff" stop-opacity="0"/></linearGradient>
+    <g id="lpBody">
+      <path d="M80 68 114 60 109 74 116 82 84 88Z" fill="#ff8a1e"/>
+      <path d="M82 84 111 88 104 98 110 107 78 98Z" fill="#17b4c9"/>
+      <path d="M58 24C55 13 61 6 69 8c8 2 9 12 2 15-3 1-5-1-4-4" fill="none" stroke="#8fe0fc" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="22" cy="82" r="11"/><circle cx="98" cy="82" r="11"/>
+      <ellipse cx="45" cy="111" rx="13" ry="10.5"/><ellipse cx="75" cy="111" rx="13" ry="10.5"/>
+      <circle cx="60" cy="56" r="39"/><ellipse cx="60" cy="88" rx="33" ry="30"/>
+      <ellipse cx="60" cy="96" rx="21" ry="14" fill="url(#lpBellyG)"/>
+      <ellipse cx="42" cy="33" rx="10" ry="5.5" fill="#fff" opacity=".3" transform="rotate(-24 42 33)"/>
+    </g>
+  </defs>
+  <symbol id="lpF1" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="37" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/><ellipse cx="83" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/>
+    <path d="M41 59q6 5 12 0M67 59q6 5 12 0" fill="none" stroke="#26405c" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M53 71q7 9 14 0z" fill="#26405c" stroke="#26405c" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="lpF2" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="37" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/><ellipse cx="83" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/>
+    <circle cx="47" cy="58" r="5" fill="#26405c"/><circle cx="48.6" cy="56.4" r="1.6" fill="#fff"/>
+    <circle cx="73" cy="58" r="5" fill="#26405c"/><circle cx="74.6" cy="56.4" r="1.6" fill="#fff"/>
+    <path d="M51 69q9 14 18 0z" fill="#26405c"/><ellipse cx="60" cy="74" rx="4.4" ry="1.8" fill="#ff8fa6"/></symbol>
+  <symbol id="lpF3" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="37" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/><ellipse cx="83" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/>
+    <path d="M42 54l9 4-9 4M78 54l-9 4 9 4" fill="none" stroke="#26405c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 67q10 18 20 0z" fill="#26405c"/><ellipse cx="60" cy="74" rx="5" ry="2.2" fill="#ff8fa6"/></symbol>
+  <symbol id="lpF4" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="37" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/><ellipse cx="83" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/>
+    <path d="M41 48l11 2M79 48l-11 2" fill="none" stroke="#26405c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="47" cy="59" r="4.6" fill="#26405c"/><circle cx="48.4" cy="57.6" r="1.4" fill="#fff"/>
+    <circle cx="73" cy="59" r="4.6" fill="#26405c"/><circle cx="74.4" cy="57.6" r="1.4" fill="#fff"/>
+    <path d="M55 74q5-3 10 0" fill="none" stroke="#26405c" stroke-width="3.2" stroke-linecap="round"/></symbol>
+  <symbol id="lpF5" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="35" cy="72" rx="7.5" ry="4.5" fill="#ffa9c2" opacity=".8"/><ellipse cx="85" cy="72" rx="7.5" ry="4.5" fill="#ffa9c2" opacity=".8"/>
+    <circle cx="46" cy="58" r="9.5" fill="#fff" fill-opacity=".6" stroke="#26405c" stroke-width="3"/>
+    <circle cx="74" cy="58" r="9.5" fill="#fff" fill-opacity=".6" stroke="#26405c" stroke-width="3"/>
+    <path d="M55.5 57q4.5-3 9 0" fill="none" stroke="#26405c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="46" cy="58" r="3.4" fill="#26405c"/><circle cx="74" cy="58" r="3.4" fill="#26405c"/>
+    <circle cx="47.2" cy="56.8" r="1.1" fill="#fff"/><circle cx="75.2" cy="56.8" r="1.1" fill="#fff"/>
+    <ellipse cx="60" cy="73" rx="3.2" ry="3.8" fill="#26405c"/></symbol>
+  <symbol id="lpF6" viewBox="0 0 120 132"><use href="#lpBody" fill="url(#lpBodyG)"/>
+    <ellipse cx="37" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/><ellipse cx="83" cy="71" rx="8" ry="5" fill="#ffa9c2" opacity=".8"/>
+    <circle cx="47" cy="58" r="4.6" fill="#26405c"/><circle cx="48.4" cy="56.6" r="1.4" fill="#fff"/>
+    <circle cx="73" cy="58" r="4.6" fill="#26405c"/><circle cx="74.4" cy="56.6" r="1.4" fill="#fff"/>
+    <path d="M52 70q8 9 16 0z" fill="#26405c"/>
+    <path d="M57 75h6v3.2a3 3 0 0 1-6 0z" fill="#ff8fa6"/></symbol>
+</svg>
 <div class="lp-pic" aria-hidden="true"><img src="assets/img/start-hero.webp" alt=""></div><div class="lp-glow" aria-hidden="true"></div>
+<div class="lp-drops" aria-hidden="true">
+  <span class="lp-drop d1" style="--s:64px;--y:4vh;--h:.85s;--t:17s;--dl:-3s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF2"/></svg></span></span>
+  <span class="lp-drop d2 lp-rev" style="--s:44px;--y:12vh;--h:.75s;--t:15s;--dl:-8s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF3"/></svg></span></span>
+  <span class="lp-drop d3" style="--s:78px;--y:1vh;--h:1s;--t:20s;--dl:-11s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF1"/></svg></span></span>
+  <span class="lp-drop d4 lp-rev" style="--s:38px;--y:17vh;--h:.7s;--t:14s;--dl:-5s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF5"/></svg></span></span>
+  <span class="lp-drop d5" style="--s:54px;--y:8vh;--h:.8s;--t:16s;--dl:-13s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF6"/></svg></span></span>
+  <span class="lp-drop d6 lp-rev" style="--s:30px;--y:0.5vh;--h:.65s;--t:13s;--dl:-9s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF4"/></svg></span></span>
+</div>
+<div class="lp-rain" id="lpRain" aria-hidden="true"></div>
 <header class="lp-w"><p class="lp-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500 27.500 6.500V15c0 7-4.600 12-11.500 14.500C9.100 27 4.500 22 4.500 15V6.500Z" fill="#005BAC"/><path d="M13 9h6M14 9v4.500l-4 7.200A1.700 1.700 0 0 0 11.500 23h9a1.700 1.700 0 0 0 1.500-2.300l-4-7.200V9" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.200 18.500h7.600l1.700 3a.8.8 0 0 1-.7 1.100h-9.600a.8.8 0 0 1-.7-1.100Z" fill="#7fd6ff"/></svg><span>Reagent Guard</span></p></header>
 <div class="lp-w lp-htext"><h1 class="in1">더 스마트한 시약 관리,<br>더 안전한 연구 환경.</h1>
 <p class="in2">MSDS 분석부터 시약 재고 및 유효기간 관리까지. <br>하나의 플랫폼에서 연구 환경의 안전을 관리하세요.</p>
@@ -67,6 +125,7 @@
 <script src="js/msds-viewer.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/main.js"></script>
+<script src="js/start-drops.js"></script>
 <!-- 글꼴·PDF 라이브러리 라이선스: assets/THIRD-PARTY-LICENSES.txt -->
 </body>
 </html>

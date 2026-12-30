@@ -15,6 +15,34 @@
 @media(hover:hover){.lp-b:hover{background:#DCEBFA;transform:translateY(-2px)}}.lp-b:active,.lp-b.hit{background:var(--on);color:var(--ink);transform:none}
 .in1,.in2,.in3{animation:lpi .9s cubic-bezier(.2,.7,.2,1) backwards}.in2{animation-delay:.14s}.in3{animation-delay:.26s}
 @keyframes lpi{from{opacity:0;transform:translateY(18px)}}
-@media(max-width:720px){.lp-logo{padding:20px 0;font-size:18px}.lp-pic img{object-position:74% 50%}.lp-pic::after{background:linear-gradient(180deg,rgba(3,12,34,.9),rgba(3,12,34,.62) 55%,rgba(3,12,34,.15))}.lp-htext{align-self:start;padding-top:7vh}.lp-htext p br{display:none}.lp-b{width:100%}}
+/* 시작 화면: 뛰어다니는 물방울 친구들 */
+.lp-defs{position:absolute;width:0;height:0;overflow:hidden}
+.lp-drops{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.lp-drop{position:absolute;left:0;bottom:var(--y,6%);width:calc(var(--s,52px)*var(--k,1));height:calc(var(--s,52px)*var(--k,1)*1.1);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:lpRun var(--t,16s) linear var(--dl,0s) infinite;will-change:transform}
+.lp-drop.lp-rev{animation-direction:reverse}
+.lp-drop svg{display:block;width:100%;height:100%;overflow:visible}
+.lp-hop{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:lpHop var(--h,.8s) var(--dl,0s) infinite}
+.lp-sh{position:absolute;left:50%;bottom:-1%;width:74%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(1,10,28,.6),rgba(1,10,28,0));transform:translateX(-50%);animation:lpSh var(--h,.8s) var(--dl,0s) infinite}
+@keyframes lpRun{from{transform:translateX(calc(var(--s,52px)*var(--k,1)*-1 - 4vw))}to{transform:translateX(calc(100vw + 4vw))}}
+@keyframes lpHop{
+  0%{transform:translateY(0) scale(1.09,.9);animation-timing-function:cubic-bezier(.18,.72,.36,1)}
+  46%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.62)) scale(.94,1.08) rotate(-3deg)}
+  54%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.62)) scale(.94,1.08) rotate(3deg);animation-timing-function:cubic-bezier(.55,0,.9,.48)}
+  100%{transform:translateY(0) scale(1.09,.9)}
+}
+@keyframes lpSh{0%,100%{transform:translateX(-50%) scale(1);opacity:.85}46%,54%{transform:translateX(-50%) scale(.58);opacity:.35}}
+/* 잡으면: 깡충 뛰어 오르며 윙크 */
+.lp-drop.hit .lp-hop{animation:lpCatch .62s cubic-bezier(.3,.7,.3,1)}
+.lp-drop.hit .lp-sh{animation:lpShHit .62s ease-out}
+@keyframes lpCatch{0%{transform:translateY(0) scale(1.09,.9)}35%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.95)) scale(.94,1.1) rotate(14deg)}70%{transform:translateY(0) scale(1.14,.84) rotate(-4deg)}100%{transform:translateY(0) scale(1.09,.9)}}
+@keyframes lpShHit{0%,70%,100%{transform:translateX(-50%) scale(1);opacity:.85}35%{transform:translateX(-50%) scale(.45);opacity:.25}}
+.lp-pop{position:absolute;left:50%;bottom:96%;transform:translateX(-50%);white-space:nowrap;font:800 16px/1 LPInter,LPKR,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,25,70,.65);pointer-events:none;animation:lpPop .9s ease-out forwards}
+@keyframes lpPop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-4px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+/* 물방울을 잡으면 내리는 비 */
+.lp-rain{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s ease;background:linear-gradient(180deg,rgba(120,200,255,.13),rgba(120,200,255,.02) 60%,rgba(120,200,255,0))}
+.lp-rain.on{opacity:1}
+.lp-rain i{position:absolute;top:0;width:2px;height:var(--l,22px);border-radius:2px;background:linear-gradient(180deg,rgba(190,232,255,0),rgba(190,232,255,.95));opacity:var(--o,.6);animation:lpFall var(--d,.8s) linear var(--dl,0s) infinite}
+@keyframes lpFall{from{transform:translate3d(0,-16vh,0) rotate(11deg)}to{transform:translate3d(var(--a,-16px),110vh,0) rotate(11deg)}}
+@media(max-width:720px){.lp-logo{padding:20px 0;font-size:18px}.lp-pic img{object-position:74% 50%}.lp-pic::after{background:linear-gradient(180deg,rgba(3,12,34,.9),rgba(3,12,34,.62) 55%,rgba(3,12,34,.15))}.lp-htext{align-self:start;padding-top:7vh}.lp-htext p br{display:none}.lp-b{width:100%}.lp-drop{--k:.68}}
 @media(max-height:560px){.lp-logo{padding:16px 0}.lp-htext{padding-bottom:24px}.lp h1{font-size:36px}.lp-htext p{margin:14px 0 20px}}
-@media(prefers-reduced-motion:reduce){.lp,.lp *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.lp,.lp *{animation:none!important;transition:none!important}.lp-drops,.lp-rain{display:none}}

@@ -25,3 +25,17 @@ async function enter(user,restore){setState(await API.state());S.user=user;S.sit
 function signedOut(own){S.user=null;S.start=false;$('#sq').value='';if(D.open)D.close();render();scrollTo(0,0);if(!own)toast('로그인 시간이 끝났습니다. 다시 로그인하세요.')}
 try{if(localStorage.getItem(KEY+'-side')==='0')$('#app').classList.add('closed')}catch(e){}sideSync();
 API.session().then(async o=>{db.mode=o.mode;if(o.user)await enter(o.user,true);else render()}).catch(e=>{render();toast(e.message)});
+/* 접힌 메뉴(아이콘만 남은 줄)에서 단추 이름을 바로 보여 준다. 마우스를 올리거나 키보드로 옮길 때 */
+const TIPS='aside .menu button,aside .me,aside .wm,#sideClose,aside .sidefind-btn';
+function tipText(el){if(el.classList.contains('me')){const d=el.querySelector('div');return d?[...d.children].map(x=>x.textContent).join(' · '):''}
+  const l=el.querySelector('.lb');return (l?l.textContent:el.getAttribute('aria-label')||'').trim()}
+function showTip(el){const t=$('#tip');if(!t||mobile())return;const rail=$('#app').classList.contains('closed');const tab=el.id==='sideClose';if(!rail&&!tab&&!el.matches('.wm'))return;
+  const s=tipText(el);if(!s)return;t.textContent=s;t.hidden=false;const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  if(rail||tab){t.style.left=(r.right+10)+'px';t.style.top=Math.max(8,r.top+r.height/2-h/2)+'px'}
+  else{t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.bottom+8)+'px'}}
+function hideTip(){const t=$('#tip');if(t)t.hidden=true}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest(TIPS);if(el)showTip(el);else hideTip()});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest(TIPS);if(el&&el.matches(':focus-visible'))showTip(el);else hideTip()});
+document.addEventListener('focusout',hideTip);document.addEventListener('mouseleave',hideTip);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest(TIPS))hideTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});

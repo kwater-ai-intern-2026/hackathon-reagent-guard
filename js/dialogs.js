@@ -33,6 +33,7 @@ const ACT={
   close:()=>D.close(),
   print:()=>window.print(),
   toorder:()=>{clear();S.filter='order';S.view='list';render();scrollTo(0,0)},
+  findopen:()=>{const c=$('#app').classList;if(!mobile()&&c.contains('closed')){c.remove('closed');try{localStorage.setItem(KEY+'-side','1')}catch(e){}sideSync()}$('#sq').focus({preventScroll:true})},
   side:()=>{const m=mobile(),c=$('#app').classList;if(m)c.toggle('drawer');else{c.toggle('closed');try{localStorage.setItem(KEY+'-side',c.contains('closed')?'0':'1')}catch(e){}}sideSync(true)},
   photo:()=>$('#photo').click(),
   nophoto:()=>savePhoto(null,'기본 그림으로 바꿨습니다.'),
@@ -161,7 +162,10 @@ function form(r){
   D.querySelector('form').dataset.id=r?r.id:'';if(r&&r.kind)D.querySelector('[name=kind]').dataset.set='1';mixHint();grow();if(r&&r.recheck&&db.files[r.id]&&!mobile())D.querySelector('[data-act=cmp]').click();
 }
 const mobile=()=>matchMedia('(max-width:860px)').matches;
-function sideSync(focus){const c=$('#app').classList,on=mobile()?c.contains('drawer'):!c.contains('closed');$('#sideOpen').setAttribute('aria-expanded',on);if(focus)$(on?'#sideClose':'#sideOpen').focus({preventScroll:true})}
+/* 메뉴: 컴퓨터에서는 접으면 아이콘만 남는 좁은 줄(#app.closed), 좁은 화면에서는 밀려 나오는 서랍(#app.drawer) */
+function sideSync(focus){const c=$('#app').classList,m=mobile(),on=m?c.contains('drawer'):!c.contains('closed'),x=$('#sideClose');
+  $('#sideOpen').setAttribute('aria-expanded',on);x.setAttribute('aria-expanded',on);x.setAttribute('aria-label',on?'메뉴 닫기':'메뉴 열기');hideTip();
+  if(focus)(m&&!on?$('#sideOpen'):x).focus({preventScroll:true})}
 async function setPhoto(f){
   try{const b=await createImageBitmap(f),n=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,192,192);
     g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);await savePhoto(c.toDataURL('image/jpeg',.88),'프로필 사진을 바꿨습니다.')}

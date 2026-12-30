@@ -13,19 +13,30 @@ aside{background:rgba(4,15,34,.38);border-color:rgba(255,255,255,.13)}
 .in{gap:24px}.brand{padding:4px 0 0 10px}.wm{margin-bottom:0}.wm img{width:200px}.mini img{width:176px}
 .me{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
 .ico{color:#fff}
-.sidex{background:rgba(6,20,42,.82);backdrop-filter:blur(10px)}
 .top{background:rgba(4,15,34,.78);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.13)}
 .tl1{background:linear-gradient(155deg,#005BAC,#0A7488)}
 #main>.row .btn.main{border-color:transparent;background:linear-gradient(90deg,#0A6CC2,#0C7F78) border-box;color:#fff}
 #main>.row .btn.main.hit,#main>.row .btn.main:active{background:var(--on);color:var(--ink)}
 #toast{background:#fff;color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.45)}
-@media(hover:hover){.wm:hover,.mini:hover,.ico:hover,.sidex:hover,.menu button:not([aria-current]):hover{background:rgba(255,255,255,.13);color:#fff}#main>.row .btn.main:hover:not(.hit){background:linear-gradient(90deg,#0B78D6,#0D8E86) border-box}}
-.ico:active,.sidex:active,.menu button:not([aria-current]):active,.menu button.hit:not([aria-current]),.ico.hit{background:rgba(255,255,255,.24);color:#fff}
-@media(max-width:860px){aside,.closed aside{background:#071B36;border-color:rgba(255,255,255,.13)}.sidex{background:#071B36}.top{background:none;backdrop-filter:none}.drawer #shade{background:rgba(0,0,0,.6)}}
+@media(hover:hover){.wm:hover,.mini:hover,.ico:hover,.menu button:not([aria-current]):hover{background:rgba(255,255,255,.13);color:#fff}#main>.row .btn.main:hover:not(.hit){background:linear-gradient(90deg,#0B78D6,#0D8E86) border-box}}
+.ico:active,.menu button:not([aria-current]):active,.menu button.hit:not([aria-current]),.ico.hit{background:rgba(255,255,255,.24);color:#fff}
+@media(max-width:860px){aside,.closed aside{background:#071B36;border-color:rgba(255,255,255,.13)}.top{background:none;backdrop-filter:none}.drawer #shade{background:rgba(0,0,0,.6)}}
 @media print{body{background:#fff}#app{color:var(--ink)}#app::before{display:none}}
 .tl1>p{color:#e6f7ff}
 .find svg.i,.sbox svg.i{color:#52606d}
 /* 사이드바 위 글자(계정 카드·닫기 단추)는 어두운 배경에서 밝게 */
-.me,.me b,.sidex{color:#fff}.me span{color:#bccddf}
-.sidex{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
+.me,.me b{color:#fff}.me span{color:#bccddf}
 button.me:hover{background:rgba(255,255,255,.16);border-color:#5EEAD4}
+/* 접은 메뉴 */
+.closed aside h2{border-top-color:rgba(255,255,255,.18)}
+.sidefind-btn{color:#fff}
+@media(hover:hover){.sidefind-btn:hover{background:rgba(255,255,255,.13)}}.sidefind-btn:active{background:rgba(255,255,255,.24)}
+.sidefind-btn:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}
+/* 메뉴 맨 위: 로고는 가운데 */
+.sidehead .brand{padding:0}
+.sidehead .wm{margin:0}.sidehead .wm .wm-full{width:196px}
+/* 책갈피 탭 */
+#sideClose{border-color:rgba(255,255,255,.26);background:#0d2748;color:#bccddf;box-shadow:6px 0 18px rgba(0,0,0,.3)}
+@media(hover:hover){#sideClose:hover{border-color:transparent;background:linear-gradient(160deg,#005BAC,#14B8A6);color:#fff}}
+#sideClose:active{background:#14B8A6;color:#fff}
+#sideClose:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}

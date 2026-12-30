@@ -9,7 +9,7 @@ function render(){
     ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아이디는 사번입니다. 실제 업무용 비밀번호는 넣지 마세요.</p>':''}</div>`;return;
   }
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
-  $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" title="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
+  $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" aria-label="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
   $('#navAdm').hidden=!adm;$('#navSite').hidden=adm&&S.view.startsWith('adm_');$('[data-v=req]').hidden=adm;
   [['#reqBadge',adm],['#myReqBadge',!adm]].forEach(([k,on])=>{const e=$(k);e.textContent=pendN;e.hidden=!on||!pendN});
   document.querySelectorAll('aside [data-v]').forEach(b=>b.dataset.v===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));

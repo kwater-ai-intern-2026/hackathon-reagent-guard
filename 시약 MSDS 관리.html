@@ -181,6 +181,14 @@ td .lnk{color:var(--bad);font-weight:700}
 .pairs li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.pairs .chip{flex:none;width:122px}
 details.card summary{cursor:pointer;color:var(--blue);min-height:28px}details[open]>.pairs{margin-top:12px}
 .where{display:grid;gap:8px;margin:0;padding:0;border:0}.where label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.where label.no{background:var(--soft);cursor:default}.where input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+/* 관리자 모드 */
+.adm .list{min-width:900px}
+.adm .tile{min-height:96px}
+.adm .tile strong{font-size:30px}
+.adm .tile.on{border-color:#f3b3b3;background:#fff5f5}
+.adm select{width:auto;min-height:38px;padding:5px 10px}
+.adm td .btn{min-height:38px;padding:6px 12px}
+.printonly{display:none}
 /* 시작 화면 */
 #start{position:fixed;inset:0;z-index:20;overflow:hidden;background:#005596;color:#fff;transition:transform .42s cubic-bezier(.7,0,.3,1)}
 #start.leave{transform:translateY(-100%)}
@@ -292,6 +300,16 @@ input[type=password]{width:100%;border:1px solid #87929e;background:#fff}
  aside,.top,.noprint,#toast,#shade{display:none!important}
  #app{display:block}body{background:#fff}main{padding:0;display:block;max-width:none}
  .sheet{border:0;padding:0;max-width:none;gap:8px;box-shadow:none}.sheet h2{font-size:20px}.sheet p{font-size:10.5pt}.sheet th,.sheet td{font-size:10.5pt;padding:5px 8px 5px 0;line-height:1.35}
+ .printonly{display:block!important}
+ .adm{gap:10px!important}
+ .adm .list{min-width:0!important}
+ .adm th,.adm td{font-size:9.5pt;padding:4px 6px 4px 0}
+ .adm select{border:0;padding:0;min-height:0;appearance:none;background:none;font-size:9.5pt}
+ .adm .card{box-shadow:none;border:0}
+ .adm .card>.scroll{overflow:visible}
+ .adm .tile{min-height:0;box-shadow:none;padding:8px 10px;border-color:#b9c2cc}
+ .adm .tile strong{font-size:20px}
+ .adm .notice{padding:8px 12px;font-size:9.5pt}
 }
 </style>
 </head>
@@ -307,6 +325,8 @@ input[type=password]{width:100%;border:1px solid #87929e;background:#fff}
       <div class="menu"><button data-act="go" data-v="account"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.500-5.500s6.300 1.900 7.500 5.500"/></svg>계정 확인</button><button data-act="logout"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16.500 8.500 20 12l-3.500 3.500"/></svg>로그아웃</button></div></section>
     <nav aria-label="자료"><h2>사업장 자료</h2>
       <div class="menu"><button data-act="go" data-v="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V20h-5.500v-5h-5v5H4z"/></svg>오늘 할 일</button><button data-act="go" data-v="list"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></svg>시약 목록</button><button data-act="go" data-v="sheet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>1장 요약본</button><button data-act="go" data-v="diff"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14.500 4.500 18 8l-3.500 3.500M20 16H6M9.500 12.500 6 16l3.500 3.500"/></svg>개정 비교</button><button data-act="go" data-v="check"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.500 12 2.500 2.500 4.500-5"/></svg>비치 점검표</button><button data-act="go" data-v="log"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>변경 기록</button></div></nav>
+    <nav aria-label="관리자"><h2>관리자</h2>
+      <div class="menu"><button data-act="go" data-v="admin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>관리자 모드</button></div></nav>
   </div></aside>
   <div id="shade" data-act="side"></div>
   <div class="right">
@@ -470,6 +490,31 @@ const SEED = [
   ['r','pac','응집제 저장조','new','2026-12-01','2027-11-30','1,200 L',{next:'2027-06-30'}],
   ['r','ocl','소독설비실','new','2026-12-10','2027-03-09','300 L',{next:'2027-03-02'}]
 ];
+/* 관리자 모드에서 쓰는 시약별 CAS 번호와 샘플 자료 (db와 함께 localStorage에 저장된다) */
+const CAS={pac:'1327-41-9',ocl:'7681-52-9',naoh:'1310-73-2',h2so4:'7664-93-9',hcl:'7647-01-0',phenol:'108-95-2'};
+const catKeyOf=name=>Object.keys(CAT).find(k=>CAT[k].name===name)||'';
+const casOf=name=>CAS[catKeyOf(name)]||'';
+const ROLES={admin:'관리자',staff:'담당자',viewer:'조회자'};
+const BUYST=['입고 완료','검수 중','입고 예정','반품'];
+/* 시약(항목 id)마다 정한 안전재고: 보유량이 이보다 적으면 ‘안전재고 부족’ */
+const SAFETY={r1:2,r2:500,r3:300,r4:50,r5:1500,r6:3,r7:500,r8:2,r9:2000,r10:500,r11:800,r12:800,r13:60,r14:1000,r15:250};
+function adminSeed(d){
+  if(!d.purchases)d.purchases=[
+    {id:'p1',date:'2026-12-28',site:'g',name:'염산 35%',cas:CAS.hcl,no:CAT.hcl.no,qty:'5 L',status:'입고 예정'},
+    {id:'p2',date:'2026-12-22',site:'g',name:'염산 35%',cas:CAS.hcl,no:CAT.hcl.no,qty:'5 L',status:'입고 완료'},
+    {id:'p3',date:'2026-12-20',site:'n',name:'차아염소산나트륨 12%',cas:CAS.ocl,no:CAT.ocl.no,qty:'800 L',status:'입고 완료'},
+    {id:'p4',date:'2026-12-18',site:'g',name:'황산 98%',cas:CAS.h2so4,no:CAT.h2so4.no,qty:'2.5 L',status:'입고 완료'},
+    {id:'p5',date:'2026-12-15',site:'r',name:'폴리염화알루미늄 17%',cas:CAS.pac,no:CAT.pac.no,qty:'1,200 L',status:'입고 완료'},
+    {id:'p6',date:'2026-12-10',site:'g',name:'수산화나트륨 50%',cas:CAS.naoh,no:CAT.naoh.no,qty:'600 L',status:'검수 중'},
+    {id:'p7',date:'2026-12-05',site:'d',name:'페놀 표준물질',cas:CAS.phenol,no:CAT.phenol.no,qty:'50 mL',status:'입고 완료'},
+    {id:'p8',date:'2026-11-28',site:'n',name:'황산 98%',cas:CAS.h2so4,no:'',qty:'1 L',status:'반품'},
+    {id:'p9',date:'2026-11-20',site:'g',name:'폴리염화알루미늄 17%',cas:CAS.pac,no:CAT.pac.no,qty:'2,000 L',status:'입고 완료'},
+    {id:'p10',date:'2026-11-12',site:'r',name:'차아염소산나트륨 12%',cas:CAS.ocl,no:CAT.ocl.no,qty:'300 L',status:'입고 완료'}
+  ];
+  if(!d.users)d.users=USERS.map((u,i)=>({id:u.id,name:u.name,site:u.site,role:['admin','staff','staff','viewer'][i],online:i<2}));
+  if(!d.safety)d.safety={...SAFETY};
+  return d;
+}
 /* ===== 2. 저장 ===== */
 const KEY='msds-demo-1';
 const CHECKS=[['original','원본 MSDS 비치'],['label','경고표지 부착'],['sheet','1장 요약본 게시'],['train','작업자 교육'],['review','개정 여부 점검']];
@@ -514,7 +559,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const siteName=id=>(SITES.find(s=>s.id===id)||{}).name||'';
-const S={user:null,site:null,view:'home',start:true,home:'all',filter:'all',use:'전체 용도',q:'',sheet:null};
+const S={user:null,site:null,view:'home',start:true,home:'all',filter:'all',use:'전체 용도',q:'',sheet:null,admin:'buy'};
 /* 프로필 사진: 올린 사진이 없으면 기본 그림 */
 const avatar=u=>db.photos&&db.photos[u.id]?`<img class="av" src="${db.photos[u.id]}" alt="">`:'<svg class="av" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#e6f4fc"/><circle cx="256" cy="176" r="96" fill="#438dcd"/><path d="M78 417C108 350 175 304 250 304h12c75 0 142 46 172 113a240 240 0 0 1-356 0z" fill="#438dcd"/></svg>';
 const canEdit=id=>!!S.user&&S.user.site===id;
@@ -522,7 +567,7 @@ const itemsOf=id=>db.items.filter(r=>r.site===id);
 const get=id=>db.items.find(r=>r.id===id);
 const expired=r=>!!r.exp&&r.exp<today();
 const TEST={all:()=>true,no:r=>!r.no,ask:r=>r.st==='ask',made:r=>!r.made,exp:r=>!r.exp||expired(r),mix:r=>nearClash(r).some(c=>c.lv===2),order:r=>plan(r).s==='now'};
-const VN={home:'오늘 할 일',list:'시약 목록',sheet:'1장 요약본',diff:'개정 비교',check:'비치 점검표',log:'변경 기록',account:'계정 확인'};
+const VN={home:'오늘 할 일',list:'시약 목록',sheet:'1장 요약본',diff:'개정 비교',check:'비치 점검표',log:'변경 기록',account:'계정 확인',admin:'관리자 모드'};
 const FN={all:'전체',no:'제출번호 없음',ask:'업체 요청 중',made:'제조일자 확인 필요',exp:'유효기간 확인 필요',mix:'함께 보관 주의',order:'발주현황'};
 const ST={new:'최신 자료 비치',old:'과거 자료 비치',ask:'업체 요청 중'};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
@@ -559,7 +604,9 @@ function render(){
   }
   $('#me').innerHTML=`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></div>`;
   document.querySelectorAll('aside [data-v]').forEach(b=>b.dataset.v===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('#head').innerHTML=`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
+  $('#head').innerHTML=S.view==='admin'
+    ?`<p class="dim">${VN.admin}</p><div class="row"><h1>전체 사업장 관리</h1><span class="chip ask">관리자</span></div>`
+    :`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
   $('#main').innerHTML=VIEW[S.view]();
   if(S.view==='list')drawList();
 }
@@ -600,6 +647,7 @@ function homeView(){
 }
 const VIEW={
   home:()=>homeView(),
+  admin:()=>adminView(),
   list:()=>`${readOnly()}
     <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 제출번호로 찾기"></div>
     <div class="seg" role="group" aria-label="용도">${['전체 용도','수처리용','실험실용'].map(u=>`<button data-act="use" data-v="${u}" aria-pressed="${S.use===u}">${u}</button>`).join('')}</div>
@@ -762,7 +810,7 @@ const USE={r2:30,r3:9,r4:1.2,r5:40,r6:.05,r7:55,r8:.02,r9:110,r10:18,r11:4,r13:.
 function upgrade(d){d.items.forEach(r=>{
   if(r.kind===undefined){r.kind=guessKind(r.name);r.guess=!!r.kind}
   if(r.hist===undefined){const m=/^([\d,.]+)\s*(\S+)$/.exec(r.qty||'');r.left=m?+m[1].replace(/,/g,''):'';r.unit=m&&UNITS.includes(m[2])?m[2]:'L';r.daily=USE[r.id]||'';r.lead=14;r.spare=7;r.ordered='';if(r.id==='r1'&&r.name==='염산 35%'){r.ordered='2026-12-22';r.orderQty=5}r.hist=m?[{d:/^r\d+$/.test(r.id)?'2026-12-28':today(),q:r.left}]:[]}
-  if(r.full===undefined)r.full=FULL[r.id]>=r.left?FULL[r.id]:Math.max(0,...r.hist.map(h=>h.q))||''});return d}
+  if(r.full===undefined)r.full=FULL[r.id]>=r.left?FULL[r.id]:Math.max(0,...r.hist.map(h=>h.q))||''});return adminSeed(d)}
 /* ===== 5. 창 ===== */
 const D=$('#dlg');let onOk=null;
 function open(title,body,foot='',ok=null){
@@ -791,6 +839,26 @@ const ACT={
   clear:()=>{clear();render()},
   close:()=>D.close(),
   print:()=>window.print(),
+  admin:b=>{S.admin=b.dataset.v;render()},
+  buyadd:()=>{const keys=Object.keys(CAT);
+    open('구입이력 추가',`<div class="form">
+      ${fld('p_date','일자',today(),'date')}
+      <label><span>정수장</span><select name="p_site">${SITES.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+      <label><span>약품명</span><select name="p_name">${keys.map(k=>`<option value="${esc(CAT[k].name)}">${esc(CAT[k].name)}</option>`).join('')}</select></label>
+      ${fld('p_cas','CAS번호',CAS[keys[0]])}${fld('p_no','MSDS 제출번호',CAT[keys[0]].no)}${fld('p_qty','수량 (예: 5 L)','')}
+      <label><span>상태</span><select name="p_status">${BUYST.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label></div>`,okBtn('추가'),f=>{
+      if(!f.p_date)return'일자를 입력하세요.';if(!f.p_name)return'약품명을 고르세요.';if(!f.p_qty)return'수량을 입력하세요.';
+      db.purchases.push({id:nextId(db.purchases,'p'),date:f.p_date,site:f.p_site,name:f.p_name,cas:f.p_cas||casOf(f.p_name),no:f.p_no||'',qty:f.p_qty,status:f.p_status||BUYST[0]});
+      save();render();toast(`${f.p_name} 구입이력을 추가했습니다.`)})},
+  buydel:b=>{const p=db.purchases.find(x=>x.id===b.dataset.id);if(!p)return;
+    open('구입이력 삭제',`<p><b>${esc(p.name)}</b> · ${esc(p.date)} · ${esc(siteNm(p.site))} · ${esc(p.qty)}</p><p>이 구입이력을 지웁니다. 되돌릴 수 없습니다.</p>`,okBtn('삭제'),()=>{db.purchases=db.purchases.filter(x=>x!==p);save();render();toast('구입이력을 삭제했습니다.')})},
+  online:b=>{const u=db.users.find(x=>x.id===b.dataset.id);if(!u)return;if(u.id===S.user.id){toast('현재 로그인한 계정의 접속 상태는 바꿀 수 없습니다.');return}
+    u.online=!u.online;save();render();toast(`${u.name}: ${u.online?'접속중':'로그아웃'}으로 바꿨습니다.`)},
+  csv:()=>{const t=S.admin||'buy',d=today();
+    if(t==='buy')csvSave('최근_구입이력_'+d+'.csv',['일자','정수장','약품명','CAS번호','MSDS 제출번호','수량','상태'],buyList().map(p=>[p.date,siteNm(p.site),p.name,p.cas,p.no,p.qty,p.status]));
+    else if(t==='stock')csvSave('정수장별_약품현황_'+d+'.csv',['정수장','약품명','CAS번호','보유량','단위','안전재고','판정','MSDS 제출번호 상태'],stockRows().map(({r,safe,left,short})=>[siteNm(r.site),r.name,casOf(r.name),left==null?'':left,r.unit,safe==null?'':safe,short?'안전재고 부족':'충분',r.st==='ask'?'업체 요청 중':!r.no?'제출번호 없음':'제출번호 있음 '+r.no]));
+    else csvSave('로그인_사용자_'+d+'.csv',['이름','소속 정수장','권한','접속 상태'],db.users.map(u=>[u.name,siteNm(u.site),ROLES[u.role]||u.role,u.online?'접속중':'로그아웃']));
+  },
   toorder:()=>{clear();S.filter='order';S.view='list';render();scrollTo(0,0)},
   side:()=>{const m=mobile(),c=$('#app').classList;if(m)c.toggle('drawer');else{c.toggle('closed');try{localStorage.setItem(KEY+'-side',c.contains('closed')?'0':'1')}catch(e){}}sideSync(true)},
   photo:()=>$('#photo').click(),
@@ -1083,12 +1151,74 @@ function fill(form,o){
   if(form.elements.kind&&!form.elements.kind.value)form.elements.kind.value=guessKind(form.elements.name.value);mixHint();
   say(`<b>안전 정보 ${SAFE.length}칸 중 ${n}칸을 채웠습니다.</b> 원본과 비교해 확인하세요.`+(miss.length?`<br><b class="bad">못 찾은 칸:</b> ${miss.map(esc).join(', ')}`:'')+(kept.length?`<br>이미 적혀 있어 그대로 둔 칸: ${kept.map(esc).join(', ')}`:'')+(o.loose.length?`<br><b class="bad">어느 칸인지 정하지 못한 문장</b> (직접 옮겨 적으세요):<br>${o.loose.map(esc).join('<br>')}`:'')+o.warn.map(w=>`<br><b class="bad">${esc(w)}</b>`).join('')+'<br>제조일자, 유효기간, 남은 양, 보관 위치는 MSDS가 아니라 병의 라벨을 보고 적으세요.');
 }
+/* ===== 10. 관리자 모드: 구입이력 · 정수장별 약품 현황 · 사용자 관리 · 내보내기 ===== */
+const ADM_TABS=[['buy','최근 구입이력'],['stock','정수장별 약품 현황'],['users','로그인 사용자 관리']];
+const siteNm=id=>(SITES.find(s=>s.id===id)||{}).name||'';
+const nextId=(list,p)=>p+(Math.max(0,...list.map(x=>+String(x.id).replace(/\D/g,'')||0))+1);
+const admTile=(l,v,bad)=>`<div class="tile${bad?' on':''}"><span>${l}</span><strong class="${bad?'bad':''}">${v}</strong></div>`;
+function adminView(){
+  const t=S.admin||'buy';
+  return `<div class="adm" style="display:grid;gap:18px">
+    <div class="row between noprint">
+      <div class="seg" role="group" aria-label="관리자 모드 메뉴">${ADM_TABS.map(([k,n])=>`<button data-act="admin" data-v="${k}" aria-pressed="${t===k}">${n}</button>`).join('')}</div>
+      <div class="row"><button class="btn" data-act="csv">CSV 다운로드</button><button class="btn" data-act="print">인쇄 / PDF 저장</button></div>
+    </div>
+    <h2 class="printonly" style="font-size:20px">관리자 모드 · ${ADM_TABS.find(x=>x[0]===t)[1]}</h2>
+    ${t==='buy'?admBuy():t==='stock'?admStock():admUsers()}</div>`;
+}
+const buyList=()=>db.purchases.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+const buyChip=st=>`<span class="chip ${st==='입고 완료'?'new':st==='반품'?'stop':'ask'}">${esc(st)}</span>`;
+function admBuy(){
+  const L=buyList(),n=st=>L.filter(p=>p.status===st).length;
+  const body=L.length?`<div class="scroll"><table class="list"><thead><tr><th scope="col">일자</th><th scope="col">정수장</th><th scope="col">약품명</th><th scope="col">CAS번호</th><th scope="col">MSDS 제출번호</th><th scope="col">수량</th><th scope="col">상태</th><th scope="col" class="noprint">관리</th></tr></thead><tbody>${L.map(p=>`<tr>
+    <td class="n">${esc(p.date)}</td><td>${esc(siteNm(p.site))}</td><td><b>${esc(p.name)}</b></td><td class="n">${esc(p.cas)||'<span class="dim">-</span>'}</td><td class="n">${p.no?esc(p.no):'<span class="bad">없음</span>'}</td><td class="n">${esc(p.qty)}</td><td>${buyChip(p.status)}</td><td class="noprint"><button class="btn" data-act="buydel" data-id="${p.id}">삭제</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty dim">구입이력이 없습니다. ‘구입이력 추가’를 눌러 첫 기록을 넣으세요.</p>';
+  return `<div class="tiles" role="group" aria-label="구입이력 요약">${admTile('전체 구입이력',L.length)}${admTile('입고 완료',n('입고 완료'))}${admTile('검수 중 · 입고 예정',n('검수 중')+n('입고 예정'))}${admTile('반품',n('반품'),n('반품')>0)}</div>
+  <section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b>최근 구입이력 <span class="cnt">${L.length}</span></b><button class="btn main noprint" data-act="buyadd">구입이력 추가</button></div>${body}</section>`;
+}
+const stockRows=()=>db.items.map(r=>{
+  const safe=db.safety?db.safety[r.id]:undefined,left=r.left===''||r.left==null?null:+r.left;
+  return{r,safe,left,short:safe!=null&&left!=null&&left<safe};
+}).sort((a,b)=>SITES.findIndex(s=>s.id===a.r.site)-SITES.findIndex(s=>s.id===b.r.site)||(b.short-a.short)||a.r.name.localeCompare(b.r.name,'ko'));
+const noChip=r=>r.st==='ask'?'<span class="chip ask">업체 요청 중</span>':!r.no?'<span class="chip stop">제출번호 없음</span>':`<span class="chip new">제출번호 있음</span> <span class="dim">${esc(r.no)}</span>`;
+function admStock(){
+  const R=stockRows(),shortN=R.filter(x=>x.short).length,noN=R.filter(x=>x.r.st==='ask'||!x.r.no).length;
+  return `<p class="notice">정수장별 보유량과 안전재고를 비교합니다. 보유량이 안전재고보다 적으면 <b>안전재고 부족</b> 배지가 붙습니다.</p>
+  <div class="tiles" role="group" aria-label="약품 현황 요약">${admTile('전체 품목',R.length)}${admTile('안전재고 부족',shortN,shortN>0)}${admTile('MSDS 제출번호 없음·요청 중',noN,noN>0)}${admTile('정수장',SITES.length)}</div>
+  <section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b>정수장별 약품 현황 <span class="cnt">${R.length}</span></b><span class="dim">단위는 시약마다 다릅니다</span></div>
+  <div class="scroll"><table class="list"><thead><tr><th scope="col">정수장</th><th scope="col">약품명</th><th scope="col">CAS번호</th><th scope="col">보유량</th><th scope="col">안전재고</th><th scope="col">판정</th><th scope="col">MSDS 제출번호 상태</th></tr></thead><tbody>${R.map(({r,safe,left,short})=>`<tr>
+    <td>${esc(siteNm(r.site))}</td><td><b>${esc(r.name)}</b><div class="dim">${esc(r.place||'')}</div></td><td class="n">${casOf(r.name)||'<span class="dim">-</span>'}</td>
+    <td class="n">${qtyText(r)||esc(r.qty)||'<span class="dim">비어 있음</span>'}</td><td class="n">${safe==null?'<span class="dim">기준 없음</span>':num(safe)+' '+esc(r.unit)}</td>
+    <td>${short?`<span class="chip stop">안전재고 부족</span><div class="dim">${num(safe-left)} ${esc(r.unit)} 부족</div>`:safe==null?'<span class="chip view">기준 없음</span>':'<span class="chip new">충분</span>'}</td>
+    <td>${noChip(r)}</td></tr>`).join('')||'<tr><td colspan="7" class="dim">등록된 시약이 없습니다.</td></tr>'}</tbody></table></div></section>`;
+}
+function admUsers(){
+  const me=S.user.id,on=db.users.filter(u=>u.online).length,myRole=(db.users.find(u=>u.id===me)||{}).role||'';
+  const roleChip=k=>`<span class="chip ${k==='admin'?'ask':k==='staff'?'new':'view'}">${ROLES[k]||k}</span>`;
+  return `<p class="notice">현재 접속자: <b>${esc(S.user.name)}</b> ${roleChip(myRole)} · 접속중 <b>${on}명</b> / 전체 <b>${db.users.length}명</b></p>
+  <section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b>로그인 사용자 <span class="cnt">${db.users.length}</span></b><span class="dim">권한과 접속 상태는 바꾸면 바로 저장됩니다</span></div>
+  <div class="scroll"><table class="list"><thead><tr><th scope="col">이름</th><th scope="col">소속 정수장</th><th scope="col">권한</th><th scope="col">접속 상태</th><th scope="col" class="noprint">접속 상태 바꾸기</th></tr></thead><tbody>${db.users.map(u=>`<tr>
+    <td><b>${esc(u.name)}</b>${u.id===me?' <span class="chip ask">현재 접속자</span>':''}</td><td>${esc(siteNm(u.site))}</td>
+    <td><select data-role="${u.id}" aria-label="${esc(u.name)} 권한">${Object.keys(ROLES).map(k=>`<option value="${k}" ${u.role===k?'selected':''}>${ROLES[k]}</option>`).join('')}</select></td>
+    <td>${u.online?'<span class="chip new">접속중</span>':'<span class="chip view">로그아웃</span>'}</td>
+    <td class="noprint">${u.id===me?'<span class="dim">현재 로그인한 계정</span>':`<button class="btn" data-act="online" data-id="${u.id}">${u.online?'로그아웃으로 바꾸기':'접속중으로 바꾸기'}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+/* 표를 CSV로 내려받는다 (엑셀에서 한글이 깨지지 않게 BOM을 붙인다) */
+function csvSave(name,head,rows){
+  const q=v=>{const s=String(v==null?'':v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const text='\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast(name+' 파일을 내려받았습니다.');
+}
 /* ===== 6. 누르기와 입력 ===== */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){if(!b.closest('aside')){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)}if(b.closest('.menu'))$('#app').classList.remove('drawer');ACT[b.dataset.act](b);if(b.closest('.menu'))sideSync()}if(!e.target.closest('.find'))$('#found').hidden=true});
 document.addEventListener('input',e=>{if(D.open&&e.target.name){const f=D.querySelector('form'),n=e.target.name;if(n.startsWith('n_')&&f._items)$('#msg').value=orderText();if(n==='place'&&f.elements.to)f.querySelector('[name=to][value=""]').checked=true;
     if(['q','full'].includes(n)&&$('#bkv')){const q=f.elements.q.value,u=+f.elements.full.value;$('#bkv').innerHTML=beaker({left:q,full:Math.max(u,+q),hist:q===''?[]:[{d:today(),q:+q}],unit:'',lead:0,spare:0},72)}}
   if(D.open&&['name','place','kind','s_avoid'].includes(e.target.name)){const k=D.querySelector('[name=kind]');if(e.target.name==='name'&&k&&!k.dataset.set)k.value=guessKind(e.target.value);if(e.target.name==='kind')k.dataset.set='1';mixHint()}if(e.target.id==='q'){S.q=e.target.value;S.filter='all';if(S.use!=='전체 용도'){S.use='전체 용도';document.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===0))}drawList()}if(e.target.id==='sq')find();if(e.target.dataset.auto){delete e.target.dataset.auto;const g=e.target.closest('label').querySelector('.tag');if(g){g.textContent='고쳐 적음';g.className='tag from'}e.target.dataset.edited='1'}});
-document.addEventListener('change',e=>{const t=e.target;if(t.name==='file'&&t.closest('.reader')&&t.files[0]){readFile(t.files[0]);return}if(t.id==='photo'&&t.files[0]){setPhoto(t.files[0]);return}if(t.id==='ss'){S.sheet=t.value;render()}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.role){const u=db.users.find(x=>x.id===t.dataset.role);if(u){u.role=t.value;save();render();toast(`${u.name}: 권한을 ${ROLES[t.value]||t.value}(으)로 바꿨습니다.`)}return}
+  if(t.name==='p_name'){const k=catKeyOf(t.value),fm=D.querySelector('form');if(k&&fm){fm.elements.p_cas.value=CAS[k];fm.elements.p_no.value=CAT[k].no}return}
+  if(t.name==='file'&&t.closest('.reader')&&t.files[0]){readFile(t.files[0]);return}if(t.id==='photo'&&t.files[0]){setPhoto(t.files[0]);return}if(t.id==='ss'){S.sheet=t.value;render()}
   if(t.dataset.chk){const r=get(t.dataset.id),c=CHECKS.find(x=>x[0]===t.dataset.chk),on=t.checked;change(r.site,`${r.name}: ‘${c[1]}’ ${on?'확인함':'확인 취소'}`,()=>{r.check[c[0]]=on});const n=document.querySelector(`[data-chk="${c[0]}"][data-id="${r.id}"]`);if(n)n.focus()}});
 function find(){const k=$('#sq').value.trim().toLowerCase(),a=SITES.filter(s=>s.name.toLowerCase().includes(k)),f=$('#found');
   f.innerHTML=a.length?a.map(s=>`<button data-act="site" data-id="${s.id}"><span class="row between" style="margin-bottom:6px"><b>${esc(s.name)}</b><span class="dim">${canEdit(s.id)?'내 사업장':'보기 전용'}</span></span>${nums(s.id)}</button>`).join(''):'<p>찾는 사업장이 없습니다. 이름을 다시 확인하세요.</p>';f.hidden=false}

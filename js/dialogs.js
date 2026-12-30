@@ -118,15 +118,21 @@ const ACT={
 function orderText(){const f=D.querySelector('form'),M={};(f._items||[]).forEach(r=>(M[r.maker]=M[r.maker]||[]).push(r));
   return Object.entries(M).map(([m,L])=>`[${m}]\n안녕하세요. ${siteName(L[0].site)} ${S.user.name}입니다.\n아래 시약을 구입하려고 합니다. 견적과 도착 예정일을 알려 주시면 감사하겠습니다.\n${L.map(r=>`- ${r.name}: ${f.elements['n_'+r.id].value||'(수량)'} ${r.unit}`).join('\n')}\n제출번호가 적힌 최신 MSDS도 함께 보내 주세요.`).join('\n\n')}
 /* 구입 요청: 사업장이 요청을 올리면 본사 관리자가 승인한다. 승인되면 발주함으로 기록된다 */
+/* 필요한 날짜: 오늘 이후만 고를 수 있고, 처음 값은 오늘 */
+const needFld=()=>`<label><span>필요한 날짜</span><input type="date" name="d" value="${today()}" min="${today()}" max="2099-12-31"></label>`;
+const needCheck=f=>!f.d?'필요한 날짜를 고르세요.':f.d<today()?'필요한 날짜는 오늘이나 그 뒤여야 합니다.':'';
+/* 구입 요청은 모두 L 단위로 받는다 */
+const toL=(v,u)=>u==='mL'?v/1000:v;
+const reqQty=r=>{const v=r.full>0?+(expired(r)?r.full:Math.max(r.full-(+r.left||0),0)).toFixed(3)||r.full:'';return v===''?'':+toL(+v,r.unit).toFixed(3)};
 const pendingReq=id=>db.requests.find(q=>q.st==='pending'&&q.item===id);
 function orderForm(a){
   if(!a.length||!canEdit(a[0].site)){toast('다른 사업장 자료는 볼 수만 있습니다.');return}
   const dup=a.filter(r=>pendingReq(r.id));a=a.filter(r=>!pendingReq(r.id));
   if(!a.length){toast('이미 승인을 기다리는 구입 요청이 있습니다.');return}
-  open('구입 요청하기: '+(a.length>1?a.length+'건':esc(a[0].name)),`<p>요청을 보내면 본사 관리자가 확인한 뒤 승인합니다. 승인되면 ‘발주함’으로 기록됩니다.</p>${dup.length?`<p class="notice">이미 요청 중이라 뺀 시약: ${dup.map(r=>esc(r.name)).join(', ')}</p>`:''}<div class="form">${a.map(r=>`<label><span>${esc(r.name)} <span class="dim" style="font-weight:400">${esc(r.unit)}, 지금 ${esc(r.qty)||'모름'}</span></span><input type="number" name="n_${r.id}" min="0" step="any" inputmode="decimal" value="${r.full>0?+(expired(r)?r.full:Math.max(r.full-(+r.left||0),0)).toFixed(3)||r.full:''}"></label>`).join('')}${fld('d','필요한 날짜 (선택)','','date')}${fld('why','요청 사유',a.map(r=>plan(r).need).filter(Boolean)[0]||'','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
-    if(f.d&&f.d<today())return'필요한 날짜가 오늘보다 앞섭니다.';const z=a.filter(r=>!(+f['n_'+r.id]>0));if(z.length)return'요청할 양을 0보다 크게 적으세요: '+z.map(r=>r.name).join(', ');
+  open('구입 요청하기: '+(a.length>1?a.length+'건':esc(a[0].name)),`<p>요청을 보내면 본사 관리자가 확인한 뒤 승인합니다. 승인되면 ‘발주함’으로 기록됩니다.</p>${dup.length?`<p class="notice">이미 요청 중이라 뺀 시약: ${dup.map(r=>esc(r.name)).join(', ')}</p>`:''}<div class="form">${a.map(r=>`<label><span>${esc(r.name)} <span class="dim" style="font-weight:400">요청할 양(L) · 지금 ${esc(r.qty)||'모름'}</span></span><input type="number" name="n_${r.id}" min="0" step="any" inputmode="decimal" value="${reqQty(r)}"></label>`).join('')}${needFld()}${fld('why','요청 사유',a.map(r=>plan(r).need).filter(Boolean)[0]||'','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
+    {const m=needCheck(f);if(m)return m}const z=a.filter(r=>!(+f['n_'+r.id]>0));if(z.length)return'요청할 양을 0보다 크게 적으세요: '+z.map(r=>r.name).join(', ');
     if(!f.why)return'요청 사유를 적어 주세요. 관리자가 승인할 때 봅니다.';
-    Promise.all(a.map(r=>API.reqAdd({item:r.id,name:r.name,maker:r.maker,qty:+f['n_'+r.id],unit:r.unit,reason:f.why,need:f.d}))).then(async()=>{await reload();toast('구입 요청을 보냈습니다. 관리자 승인을 기다립니다.')}).catch(e=>toast(e.message));
+    Promise.all(a.map(r=>API.reqAdd({item:r.id,name:r.name,maker:r.maker,qty:+f['n_'+r.id],unit:'L',reason:f.why,need:f.d}))).then(async()=>{await reload();toast('구입 요청을 보냈습니다. 관리자 승인을 기다립니다.')}).catch(e=>toast(e.message));
   });
 }
 const unitSel=u=>`<label><span>단위</span><select name="unit">${UNITS.map(x=>`<option ${x===u?'selected':''}>${x}</option>`).join('')}</select></label>`;

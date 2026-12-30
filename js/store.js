@@ -36,5 +36,9 @@ function send(site,what,before){
   });
 }
 /* 다른 사람이 바꾼 내용을 가져온다. 창이 열려 있거나 글을 적는 동안에는 건드리지 않는다 */
-async function sync(){if(!S.user||D.open||waiting||document.hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;try{const{rev}=await API.rev();if(rev!==db.rev&&!waiting&&!D.open)await reload()}catch(e){}}
-setInterval(sync,30000);document.addEventListener('visibilitychange',sync);
+async function sync(){if(!S.user||D.open||waiting||document.hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;try{const{rev}=await API.rev();if(rev!==db.rev&&!waiting&&!D.open){const was=db.requests.filter(q=>q.st==='pending').length;await reload();const now=db.requests.filter(q=>q.st==='pending').length;if(S.user&&S.user.role==='admin'&&now>was)toast('새 구입 요청 '+(now-was)+'건이 도착했습니다. ‘구입 승인’에서 확인하세요.')}}catch(e){}}
+setInterval(sync,3000);document.addEventListener('visibilitychange',sync);
+/* 다른 창이 자료를 저장하면 바로 가져온다 */
+addEventListener('storage',e=>{if(e.key==='reagent-guard-demo-v4')sync();
+  /* 다른 탭에서 로그인·로그아웃하면 이 탭도 그 로그인에 맞춘다 */
+  if(e.key==='reagent-guard-auth'){let id=null;try{id=(JSON.parse(e.newValue||'null')||{}).id||null}catch(x){}if((S.user?S.user.id:null)!==id)location.reload()}});

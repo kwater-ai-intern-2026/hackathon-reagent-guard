@@ -18,6 +18,7 @@ function render(){
   else $('#head').innerHTML=`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':adm?'<button class="btn main" data-act="go" data-v="adm_dash">관리자 대시보드로</button>':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
   $('#main').innerHTML=VIEW[S.view]();
   if(S.view==='list')drawList();
+  try{sessionStorage.setItem('rg-view',JSON.stringify({v:S.view,s:S.site}))}catch(e){}
 }
 const readOnly=()=>canEdit(S.site)?'':'<p class="notice noprint">다른 사업장 자료입니다. 현황을 볼 수 있지만 고칠 수는 없습니다.</p>';
 function nums(id){const a=itemsOf(id);const n=k=>a.filter(TEST[k]).length;const c=k=>n(k)?'bad':'';

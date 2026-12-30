@@ -112,10 +112,11 @@ Object.assign(ACT,{
     open('사용자 정보 수정: '+esc(u.name),`<div class="form">${fld('name','이름',u.name)}<label><span>발령지 (사업장)</span><select name="site">${optSites(u.site)}</select></label></div><p class="dim">현재 발령지: ${esc(sObj(u.site).region)} · ${esc(sObj(u.site).name)}</p>`,okBtn('저장'),f=>{
       if(!f.name)return'이름을 입력하세요.';if(f.name===u.name&&f.site===u.site)return'바뀐 내용이 없습니다.';
       const mv=f.site!==u.site;done(API.userSave(u.id,{name:f.name,site:f.site}),mv?`${f.name} 님을 ${sObj(f.site).name}(으)로 발령했습니다.`:'사용자 정보를 저장했습니다.')})},
-  reqnew:()=>{if(!canEdit(S.site))return;const names=[...new Set(db.items.map(r=>r.name))];
-    open('새 시약 구입 요청',`<p>목록에 없는 시약을 구입하려면 여기서 요청하세요. 이미 등록된 시약은 시약 목록에서 요청하면 재고가 함께 전달됩니다.</p><div class="form"><label><span>시약명 (필수)</span><input type="text" name="name" list="rnames" autocomplete="off"></label><datalist id="rnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${fld('maker','제조업체','')}<label><span>수량 (필수)</span><input type="number" name="qty" min="0" step="any" inputmode="decimal"></label>${unitSel('L')}${fld('d','필요한 날짜 (선택)','','date')}${fld('why','요청 사유 (필수)','','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
-      if(!f.name)return'시약명을 입력하세요.';if(!(+f.qty>0))return'수량을 0보다 크게 적으세요.';if(f.d&&f.d<today())return'필요한 날짜가 오늘보다 앞섭니다.';if(!f.why)return'요청 사유를 적어 주세요.';
-      const it=db.items.find(r=>r.site===S.site&&r.name===f.name);done(API.reqAdd({item:it?it.id:'',name:f.name,maker:f.maker,qty:+f.qty,unit:f.unit,reason:f.why,need:f.d}),'구입 요청을 보냈습니다. 관리자 승인을 기다립니다.')})},
+  reqnew:()=>{if(!canEdit(S.site))return;
+    const names=[...new Set([...db.items.map(r=>r.name),...(window.CHEM_DB||[]).map(c=>c.n)])];
+    open('새 시약 구입 요청',`<p>시약명을 입력하거나 목록에서 고르면 판매 업체가 자동으로 채워집니다. 수량은 모두 <b>L</b> 단위로 적습니다.</p><div class="form"><label><span>시약명 (필수)</span><input type="text" name="name" list="rnames" autocomplete="off" placeholder="예: 염산, 황산, 수산화나트륨"><small class="dim chem-hint" id="chemhint" hidden></small></label><datalist id="rnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label><span>판매 업체 (자동 입력, 고칠 수 있음)</span><input type="text" name="maker" list="rmakers" autocomplete="off"></label><datalist id="rmakers">${(window.VENDORS||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label><span>수량 (L, 필수)</span><input type="number" name="qty" min="0" step="any" inputmode="decimal"></label>${needFld()}${fld('why','요청 사유 (필수)','','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
+      if(!f.name)return'시약명을 입력하세요.';if(!(+f.qty>0))return'수량(L)을 0보다 크게 적으세요.';{const m=needCheck(f);if(m)return m}if(!f.why)return'요청 사유를 적어 주세요.';
+      const it=db.items.find(r=>r.site===S.site&&r.name===f.name);done(API.reqAdd({item:it?it.id:'',name:f.name,maker:f.maker||makerFor(f.name),qty:+f.qty,unit:'L',reason:f.why,need:f.d}),'구입 요청을 보냈습니다. 관리자에게 바로 전달되었습니다.')})},
   reqcancel:b=>done(API.reqCancel(b.dataset.id),'구입 요청을 취소했습니다.')
 });
 /* 관리자 화면의 선택·검색 칸 */
@@ -123,3 +124,9 @@ const admSearch=k=>{const n=document.querySelector(`[data-adm="${k}"]`);if(n){n.
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||(t.tagName==='INPUT'&&t.type!=='checkbox'))return;S[k]=t.type==='checkbox'?(t.checked?'1':''):t.value;if(k==='br')S.bs='';render();const n=document.querySelector(`[data-adm="${k}"]`);if(n)n.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||t.tagName!=='INPUT'||t.type!=='search')return;e.preventDefault();if((S[k]||'')===t.value)return;S[k]=t.value;render();admSearch(k)});
 document.addEventListener('search',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||t.tagName!=='INPUT'||t.type!=='search')return;if(t.value===''&&S[k]){S[k]='';render();admSearch(k)}});
+/* 시약명을 쓰면 판매 업체(CSV 기준)를 바로 채운다. 새 시약 요청과 새 시약 등록에서 같이 쓴다 */
+document.addEventListener('input',e=>{const t=e.target;if(!D.open||!t.name)return;const f=D.querySelector('form'),mk=f&&f.elements.maker;if(!mk)return;
+  if(t.name==='maker'){mk.dataset.vauto='';return}
+  if(t.name!=='name')return;const n=t.value.trim(),h=$('#chemhint');
+  if(n&&(!mk.value||mk.dataset.vauto==='1')){mk.value=makerFor(n);mk.dataset.vauto='1'}else if(!n&&mk.dataset.vauto==='1')mk.value='';
+  if(h){const c=(window.CHEM_DB||[]).find(x=>x.n===n&&x.c);h.hidden=!c;if(c)h.textContent='MSDS 자료에 있는 시약입니다. CAS 번호 '+c.c+(c.s?' · 신호어 '+c.s:'')}});

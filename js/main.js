@@ -18,7 +18,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#found').hidden=
 /* 파일을 끌어다 놓기 */
 ['dragover','dragleave','drop'].forEach(t=>D.addEventListener(t,e=>{const z=$('#reader');if(!z)return;e.preventDefault();z.classList.toggle('over',t==='dragover');if(t==='drop'&&e.dataTransfer.files[0]){const i=z.querySelector('input[type=file]');i.files=e.dataTransfer.files;i.dispatchEvent(new Event('change',{bubbles:true}))}}));
 /* ===== 7. 시작 ===== */
-async function enter(user){setState(await API.state());S.user=user;S.site=user.site||'g';S.start=false;S.view=user.role==='admin'?'adm_dash':'home';S.home='all';clear();$('#login').innerHTML='';render();scrollTo(0,0)}
+async function enter(user,restore){setState(await API.state());S.user=user;S.site=user.site||'g';S.start=false;S.view=user.role==='admin'?'adm_dash':'home';S.home='all';
+  if(restore)try{const o=JSON.parse(sessionStorage.getItem('rg-view')||'null');if(o&&VIEW[o.v]&&SITES.some(s=>s.id===o.s)&&(user.role==='admin'?o.v!=='req':!o.v.startsWith('adm_'))){S.view=o.v;S.site=o.s}}catch(e){}
+  clear();$('#login').innerHTML='';render();scrollTo(0,0)}
 function signedOut(own){S.user=null;S.start=false;$('#sq').value='';if(D.open)D.close();render();scrollTo(0,0);if(!own)toast('로그인 시간이 끝났습니다. 다시 로그인하세요.')}
 try{if(localStorage.getItem(KEY+'-side')==='0')$('#app').classList.add('closed')}catch(e){}sideSync();
-API.session().then(async o=>{db.mode=o.mode;if(o.user)await enter(o.user);else render()}).catch(e=>{render();toast(e.message)});
+API.session().then(async o=>{db.mode=o.mode;if(o.user)await enter(o.user,true);else render()}).catch(e=>{render();toast(e.message)});

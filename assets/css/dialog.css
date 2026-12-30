@@ -48,3 +48,7 @@ details.card summary{cursor:pointer;color:var(--blue);min-height:28px}details[op
 @media(hover:hover){.cta:hover{background:var(--hover)}.cta.blue:hover{background:#0073c4}}
 .cta:active,.cta.hit{background:var(--on)!important;color:var(--ink)!important}
 .hero :focus-visible{outline-color:#fff}
+/* 구입 요청 사유 칸: 기본 높이 72px의 2.5배 */
+textarea[name=why]{min-height:180px}
+/* 시약명 칸 아래 안내: 작게 보여 칸 높이를 거의 바꾸지 않는다 */
+.chem-hint{font-size:12px;line-height:1.35;margin-top:2px}

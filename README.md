@@ -43,3 +43,18 @@ docs/archive/           이전 버전 HTML·zip (참고용, 앱에서 쓰지 않
 tools/msds/             MSDS 공공 API에서 CSV를 만드는 파이썬 (msds_pipeline.py)와 샘플 PDF
 dataset/                분석용 자료 (msds_dataset.csv, 전국 사업장 목록 PDF)
 ```
+
+## Vercel 배포 (여러 사람이 같은 자료를 보려면)
+
+자료를 브라우저에만 저장하면 사람마다 따로 보입니다. Vercel에서 서버 저장소를 연결해야 합니다.
+
+1. Vercel 프로젝트 > **Storage** > **Create / Connect Database** > Marketplace의 **Upstash Redis**(무료 요금제 가능)를 만들어 이 프로젝트에 연결한다.
+   연결하면 `KV_REST_API_URL`, `KV_REST_API_TOKEN` 환경 변수가 자동으로 들어간다.
+2. **Redeploy** 한다 (환경 변수는 다시 배포해야 적용된다).
+3. 확인: `https://<배포 주소>/api/db?since=-1` 을 열어 `{"ok":true,...}` 가 나오면 연결된 것이다.
+   `{"error":"nostore"}` 이면 아직 연결되지 않은 것이다 (이때 앱은 그 브라우저에만 저장하고 로그인 후 안내를 띄운다).
+
+- `api/db.js`가 서버 함수다. 자료 전체를 Redis에 한 덩어리로 저장하고, 두 사람이 동시에 저장하면 나중 사람이 최신 자료로 다시 시도한다.
+- 서버가 없을 때(파일로 열기, `python -m http.server`)는 자동으로 브라우저 저장(`localStorage`)으로 동작한다.
+- 시연용이라 `/api/db`에는 인증이 없다. 실제 업무 자료를 넣지 마세요.
+- 자료 모양을 바꿀 때는 `js/api.js`의 `DATA_KEY`와 `api/db.js`의 키 숫자를 함께 올린다 (옛 저장 자료를 버린다).

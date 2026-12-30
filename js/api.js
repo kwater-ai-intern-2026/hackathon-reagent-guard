@@ -1,5 +1,5 @@
-/* 미리보기용: 서버 대신 이 브라우저(localStorage)에 자료를 저장한다. 같은 브라우저의 다른 창·탭과 바로 공유되고, 새로 고쳐도 남는다.
-   처음으로 되돌리려면 ‘시연 자료 되돌리기’를 누른다 */
+/* 시연용 API. 자료는 서버(/api/db, Vercel + Redis)가 있으면 서버에 저장해 모든 브라우저·기기가 공유하고,
+   서버가 없으면(파일로 열거나 로컬 서버) 이 브라우저(localStorage)에만 저장한다. 처음으로 되돌리려면 ‘시연 자료 되돌리기’를 누른다 */
 const API=(()=>{
   const X=window.PVDATA,bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),files={};let st,rev=1,me=null;
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -36,23 +36,43 @@ const API=(()=>{
     const m={q1:'r1',q4:'r13'};st.requests.forEach(q=>{if(m[q.id])q.item=m[q.id]});
   }
   init();
-  /* 저장: 자료와 로그인 모두 이 브라우저(localStorage)에 둔다. 로그인은 같은 브라우저의 모든 탭이 함께 쓰고(8시간 동안 쓰지 않으면 끝남),
-     시크릿 창은 따로 로그인한다. 자료 모양을 바꾸면 DATA_KEY 숫자를 올린다 */
+  /* 저장: 자료는 서버(있으면) 또는 이 브라우저(localStorage)에, 로그인은 이 브라우저(localStorage)에 둔다.
+     로그인은 같은 브라우저의 모든 탭이 함께 쓰고(8시간 동안 쓰지 않으면 끝남), 시크릿 창은 따로 로그인한다.
+     자료 모양을 바꾸면 DATA_KEY 숫자와 api/db.js의 키 숫자를 함께 올린다 */
   const DATA_KEY='reagent-guard-demo-v4',AKEY='reagent-guard-auth',TTL=8*3600*1000;
   let lastTouch=0;
   const authRead=()=>{try{const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Date.now()-o.t<TTL)return o.id}catch(e){}return null};
   const authWrite=id=>{lastTouch=Date.now();try{id?localStorage.setItem(AKEY,JSON.stringify({id,t:lastTouch})):localStorage.removeItem(AKEY)}catch(e){}};
-  const save=()=>{try{localStorage.setItem(DATA_KEY,JSON.stringify({rev,st}))}catch(e){}};
   const fixMe=()=>{if(me&&me.role!=='admin')me=st.users.find(u=>u.id===me.id)||me};
-  const pull=()=>{try{const o=JSON.parse(localStorage.getItem(DATA_KEY)||'null');if(o&&o.rev>rev){st=o.st;rev=o.rev}}catch(e){}fixMe()};
+  /* 저장소 종류: 'remote' 서버 공유, 'local' 이 브라우저만, 'nostore' 서버 함수는 있으나 Redis가 연결되지 않음(이때도 브라우저에만 저장) */
+  let mode='',baseRev=0;
+  const jget=async u=>{const r=await fetch(u,{cache:'no-store'});let b=null;try{b=await r.json()}catch(e){}return{status:r.status,body:b}};
+  const detect=async()=>{if(mode)return;try{const r=await jget('/api/db?since=-1');mode=r.status===200&&r.body&&r.body.ok?'remote':r.status===503&&r.body&&r.body.error==='nostore'?'nostore':'local'}catch(e){mode='local'}};
+  const save=async()=>{
+    if(mode==='remote'){const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:baseRev,st})});
+      if(r.status===409)return false;
+      if(!r.ok)throw new Error(r.status===413?'저장할 자료가 너무 큽니다. 프로필 사진을 줄여 보세요.':'서버에 저장하지 못했습니다. 잠시 뒤 다시 시도하세요.');
+      rev=baseRev=(await r.json()).rev;return true}
+    try{localStorage.setItem(DATA_KEY,JSON.stringify({rev,st}))}catch(e){}return true};
+  /* force: 서버 자료로 무조건 바꾼다 (저장이 겹쳐서 다시 시도할 때) */
+  const pull=async force=>{await detect();
+    if(mode==='remote'){const r=await jget('/api/db?since='+(force?-1:baseRev)),o=r.body;
+      if(r.status!==200||!o||!o.ok)throw new Error('서버에 연결하지 못했습니다.');
+      if(o.empty){baseRev=0;if(!(await save()))return pull(true)}   /* 서버가 비어 있으면 처음 자료를 올린다 */
+      else if(!o.same){st=o.st;rev=baseRev=o.rev}
+    }else{try{const o=JSON.parse(localStorage.getItem(DATA_KEY)||'null');if(o&&o.rev>rev){st=o.st;rev=o.rev}}catch(e){}}
+    fixMe()};
   const MUT=new Set(['reqAdd','reqCancel','reqDecide','userSave','changes','putFile','photo','reset']);
-  const persist=A=>{const o={};for(const k in A){const f=A[k];o[k]=typeof f!=='function'?f:async(...x)=>{pull();const r=await f(...x);if(MUT.has(k)){fixMe();save()}if(me&&Date.now()-lastTouch>6e4)authWrite(me.id);return r}}return o};
+  /* 모든 호출 앞에서 최신 자료를 받고, 바꾸는 호출은 뒤에서 저장한다. 다른 사람이 먼저 저장했으면 최신 자료로 처음부터 다시 한다 */
+  const persist=A=>{const o={};for(const k in A){const f=A[k];o[k]=typeof f!=='function'?f:async(...x)=>{
+    let r;for(let i=0;;i++){await pull(i>0);r=await f(...x);if(!MUT.has(k))break;fixMe();if(await save())break;if(i>=3)throw new Error('다른 사용자가 동시에 저장하고 있습니다. 잠시 뒤 다시 시도하세요.')}
+    if(me&&Date.now()-lastTouch>6e4)authWrite(me.id);return r}}return o};
   const docOf=n=>{const k=String(n).trim().split(/\s+/)[0].replace(/[([][^)\]]*[)\]]/g,'').replace(/[\d.]+%?$/,'');return X.docs.find(d=>d.alias.includes(k))};
   const c=x=>JSON.parse(JSON.stringify(x)),state=async()=>({...c({rev,mode:'demo',sites:st.sites,items:st.items,log:st.log,photos:st.photos,users:st.users,requests:st.requests,purchases:st.purchases}),files:Object.fromEntries(Object.entries(files).map(([k,f])=>[k,{name:f.name,type:f.type}])),ref:Object.fromEntries(st.items.filter(r=>!files[r.id]&&docOf(r.name)).map(r=>[r.id,docOf(r.name).id])),docs:Object.fromEntries(X.docs.map(d=>[d.id,d.name]))});
   const blob=id=>files[id]||new Blob([bin(docOf(st.items.find(r=>r.id===id).name).data)],{type:'application/pdf'});
   const parse=async f=>{const P=window.MSDSREAD;try{const{lib,KoMaps}=await pdfLib(),L=await P.pdfLines(o=>lib.getDocument(o),{CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,disableFontFace:true,verbosity:0},new Uint8Array(await f.arrayBuffer()));
     if(P.sq(L.map(l=>l.t).join('')).length<80)return{error:'scan'};const o=P.parseMsds(L);if(L.table)o.warn.push('표 모양의 자료라 옆 칸 내용이 섞였을 수 있습니다. 응급조치부터 하나씩 비교하세요.');return{result:o}}catch(e){return{error:e&&e.name==='PasswordException'?'password':'broken'}}};
-  const A={session:async()=>{if(!me){const id=authRead();me=id===ADMIN.id?ADMIN:st.users.find(u=>u.id===id)||null;if(me)authWrite(me.id)}return{user:me,mode:'demo'}},login:async(id,pw)=>{const u=String(id||"").trim()===ADMIN.id?ADMIN:st.users.find(x=>x.id===String(id||"").trim());if(!u||pw!==PW)throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");authWrite(u.id);return{user:me=u}},
+  const A={session:async()=>{if(!me){const id=authRead();me=id===ADMIN.id?ADMIN:st.users.find(u=>u.id===id)||null;if(me)authWrite(me.id)}return{user:me,mode:'demo'}},store:async()=>mode,login:async(id,pw)=>{const u=String(id||"").trim()===ADMIN.id?ADMIN:st.users.find(x=>x.id===String(id||"").trim());if(!u||pw!==PW)throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");authWrite(u.id);return{user:me=u}},
     reqAdd:async o=>{const it=st.items.find(r=>r.id===o.item);if(st.requests.some(q=>q.st==="pending"&&o.item&&q.item===o.item))throw new Error("이미 승인을 기다리는 요청이 있습니다.");const q={...o,id:"q"+Date.now().toString(36),site:me.site,by:me.name,maker:o.maker||(it?it.maker:""),when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),st:"pending",at:"",ap:"",note:""};st.requests.unshift(q);st.log.unshift({site:q.site,when:q.when,who:me.name,what:"구입 요청함: "+q.name+" "+q.qty+" "+q.unit});rev++;return{rev}},
     reqCancel:async id=>{const i=st.requests.findIndex(q=>q.id===id&&q.st==="pending");if(i<0)throw new Error("이미 처리된 요청입니다.");const q=st.requests.splice(i,1)[0];st.log.unshift({site:q.site,when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),who:me.name,what:"구입 요청을 취소함: "+q.name});rev++;return{rev}},
     reqDecide:async(id,ok,note)=>{const q=st.requests.find(x=>x.id===id);if(!q||q.st!=="pending")throw new Error("이미 처리된 요청입니다.");const now=iso(new Date());q.st=ok?"approved":"rejected";q.at=now;q.ap=me.name;q.note=note||"";

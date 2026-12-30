@@ -27,12 +27,12 @@ function plan(r){
   if(!o.order)return{...o,s:'none',t:'사용량을 적으면 발주할 날을 계산합니다'};
   return{...o,s:days(today(),o.order)<=14?'soon':'ok',t:o.order+'까지 발주'};
 }
-/* 비커: 여유 #00B9ED, 중간 #FF9933, 발주할 때 빨강 */
+/* 비커 색: 가득 찼을 때 양의 50% 이상 여유 #00B9ED, 30% 이상 중간 #FF9933, 30% 미만 빨강 */
 function level(r){
-  const p=pct(r),q=plan(r);if(p===null)return{p,c:'#c3ccd5',n:'모름'};
-  if(q.need)return{p,c:'#dc2626',n:'발주 필요'};
-  if(p<=MID||q.order&&days(today(),q.order)<=14)return{p,c:'#ff9933',n:'중간'};
-  return{p,c:'#00b9ed',n:'여유'};
+  const p=pct(r);if(p===null)return{p,c:'#c3ccd5',n:'모름'};
+  if(p>=MID)return{p,c:'#00b9ed',n:'여유'};
+  if(p>=30)return{p,c:'#ff9933',n:'중간'};
+  return{p,c:'#dc2626',n:'부족'};
 }
 function beaker(r,size=40){
   const l=level(r),h=l.p===null||+r.left<=0?0:Math.max(3,Math.round(l.p*.31)),y=39-h,k=Math.min(4,h);

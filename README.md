@@ -46,6 +46,7 @@ tools/msds/             MSDS 공공 API에서 CSV를 만드는 파이썬 (msds_p
 dataset/                분석용 자료 (msds_dataset.csv, 전국 사업장 목록 PDF)
 dataset/chemical_vendors.csv  시약별 판매 업체 후보 2~3곳 (vendor_1이 대표). 엑셀로 고친 뒤 build_chemicals.py 실행
 tools/build_chemicals.py      두 CSV로 data/chemicals.js 를 만든다 (구입 요청 화면의 시약·업체 목록)
+tools/sync_seed_chem.py       시연 자료(data/seed.js, js/api.js)의 신호어·업체·위험성·독성·소화·폐기 값을 CSV에 맞춘다
 ```
 
 ## Vercel 배포 (여러 사람이 같은 자료를 보려면)

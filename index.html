@@ -67,6 +67,7 @@
     <circle cx="73" cy="58" r="4.6" fill="#26405c"/><circle cx="74.4" cy="56.6" r="1.4" fill="#fff"/>
     <path d="M52 70q8 9 16 0z" fill="#26405c"/>
     <path d="M57 75h6v3.2a3 3 0 0 1-6 0z" fill="#ff8fa6"/></symbol>
+  <symbol id="lpR" viewBox="0 0 20 28"><path d="M10 1C14 8 18 13 18 18a8 8 0 0 1-16 0C2 13 6 8 10 1Z" fill="#a9e2ff"/><path d="M10 1C14 8 18 13 18 18a8 8 0 0 1-2.6 5.9C17 18 13 11 10 1Z" fill="#fff" opacity=".35"/><ellipse cx="6.6" cy="17" rx="2" ry="2.8" fill="#fff" opacity=".65" transform="rotate(20 6.6 17)"/></symbol>
 </svg>
 <div class="lp-pic" aria-hidden="true"><img src="assets/img/start-hero.webp" alt=""></div><div class="lp-glow" aria-hidden="true"></div>
 <div class="lp-drops" aria-hidden="true">
@@ -78,6 +79,10 @@
   <span class="lp-drop d6 lp-rev" style="--s:30px;--y:0.5vh;--h:.65s;--t:13s;--dl:-9s"><span class="lp-sh"></span><span class="lp-hop"><svg viewBox="0 0 120 132"><use href="#lpF4"/></svg></span></span>
 </div>
 <div class="lp-rain" id="lpRain" aria-hidden="true"></div>
+<div class="lp-game" id="lpGame" aria-hidden="true"></div>
+<button type="button" class="lp-player" id="lpPlayer" aria-label="물방울 점프 (스페이스바)"><span class="lp-psh"></span><span class="lp-pbody"><svg viewBox="0 0 120 132" aria-hidden="true"><use id="lpPFace" href="#lpF2"/></svg></span></button>
+<div class="lp-hud" aria-hidden="true"><span>피한 빗방울 <b id="lpScore">0</b></span><span class="lp-best">최고 <b id="lpBest">0</b></span><span class="lp-size">몸집 <b id="lpSize">×1.0</b></span></div>
+<p class="lp-tip" aria-hidden="true"><kbd>Space</kbd> 를 누르면 점프! 떨어지는 빗방울을 피해 보세요. 맞으면 몸집이 커져요</p>
 <header class="lp-w"><p class="lp-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500 27.500 6.500V15c0 7-4.600 12-11.500 14.500C9.100 27 4.500 22 4.500 15V6.500Z" fill="#005BAC"/><path d="M13 9h6M14 9v4.500l-4 7.200A1.700 1.700 0 0 0 11.500 23h9a1.700 1.700 0 0 0 1.500-2.300l-4-7.200V9" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.200 18.500h7.600l1.700 3a.8.8 0 0 1-.7 1.100h-9.600a.8.8 0 0 1-.7-1.100Z" fill="#7fd6ff"/></svg><span>Reagent Guard</span></p></header>
 <div class="lp-w lp-htext"><h1 class="in1">더 스마트한 시약 관리,<br>더 안전한 연구 환경.</h1>
 <p class="in2">MSDS 분석부터 시약 재고 및 유효기간 관리까지. <br>하나의 플랫폼에서 연구 환경의 안전을 관리하세요.</p>
@@ -126,6 +131,7 @@
 <script src="js/admin.js"></script>
 <script src="js/main.js"></script>
 <script src="js/start-drops.js"></script>
+<script src="js/start-game.js"></script>
 <!-- 글꼴·PDF 라이브러리 라이선스: assets/THIRD-PARTY-LICENSES.txt -->
 </body>
 </html>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* 시작 화면 */
 .lp{position:relative;display:grid;min-height:100vh;min-height:100svh;padding:0 24px;overflow:hidden;color:#fff;background:radial-gradient(circle at 15% 20%,rgba(0,91,172,.42) 0%,rgba(4,15,34,0) 52%),radial-gradient(circle at 85% 82%,rgba(20,184,166,.28) 0%,rgba(4,15,34,0) 50%),#040F22;transition:opacity .43s}
 .lp-c{transition:opacity .4s}.lp.leave .lp-c{opacity:0}
@@ -16,3 +17,84 @@
 @media(max-width:700px){.lp h1,.lp h2{font-size:clamp(22px,7.6vw,48px);letter-spacing:-.035em}}
 @media(max-height:520px){.lp h1,.lp h2{font-size:min(34px,7.6vw)}.lp-logo{margin-bottom:14px}.lp-b{margin-top:16px;padding:10px 30px}}
 @media(prefers-reduced-motion:reduce){.lp-1{display:none}.lp-2{animation:none}.lp{transition:none}}
+=======
+/* ===== 시작 화면 ===== */
+.lp{position:relative;display:grid;grid-template-rows:auto 1fr;min-height:100vh;min-height:100svh;background:#04122e;color:#fff;font-family:LPInter,LPKR,"Noto Sans KR",sans-serif;letter-spacing:-.012em;overflow:hidden;transition:opacity .45s,transform .45s cubic-bezier(.5,0,.2,1)}
+.lp.leave{opacity:0;transform:scale(1.035)}
+.lp-w{position:relative;width:min(1280px,100% - 48px);margin:0 auto}
+.lp :focus-visible{outline:3px solid #5cc3f5;outline-offset:3px}
+.lp-logo{display:flex;align-items:center;gap:10px;padding:28px 0;font-size:21px;font-weight:700;letter-spacing:-.03em}.lp-logo svg{width:38px;height:38px}
+.lp-pic{position:absolute;inset:0}.lp-pic img{width:100%;height:100%;object-fit:cover;object-position:78% 88%;transform-origin:75% 100%;animation:lpz 18s ease-in-out infinite alternate}
+.lp-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,12,34,.86) 0%,rgba(3,12,34,.62) 34%,rgba(3,12,34,0) 62%)}
+.lp-glow{position:absolute;inset:-20%;background:radial-gradient(34% 40% at 74% 62%,rgba(0,150,255,.34),transparent 70%),radial-gradient(26% 34% at 20% 82%,rgba(8,126,173,.3),transparent 70%);mix-blend-mode:screen;animation:lpg 14s ease-in-out infinite alternate}
+@keyframes lpz{to{transform:scale(1.045)}}@keyframes lpg{to{transform:translate3d(-5%,3%,0)}}
+.lp-htext{align-self:center;padding:24px 0 14vh}
+.lp h1{font-size:clamp(36px,5.500vw,80px);line-height:1.2;letter-spacing:-.055em;font-weight:800}
+.lp-htext p{margin:26px 0 40px;font-size:clamp(17px,1.500vw,20px);line-height:1.7;color:#dcebfa}
+.lp-b{min-height:62px;padding:0 36px;border:0;border-radius:16px;background:#fff;color:#005BAC;font:700 18px/1.2 LPInter,LPKR,sans-serif;letter-spacing:-.02em;transition:background-color .2s,transform .2s}
+@media(hover:hover){.lp-b:hover{background:#DCEBFA;transform:translateY(-2px)}}.lp-b:active,.lp-b.hit{background:var(--on);color:var(--ink);transform:none}
+.in1,.in2,.in3{animation:lpi .9s cubic-bezier(.2,.7,.2,1) backwards}.in2{animation-delay:.14s}.in3{animation-delay:.26s}
+@keyframes lpi{from{opacity:0;transform:translateY(18px)}}
+/* 시작 화면: 뛰어다니는 물방울 친구들 */
+.lp-defs{position:absolute;width:0;height:0;overflow:hidden}
+.lp-drops{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.lp-drop{position:absolute;left:0;bottom:var(--y,6%);width:calc(var(--s,52px)*var(--k,1));height:calc(var(--s,52px)*var(--k,1)*1.1);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:lpRun var(--t,16s) linear var(--dl,0s) infinite;will-change:transform}
+.lp-drop.lp-rev{animation-direction:reverse}
+.lp-drop svg{display:block;width:100%;height:100%;overflow:visible}
+.lp-hop{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:lpHop var(--h,.8s) var(--dl,0s) infinite}
+.lp-sh{position:absolute;left:50%;bottom:-1%;width:74%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(1,10,28,.6),rgba(1,10,28,0));transform:translateX(-50%);animation:lpSh var(--h,.8s) var(--dl,0s) infinite}
+@keyframes lpRun{from{transform:translateX(calc(var(--s,52px)*var(--k,1)*-1 - 4vw))}to{transform:translateX(calc(100vw + 4vw))}}
+@keyframes lpHop{
+  0%{transform:translateY(0) scale(1.09,.9);animation-timing-function:cubic-bezier(.18,.72,.36,1)}
+  46%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.62)) scale(.94,1.08) rotate(-3deg)}
+  54%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.62)) scale(.94,1.08) rotate(3deg);animation-timing-function:cubic-bezier(.55,0,.9,.48)}
+  100%{transform:translateY(0) scale(1.09,.9)}
+}
+@keyframes lpSh{0%,100%{transform:translateX(-50%) scale(1);opacity:.85}46%,54%{transform:translateX(-50%) scale(.58);opacity:.35}}
+/* 잡으면: 깡충 뛰어 오르며 윙크 */
+.lp-drop.hit .lp-hop{animation:lpCatch .62s cubic-bezier(.3,.7,.3,1)}
+.lp-drop.hit .lp-sh{animation:lpShHit .62s ease-out}
+@keyframes lpCatch{0%{transform:translateY(0) scale(1.09,.9)}35%{transform:translateY(calc(var(--s,52px)*var(--k,1)*-.95)) scale(.94,1.1) rotate(14deg)}70%{transform:translateY(0) scale(1.14,.84) rotate(-4deg)}100%{transform:translateY(0) scale(1.09,.9)}}
+@keyframes lpShHit{0%,70%,100%{transform:translateX(-50%) scale(1);opacity:.85}35%{transform:translateX(-50%) scale(.45);opacity:.25}}
+.lp-pop{position:absolute;left:50%;bottom:96%;transform:translateX(-50%);white-space:nowrap;font:800 16px/1 LPInter,LPKR,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,25,70,.65);pointer-events:none;animation:lpPop .9s ease-out forwards}
+@keyframes lpPop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-4px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+/* 물방울을 잡으면 내리는 비(소나기) */
+.lp-rain{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s ease;background:linear-gradient(180deg,rgba(120,200,255,.13),rgba(120,200,255,.02) 60%,rgba(120,200,255,0))}
+.lp-rain.on{opacity:1}
+.lp-rain i{position:absolute;top:0;width:2px;height:var(--l,22px);border-radius:2px;background:linear-gradient(180deg,rgba(190,232,255,0),rgba(190,232,255,.95));opacity:var(--o,.6);animation:lpFall var(--d,.8s) linear var(--dl,0s) infinite}
+@keyframes lpFall{from{transform:translate3d(0,-16vh,0) rotate(11deg)}to{transform:translate3d(var(--a,-16px),110vh,0) rotate(11deg)}}
+/* 빗방울 피하기 게임: 스페이스바로 점프, 맞으면 몸집이 커진다 */
+.lp-game{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.rn{position:absolute;left:0;top:0;width:18px;height:25px;margin:-12px 0 0 -9px;will-change:transform;pointer-events:none}
+.rn svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 5px rgba(150,225,255,.6))}
+.rn.spl svg{animation:rnSpl .32s ease-out forwards}
+@keyframes rnSpl{60%{opacity:1}100%{opacity:0;transform:scale(2.1) translateY(6px)}}
+.lp-player{position:absolute;left:50%;bottom:9vh;z-index:5;display:block;width:66px;height:73px;margin:0 0 0 -33px;padding:0;border:0;border-radius:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;--py:0px;--sh:1;--sz:1}
+.lp-pbody{position:absolute;inset:0;display:block;transform-origin:50% 100%;transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1));will-change:transform}
+.lp-pbody svg{display:block;width:100%;height:100%;overflow:visible}
+.lp-psh{position:absolute;left:50%;bottom:-6px;width:72%;height:11px;margin-left:-36%;border-radius:50%;background:radial-gradient(closest-side,rgba(1,10,28,.65),rgba(1,10,28,0));transform:scale(calc(var(--sh,1) * var(--sz,1)));opacity:calc(.25 + .55 * var(--sh,1))}
+.lp-player.wet .lp-pbody{animation:lpWet .5s ease-out}
+@keyframes lpWet{
+  0%{transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1)) rotate(0)}
+  25%{transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1)) rotate(-10deg)}
+  55%{transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1)) rotate(9deg)}
+  80%{transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1)) rotate(-5deg)}
+  100%{transform:translateY(calc(var(--py,0px) * -1)) scale(var(--sz,1)) rotate(0)}
+}
+.lp-player .lp-pop{bottom:calc(100% + (var(--sz,1) - 1) * 73px)}
+.lp-hud{position:absolute;z-index:7;top:24px;right:24px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:#eaf5ff;pointer-events:none}
+.lp-hud span{padding:7px 14px;border-radius:999px;border:1px solid rgba(160,215,255,.3);background:rgba(6,22,54,.55);backdrop-filter:blur(6px)}
+.lp-hud b{color:#9fe4ff;font-weight:800}
+.lp-hud .lp-best{color:#cfe4f7}
+.lp-hud .lp-best b{color:#fff}
+.lp-tip{position:absolute;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);margin:0;white-space:nowrap;font-size:14px;font-weight:600;color:#dcebfa;text-shadow:0 2px 10px rgba(0,20,60,.65);pointer-events:none}
+.lp-tip kbd{display:inline-block;margin:0 4px 0 0;padding:2px 9px;border-radius:7px;border:1px solid rgba(190,230,255,.55);background:rgba(255,255,255,.15);font:700 12px/1.5 LPInter,LPKR,sans-serif;color:#fff}
+@media(max-width:720px){.lp-logo{padding:20px 0;font-size:18px}.lp-pic img{object-position:74% 50%}.lp-pic::after{background:linear-gradient(180deg,rgba(3,12,34,.9),rgba(3,12,34,.62) 55%,rgba(3,12,34,.15))}.lp-htext{align-self:start;padding-top:7vh}.lp-htext p br{display:none}.lp-b{width:100%}.lp-drop{--k:.68}
+  .lp-player{width:54px;height:60px;margin-left:-27px;bottom:13vh}
+  .lp-hud{top:auto;right:auto;left:50%;bottom:calc(13vh + 88px);transform:translateX(-50%);font-size:12px;gap:6px}
+  .lp-hud span{padding:5px 10px}
+  .lp-tip{font-size:11.5px;bottom:12px;white-space:normal;width:92%;text-align:center}
+}
+@media(max-height:560px){.lp-logo{padding:16px 0}.lp-htext{padding-bottom:24px}.lp h1{font-size:36px}.lp-htext p{margin:14px 0 20px}}
+@media(prefers-reduced-motion:reduce){.lp,.lp *{animation:none!important;transition:none!important}.lp-drops,.lp-rain,.lp-game,.lp-hud,.lp-tip{display:none}}
+>>>>>>> f239c3ce24ea92745f7b08cca4d4864d1f4b2a99

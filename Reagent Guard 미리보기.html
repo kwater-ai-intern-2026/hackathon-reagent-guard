@@ -500,27 +500,33 @@ const API=(()=>{
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const init=()=>{const mv=Math.round((new Date(iso(new Date())+'T12:00:00')-new Date(X.seed.base+'T12:00:00'))/864e5);st=JSON.parse(JSON.stringify(X.seed).replace(/\b\d{4}-\d\d-\d\d\b/g,d=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+mv);return iso(t)}));st.items.forEach(r=>r.v=1);st.photos={};for(const k in files)delete files[k];seedAdmin();rev++};
   /* 관리자 시연 자료: 사용자, 구입 요청, 구입 이력 (날짜는 오늘 기준으로 만든다) */
-  const ADMIN={id:'admin',name:'본사 관리자',site:'',role:'admin'};
+  const PW='kwater26';
+  const ADMIN={id:'40054178',name:'박이완',site:'hq',role:'admin'};
   const ago=n=>{const t=new Date();t.setDate(t.getDate()-n);return iso(t)};
   const hm=n=>ago(n)+' '+['09:10','10:40','13:25','15:50','11:05'][n%5];
+  /* 계정: 아이디는 사번. 관리자 1명(박이완), 담당자 5명 */
+  const ACCOUNTS=[{id:'40054156',name:'김하은',site:'gg17',role:'staff'},{id:'40054149',name:'조아현',site:'hg15',role:'staff'},{id:'40054175',name:'정수민',site:'hq',role:'staff'},{id:'40054154',name:'송유림',site:'yangsan',role:'staff'},{id:'40054072',name:'김지희',site:'gg06',role:'staff'}];
   function seedAdmin(){
-    st.users=[{id:'u1',name:'김가온',site:'g',role:'staff'},{id:'u2',name:'이나래',site:'n',role:'staff'},{id:'u3',name:'박다솜',site:'d',role:'staff'},{id:'u4',name:'최라온',site:'r',role:'staff'},
-      {id:'u5',name:'정하늘',site:'hg02',role:'staff'},{id:'u6',name:'오세훈',site:'hg03',role:'staff'},{id:'u7',name:'한미래',site:'nd25',role:'staff'},{id:'u8',name:'윤도현',site:'dc02',role:'staff'}];
-    const P=(site,name,maker,qty,unit,d,by,ap)=>({site,name,maker,qty,unit,d:ago(d),by,ap:ap||'본사 관리자'});
-    st.purchases=[P('g','염산 35%','랩사이언스(주)',5,'L',150,'김가온'),P('g','수산화나트륨 50%','중앙알칼리(주)',100,'L',120,'김가온'),P('g','황산 98%','랩사이언스(주)',4,'L',75,'김가온'),P('g','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L',48,'김가온'),
-      P('n','차아염소산나트륨 12%','대한클로르(주)',200,'L',130,'이나래'),P('n','황산 98%','랩사이언스(주)',4,'L',90,'이나래'),P('n','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L',33,'이나래'),
-      P('d','염산 35%','랩사이언스(주)',2,'L',110,'박다솜'),P('d','페놀 표준물질','글로벌스탠다드(주)',500,'mL',60,'박다솜'),
-      P('r','폴리염화알루미늄 17%','(주)한국수처리화학',300,'L',95,'최라온'),P('r','차아염소산나트륨 12%','대한클로르(주)',100,'L',20,'최라온'),
-      P('hg02','수산화나트륨 50%','중앙알칼리(주)',60,'L',70,'정하늘'),P('hg03','차아염소산나트륨 12%','대한클로르(주)',150,'L',41,'오세훈'),P('nd25','황산 98%','랩사이언스(주)',8,'L',27,'한미래'),P('dc02','염산 35%','랩사이언스(주)',3,'L',12,'윤도현')
+    /* 기본 자료의 가상 사업장·담당자를 이 계정들에 맞춘다 */
+    const M={g:'gg17',n:'hg15',d:'yangsan',r:'gg06'},NM={'김가온':'김하은','이나래':'조아현','박다솜':'송유림','최라온':'김지희'};
+    if(!st.sites.some(s=>s.id==='hq'))st.sites.push({id:'hq',name:'본사권',region:'본사'},{id:'yangsan',name:'양산정수장',region:'낙동강유역본부'});
+    st.items.forEach(r=>r.site=M[r.site]||r.site);st.log.forEach(l=>{l.site=M[l.site]||l.site;l.who=NM[l.who]||l.who});
+    st.users=ACCOUNTS.map(u=>({...u}));
+    const P=(site,name,maker,qty,unit,d,by)=>({site,name,maker,qty,unit,d:ago(d),by,ap:ADMIN.name});
+    st.purchases=[P('gg17','염산 35%','랩사이언스(주)',5,'L',150,'김하은'),P('gg17','수산화나트륨 50%','중앙알칼리(주)',100,'L',120,'김하은'),P('gg17','황산 98%','랩사이언스(주)',4,'L',75,'김하은'),P('gg17','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L',48,'김하은'),
+      P('hg15','차아염소산나트륨 12%','대한클로르(주)',200,'L',130,'조아현'),P('hg15','황산 98%','랩사이언스(주)',4,'L',90,'조아현'),P('hg15','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L',33,'조아현'),
+      P('yangsan','염산 35%','랩사이언스(주)',2,'L',110,'송유림'),P('yangsan','페놀 표준물질','글로벌스탠다드(주)',500,'mL',60,'송유림'),
+      P('gg06','폴리염화알루미늄 17%','(주)한국수처리화학',300,'L',95,'김지희'),P('gg06','차아염소산나트륨 12%','대한클로르(주)',100,'L',20,'김지희'),
+      P('hq','수산화나트륨 50%','중앙알칼리(주)',60,'L',70,'정수민'),P('hq','황산 98%','랩사이언스(주)',8,'L',27,'정수민')
     ].map((p,i)=>({...p,id:'p'+(i+1)}));
-    const R=(id,site,by,name,maker,qty,unit,reason,need,d,stt,note)=>({id,site,by,name,maker,qty,unit,reason,need:need?ago(-need):'',when:hm(d),st:stt||'pending',at:stt?ago(Math.max(d-1,0)):'',ap:stt?'본사 관리자':'',note:note||'',item:''});
-    st.requests=[R('q1','g','김가온','염산 35%','랩사이언스(주)',5,'L','남은 양이 기준량의 20% 이하로 내려가 수질 분석 시약이 부족합니다.',7,1),
-      R('q2','hg02','정하늘','수산화나트륨 50%','중앙알칼리(주)',60,'L','응집 보조 공정 재고가 일주일 안에 소진될 예정입니다.',5,2),
-      R('q3','nd25','한미래','차아염소산나트륨 12%','대한클로르(주)',100,'L','소독 설비 증설 시운전용입니다.',14,3),
-      R('q4','d','박다솜','페놀 표준물질','글로벌스탠다드(주)',250,'mL','유효기간이 지나 표준물질을 새로 사야 합니다.',10,4),
-      R('q5','n','이나래','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L','정기 보충입니다.',0,33,'approved'),
-      R('q6','r','최라온','차아염소산나트륨 12%','대한클로르(주)',100,'L','여름철 소독 사용량 증가에 대비합니다.',0,20,'approved'),
-      R('q7','hg03','오세훈','황산 98%','랩사이언스(주)',20,'L','필요량보다 많이 요청되어 수량 조정이 필요합니다.',0,18,'rejected','수량을 5 L 이하로 줄여 다시 요청하세요.')];
+    const R=(id,site,by,name,maker,qty,unit,reason,need,d,stt,note)=>({id,site,by,name,maker,qty,unit,reason,need:need?ago(-need):'',when:hm(d),st:stt||'pending',at:stt?ago(Math.max(d-1,0)):'',ap:stt?ADMIN.name:'',note:note||'',item:''});
+    st.requests=[R('q1','gg17','김하은','염산 35%','랩사이언스(주)',5,'L','남은 양이 기준량의 20% 이하로 내려가 수질 분석 시약이 부족합니다.',7,1),
+      R('q2','hq','정수민','수산화나트륨 50%','중앙알칼리(주)',60,'L','본사 시험실 재고가 일주일 안에 소진될 예정입니다.',5,2),
+      R('q3','gg06','김지희','차아염소산나트륨 12%','대한클로르(주)',100,'L','소독 설비 증설 시운전용입니다.',14,3),
+      R('q4','yangsan','송유림','페놀 표준물질','글로벌스탠다드(주)',250,'mL','유효기간이 지나 표준물질을 새로 사야 합니다.',10,4),
+      R('q5','hg15','조아현','폴리염화알루미늄 17%','(주)한국수처리화학',500,'L','정기 보충입니다.',0,33,'approved'),
+      R('q6','gg06','김지희','차아염소산나트륨 12%','대한클로르(주)',100,'L','여름철 소독 사용량 증가에 대비합니다.',0,20,'approved'),
+      R('q7','hq','정수민','황산 98%','랩사이언스(주)',20,'L','필요량보다 많이 요청되어 수량 조정이 필요합니다.',0,18,'rejected','수량을 5 L 이하로 줄여 다시 요청하세요.')];
     const m={q1:'r1',q4:'r13'};st.requests.forEach(q=>{if(m[q.id])q.item=m[q.id]});
   }
   init();
@@ -529,7 +535,7 @@ const API=(()=>{
   const blob=id=>files[id]||new Blob([bin(docOf(st.items.find(r=>r.id===id).name).data)],{type:'application/pdf'});
   const parse=async f=>{const P=window.MSDSREAD;try{const{lib,KoMaps}=await pdfLib(),L=await P.pdfLines(o=>lib.getDocument(o),{CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,disableFontFace:true,verbosity:0},new Uint8Array(await f.arrayBuffer()));
     if(P.sq(L.map(l=>l.t).join('')).length<80)return{error:'scan'};const o=P.parseMsds(L);if(L.table)o.warn.push('표 모양의 자료라 옆 칸 내용이 섞였을 수 있습니다. 응급조치부터 하나씩 비교하세요.');return{result:o}}catch(e){return{error:e&&e.name==='PasswordException'?'password':'broken'}}};
-  return{session:async()=>({user:me,mode:'demo'}),login:async(id)=>{const k=String(id||"").trim().toLowerCase();return{user:me=k==="admin"?ADMIN:st.users.find(u=>u.id===k||u.name===id)||st.users[0]}},
+  return{session:async()=>({user:me,mode:'demo'}),login:async(id,pw)=>{const u=String(id||"").trim()===ADMIN.id?ADMIN:st.users.find(x=>x.id===String(id||"").trim());if(!u||pw!==PW)throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");return{user:me=u}},
     reqAdd:async o=>{const it=st.items.find(r=>r.id===o.item);if(st.requests.some(q=>q.st==="pending"&&o.item&&q.item===o.item))throw new Error("이미 승인을 기다리는 요청이 있습니다.");const q={...o,id:"q"+Date.now().toString(36),site:me.site,by:me.name,maker:o.maker||(it?it.maker:""),when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),st:"pending",at:"",ap:"",note:""};st.requests.unshift(q);st.log.unshift({site:q.site,when:q.when,who:me.name,what:"구입 요청함: "+q.name+" "+q.qty+" "+q.unit});rev++;return{rev}},
     reqCancel:async id=>{const i=st.requests.findIndex(q=>q.id===id&&q.st==="pending");if(i<0)throw new Error("이미 처리된 요청입니다.");const q=st.requests.splice(i,1)[0];st.log.unshift({site:q.site,when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),who:me.name,what:"구입 요청을 취소함: "+q.name});rev++;return{rev}},
     reqDecide:async(id,ok,note)=>{const q=st.requests.find(x=>x.id===id);if(!q||q.st!=="pending")throw new Error("이미 처리된 요청입니다.");const now=iso(new Date());q.st=ok?"approved":"rejected";q.at=now;q.ap=me.name;q.note=note||"";
@@ -551,7 +557,7 @@ const siteName=id=>(SITES.find(s=>s.id===id)||{}).name||'';
 const S={user:null,site:null,view:'home',start:true,home:'all',filter:'all',use:'전체 용도',q:'',sheet:null};
 /* 프로필 사진: 올린 사진이 없으면 기본 그림 */
 const avatar=u=>db.photos&&db.photos[u.id]?`<img class="av" src="${db.photos[u.id]}" alt="">`:'<svg class="av" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#e6f4fc"/><circle cx="256" cy="176" r="96" fill="#438dcd"/><path d="M78 417C108 350 175 304 250 304h12c75 0 142 46 172 113a240 240 0 0 1-356 0z" fill="#438dcd"/></svg>';
-const canEdit=id=>!!S.user&&S.user.site===id;
+const canEdit=id=>!!S.user&&S.user.role!=='admin'&&S.user.site===id;
 const itemsOf=id=>db.items.filter(r=>r.site===id);
 const get=id=>db.items.find(r=>r.id===id);
 const expired=r=>!!r.exp&&r.exp<today();
@@ -636,7 +642,7 @@ function render(){
     <form id="lf" novalidate autocomplete="off"><label><span>아이디</span><input type="text" id="uid" autocomplete="${db.mode==='demo'?'off':'username'}" autocapitalize="off" spellcheck="false"></label>
     <label><span>비밀번호</span><span class="pw"><input type="password" id="upw" autocomplete="${db.mode==='demo'?'new-password':'current-password'}"><button type="button" data-act="showpw" aria-pressed="false">보기</button></span></label>
     <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form>
-    ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아무 값이나 넣어도 열리니, 실제 비밀번호는 넣지 마세요.<br>관리자 화면은 아이디에 <b>admin</b>을 넣으면 열립니다. 사업장 담당자는 <b>u1</b>(팔당권지사)처럼 넣으세요.</p>':''}`;return;
+    ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아이디는 사번입니다. 실제 업무용 비밀번호는 넣지 마세요.</p>':''}`;return;
   }
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
   $('#me').innerHTML=`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(adm?'전체 사업장 관리':siteName(S.user.site))}</span></div></div>`;

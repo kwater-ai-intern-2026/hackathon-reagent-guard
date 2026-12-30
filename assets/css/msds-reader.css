@@ -1,0 +1,34 @@
+/* MSDS 원본 보기와 대조 */
+dialog.wide{width:min(1240px,calc(100vw - 24px))}
+.pvbox{position:relative;overflow:auto;border-radius:12px;background:#dfe5eb;padding:10px;overscroll-behavior:contain}.pvbox.big{height:min(72vh,900px)}.pvbox img{display:block;width:100%;height:auto;border-radius:4px}
+.pvmsg{padding:40px 20px;text-align:center}
+.pv{position:relative;max-width:900px;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(20,32,43,.18)}.pv:last-child{margin-bottom:0}.pv canvas{display:block;width:100%;height:100%}
+.mk{position:absolute;border-radius:3px;background:rgba(0,185,237,.16);mix-blend-mode:multiply;transition:background-color .2s,box-shadow .2s}.mk.on{background:rgba(255,196,0,.42);box-shadow:0 0 0 2px #ff9933}
+#cmp.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+#cmp.on .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.docp{position:sticky;top:94px;display:grid;grid-template-rows:auto 1fr;gap:10px;height:calc(100vh - 270px);min-height:340px}.docp .pvbox{min-height:0}.docp p{font-size:14px}.docp p b{overflow-wrap:anywhere}
+.usesrc{grid-column:1/-1;justify-self:start;margin-top:-10px;min-height:32px}
+.form label>span .tag{white-space:nowrap}
+.reader{background:none;border:0;padding:0}.drop{display:flex;align-items:center;gap:18px;padding:22px 24px;border:2px dashed #8fb4d3;border-radius:16px;background:#f1f8fd;cursor:pointer;transition:background-color .15s,border-color .15s}.form .drop>span{margin:0;font-weight:400;font-size:15px;flex:1}.drop b{font-size:18px}
+.drop svg{width:52px;height:52px;flex:none;fill:#fff;stroke:var(--blue);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.drop i{font-style:normal;color:var(--blue);border-color:var(--blue)}.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.reader.over .drop{background:var(--hover);border-color:var(--hit)}@media(hover:hover){.drop:hover{background:var(--hover);border-color:var(--hit)}}
+@media(max-width:700px){.drop{flex-wrap:wrap}.drop svg{display:none}.form .drop>span{flex:1 1 100%}.drop i{font-style:normal;color:var(--blue);border-color:var(--blue)}.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}}
+.upf summary{min-height:32px;cursor:pointer;color:var(--blue)}.upf .form{margin-top:10px}
+/* 읽는 동안: 실제 원본에서 값을 옮기는 모습 */
+.scanning #cmp,.scanning .df{display:none}
+.scan{margin:-22px -26px;padding:24px 26px 22px;background:#10263D;color:#fff}
+.scan ol{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0;padding:0;list-style:none}.scan li{padding-top:10px;border-top:3px solid rgba(255,255,255,.2);color:#a9bfd4;font-size:15px;transition:color .3s,border-color .3s}.scan li.on{border-color:#5cc3f5;color:#fff}.scan li[aria-current]{font-weight:700}
+.flow{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;margin:22px 0 16px}
+.dock{position:relative;height:min(560px,calc(100vh - 290px));min-height:300px;border-radius:14px;overflow:hidden;animation:dockin .7s cubic-bezier(.2,.7,.2,1)}@keyframes dockin{from{opacity:0;transform:translateY(40px) rotate(-1.500deg)}}
+.dock .pvbox{height:100%;background:#0a1b2d;scrollbar-width:thin}.dock .pvmsg{color:#a9bfd4}.dock .mk{opacity:0;transition:opacity .4s}.scan:not([data-n="1"]):not([data-n="2"]) .mk{opacity:1}
+.beam{position:absolute;left:0;right:0;top:0;height:110px;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(0,150,255,0),rgba(0,150,255,.3));border-bottom:3px solid #00a3ff}
+.scan[data-n="1"] .beam,.scan[data-n="2"] .beam{opacity:1;animation:beam 1.600s cubic-bezier(.45,0,.55,1) infinite}@keyframes beam{from{transform:translateY(-110px)}to{transform:translateY(600px)}}
+.cards dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cards dl div{min-height:66px;padding:10px 14px;border:1px solid rgba(255,255,255,.24);border-radius:12px;opacity:0;transform:translateX(-36px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),background-color .5s,color .5s}
+.cards dl div.got{opacity:1;transform:none}.cards dt{font-size:13px;color:#a9bfd4;transition:color .5s}.cards dd{overflow:hidden;font-weight:700;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}.cards .danger dd{color:#ff8a80}
+.cards .none{border-style:dashed}.cards .none dd{color:#ffc48a}.cards .nil.nil dd{color:#ff9d5c}.scan[data-n="5"] .nil.nil dd,.scan[data-n="6"] .nil.nil dd{color:#b23c00}
+.scan[data-n="5"] .cards .got:not(.none),.scan[data-n="6"] .cards .got:not(.none){background:#fff;color:var(--ink)}.scan[data-n="5"] .got:not(.none) dt,.scan[data-n="6"] .got:not(.none) dt{color:var(--mid)}.scan[data-n="5"] .danger dd,.scan[data-n="6"] .danger dd{color:#c81e1e}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.wire path{fill:none;stroke:#5cc3f5;stroke-width:2;stroke-dasharray:1;animation:wire .7s ease-out both}@keyframes wire{0%{stroke-dashoffset:1;opacity:.9}55%{stroke-dashoffset:0;opacity:.9}to{stroke-dashoffset:0;opacity:0}}
+.scanft{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}.scanft p{color:#dcebfa}.scan .btn{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}.scan .btn.go{min-height:52px;padding:0 28px;background:#fff;border-color:#fff;color:var(--blue);font-weight:700}.scan :focus-visible{outline-color:#5cc3f5}
+@media(max-width:860px){#cmp.on{grid-template-columns:minmax(0,1fr)}#cmp.on .form{grid-template-columns:1fr}.docp{top:74px;z-index:1;height:38vh;min-height:200px;background:#fff;padding-bottom:8px}.scan{margin:-22px -26px;padding:18px 16px}.scan ol{grid-template-columns:repeat(3,1fr)}.scan li{font-size:13px}.flow{grid-template-columns:minmax(0,1fr);gap:14px}.dock{height:34vh;min-height:220px}.wire{display:none}.cards dl{grid-template-columns:repeat(2,minmax(0,1fr))}.cards dl div{min-height:56px;padding:8px 11px}.scanft{flex-wrap:wrap}.scan .btn.go{width:100%}}
+@media(prefers-reduced-motion:reduce){.scan *{animation:none!important}.beam{display:none}}
+@media print{#start{display:none!important}}

@@ -1,0 +1,14 @@
+/* 로그인 */
+#login>*{animation:lpi .5s backwards}
+@media(prefers-reduced-motion:reduce){#login>*{animation:none}}
+#login{max-width:440px;padding:11vh 20px 40px;gap:26px}
+#login .logo{width:132px;margin:0}
+#login h1{font-size:32px;line-height:1.35;letter-spacing:-.03em}
+#lf{display:grid;gap:16px;margin-top:6px}
+#lf label>span:first-child{display:block;margin-bottom:6px;font-size:14px;color:var(--mid)}
+#lf input{min-height:56px;padding:0 18px;border-radius:16px;border-color:#87929e;font-size:17px}
+#lf input:focus{outline:2px solid var(--hit);outline-offset:0;border-color:var(--blue)}
+.pw{position:relative;display:block}.pw input{padding-right:84px!important}
+.pw button{position:absolute;right:8px;top:6px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--blue)}
+#lf .cta{margin-top:8px}.small{font-size:14px}
+input[type=password]{width:100%;border:1px solid #87929e;background:#fff}

@@ -8,9 +8,9 @@
 index.html              뼈대 (시작/로그인/앱 영역, CSS·JS 연결)
 assets/
   css/                  fonts → base → layout → dialog → start → components
-                        → msds-reader → login → home → interaction → admin (이 순서로 불러온다)
+                        → msds-reader → login → home → interaction → admin → theme (이 순서로 불러온다. theme은 어두운 배경 테마)
   fonts/                Pretendard 등 글꼴 파일
-  img/                  로고, 시작 화면 그림
+  img/                  MSDS Partner 로고·아이콘(SVG)
   vendor/pdfjs.js       PDF 읽기 라이브러리
   THIRD-PARTY-LICENSES.txt
 data/

@@ -22,7 +22,6 @@
  .pagehead{padding-top:76px}
  .form{grid-template-columns:1fr}
  .info th{width:96px}
- #login{padding-top:36px}#login .box{padding:24px 18px}
  .pad{padding:18px}.sheet{padding:22px 18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

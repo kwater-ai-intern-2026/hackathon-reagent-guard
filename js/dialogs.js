@@ -15,7 +15,7 @@ const fileFld='<label class="w"><span>MSDS 원본 파일 (PDF 또는 사진, 선
 
 const ACT={
   begin:()=>{const e=$('#start'),go=()=>{S.start=false;e.classList.remove('leave');render();scrollTo(0,0);$('#uid').focus({preventScroll:true})};if(matchMedia('(prefers-reduced-motion:reduce)').matches)go();else{e.classList.add('leave');setTimeout(go,430)}},
-  gohome:()=>{S.site=S.user.site||'g';S.view=S.user.role==='admin'?'adm_dash':'home';S.home='all';S.sheet=null;clear();$('#sq').value='';$('#app').classList.remove('drawer');sideSync();render();scrollTo(0,0)},
+  gohome:()=>{S.more=false;S.site=S.user.site||'g';S.view=S.user.role==='admin'?'adm_dash':'home';S.home='all';S.sheet=null;clear();$('#sq').value='';$('#app').classList.remove('drawer');sideSync();render();scrollTo(0,0)},
   msdshelp:()=>open('MSDS 상태는 무슨 뜻인가요?',`<p><b>MSDS</b>는 시약이 얼마나 위험한지, 사고가 나면 어떻게 할지 적은 안내서입니다. <b>MSDS 상태</b>는 그 안내서를 <b>최신 것으로 갖춰 두었는지</b>를 뜻합니다.</p>
     <ol class="stx">${[['old','제출번호가 없는 예전 자료입니다.','업체에 새 자료를 요청하세요.'],['ask','업체에 요청했고 아직 받지 못했습니다.',WAIT+'일이 지나면 재촉할 일로 알려 줍니다.'],['new','제출번호가 적힌 자료를 갖췄습니다.','시약을 쓰는 곳에서 바로 볼 수 있게 두세요.']].map(([k,x,y],i)=>`<li class="${k}">${docIcon(k)}<b>${ST[k]}</b><p>${x}</p><p class="dim">${y}</p></li>`).join('')}</ol><p class="dim">시약의 품질이나 남은 양과는 관계가 없습니다.</p>`),
   ckall:b=>{const k=b.dataset.c,c=CHECKS.find(x=>x[0]===k),a=itemsOf(S.site),on=!a.every(r=>r.check[k]);change(S.site,`점검표 ‘${c[1]}’: 시약 ${a.length}개 모두 ${on?'확인함':'확인 취소'}`,()=>a.forEach(r=>r.check[k]=on));const n=document.querySelector(`[data-act=ckall][data-c="${k}"]`);if(n)n.focus({preventScroll:true})},
@@ -23,7 +23,7 @@ const ACT={
   cmp:b=>{b.hidden=true;compare(b.dataset.id)},
   usesrc:b=>{const e=D.querySelector(`[name=s_${b.dataset.k}]`);e.value=b._t;b.remove();grow();e.focus()},
   showpw:b=>{const e=$('#upw'),on=e.type==='password';e.type=on?'text':'password';b.textContent=on?'숨기기':'보기';b.setAttribute('aria-pressed',on)},
-  home:b=>{S.home=S.home===b.dataset.v?'all':b.dataset.v;render()},
+  home:b=>{const v=b.dataset.v;S.home=S.home===v?'all':v;S.more=false;render();const n=document.querySelector(`[data-act=home][data-v="${v}"]`);if(n)n.focus({preventScroll:true});const r=$('.today').getBoundingClientRect();if(r.top<0||$('#todo').getBoundingClientRect().top>innerHeight*.6)$('#todo').scrollIntoView({block:'start'})},
   logout:()=>{API.logout().catch(()=>{});signedOut(true)},
   go:b=>{S.view=b.dataset.v;render();scrollTo(0,0)},
   site:b=>{S.site=b.dataset.id;S.sheet=null;if(S.view==='account'||S.view==='req'||S.view.startsWith('adm_'))S.view='home';S.home='all';clear();$('#sq').value='';$('#found').hidden=true;render();scrollTo(0,0)},
@@ -104,7 +104,7 @@ const ACT={
       change(r.site,`${r.name}: ${num(f.used)} ${f.uu} 사용함`,()=>{const p=r.hist,n=p.length,e={d:f.d,q};
         /* 같은 날 여러 번 쓰면 한 줄로 모은다. 그날의 첫 양은 남겨야 하루 사용량을 계산할 수 있다 */
         if(n>1&&p[n-1].d===f.d&&!p[n-1].fill)p[n-1]=e;else p.push(e);r.left=q;r.qty=qtyText(r)})})},
-  moreduty:()=>{if(S.home!=='all'){S.home='all';render()}$('#todo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},
+  moreduty:()=>{S.more=!S.more;render();$('.more').focus({preventScroll:true})},
   arrive:b=>ACT.stock(b,true),
   unorder:b=>{const r=get(b.dataset.id);open('발주 취소: '+esc(r.name),`<p>${r.ordered}에 발주한 기록을 지웁니다. 발주해야 하는 시약 목록에 다시 나올 수 있습니다.</p><p class="dim">업체에는 따로 알려야 합니다.</p>`,okBtn('발주 기록 지우기'),()=>{change(r.site,`${r.name}: 발주를 취소함`,()=>{r.ordered='';r.orderQty=''})})},
   order1:b=>orderForm([get(b.dataset.id)]),

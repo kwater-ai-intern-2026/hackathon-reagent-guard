@@ -1,0 +1,31 @@
+/* 어두운 배경 테마: 시작 화면·로그인과 같은 배경. 다른 CSS 뒤에 읽는다 */
+.wm{display:block;margin:0 0 8px -4px;padding:4px;border:0;border-radius:10px;background:none}.wm img{display:block;width:194px;height:auto}
+@media(hover:hover){.wm:hover{background:var(--hover)}}
+/* ===== 어두운 배경 =====
+   모든 화면은 시작 화면과 같은 배경을 쓴다. 배경 위에 바로 놓인 글자는 밝게, 흰 판 위의 글자는 어둡게 한다 */
+body{background:#040F22}
+#app{color:#fff;--mid:#bccddf}
+#app::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 20%,rgba(0,91,172,.42) 0%,rgba(4,15,34,0) 52%),radial-gradient(circle at 85% 82%,rgba(20,184,166,.28) 0%,rgba(4,15,34,0) 50%),#040F22}
+.card,.today,.tile,.stat,.seg,.btn,.notice,#found,input,select,textarea{color:var(--ink);--mid:#52606d}
+.notice.bad{color:var(--bad)}
+#app :focus-visible{outline-color:#5EEAD4}#app .card :focus-visible,#app .tl2 :focus-visible,#app #found :focus-visible{outline-color:var(--blue)}#app .tl1 :focus-visible{outline-color:#fff}
+aside{background:rgba(4,15,34,.38);border-color:rgba(255,255,255,.13)}
+.in{gap:24px}.brand{padding:4px 0 0 10px}.wm{margin-bottom:0}.wm img{width:200px}.mini img{width:176px}
+.me{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.ico{color:#fff}
+.sidex{background:rgba(6,20,42,.82);backdrop-filter:blur(10px)}
+.top{background:rgba(4,15,34,.78);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.13)}
+.tl1{background:linear-gradient(155deg,#005BAC,#0A7488)}
+#main>.row .btn.main{border-color:transparent;background:linear-gradient(90deg,#0A6CC2,#0C7F78) border-box;color:#fff}
+#main>.row .btn.main.hit,#main>.row .btn.main:active{background:var(--on);color:var(--ink)}
+#toast{background:#fff;color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+@media(hover:hover){.wm:hover,.mini:hover,.ico:hover,.sidex:hover,.menu button:not([aria-current]):hover{background:rgba(255,255,255,.13);color:#fff}#main>.row .btn.main:hover:not(.hit){background:linear-gradient(90deg,#0B78D6,#0D8E86) border-box}}
+.ico:active,.sidex:active,.menu button:not([aria-current]):active,.menu button.hit:not([aria-current]),.ico.hit{background:rgba(255,255,255,.24);color:#fff}
+@media(max-width:860px){aside,.closed aside{background:#071B36;border-color:rgba(255,255,255,.13)}.sidex{background:#071B36}.top{background:none;backdrop-filter:none}.drawer #shade{background:rgba(0,0,0,.6)}}
+@media print{body{background:#fff}#app{color:var(--ink)}#app::before{display:none}}
+.tl1>p{color:#e6f7ff}
+.find svg.i,.sbox svg.i{color:#52606d}
+/* 사이드바 위 글자(계정 카드·닫기 단추)는 어두운 배경에서 밝게 */
+.me,.me b,.sidex{color:#fff}.me span{color:#bccddf}
+.sidex{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
+button.me:hover{background:rgba(255,255,255,.16);border-color:#5EEAD4}

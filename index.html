@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reagent Guard | 시약·MSDS 통합 안전관리 (시연용)</title>
-<link rel="icon" href="data:,">
+<title>MSDS Partner | 시약·MSDS 통합 안전관리 (시연용)</title>
+<meta name="theme-color" content="#040F22">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/layout.css">
@@ -16,21 +17,23 @@
 <link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/interaction.css">
 <link rel="stylesheet" href="assets/css/admin.css">
+<link rel="stylesheet" href="assets/css/theme.css">
 </head>
 <body>
 <div id="start" class="lp" hidden>
-<div class="lp-pic" aria-hidden="true"><img src="assets/img/start-hero.webp" alt=""></div><div class="lp-glow" aria-hidden="true"></div>
-<header class="lp-w"><p class="lp-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500 27.500 6.500V15c0 7-4.600 12-11.500 14.500C9.100 27 4.500 22 4.500 15V6.500Z" fill="#005BAC"/><path d="M13 9h6M14 9v4.500l-4 7.200A1.700 1.700 0 0 0 11.500 23h9a1.700 1.700 0 0 0 1.500-2.300l-4-7.200V9" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.200 18.500h7.600l1.700 3a.8.8 0 0 1-.7 1.100h-9.600a.8.8 0 0 1-.7-1.100Z" fill="#7fd6ff"/></svg><span>Reagent Guard</span></p></header>
-<div class="lp-w lp-htext"><h1 class="in1">더 스마트한 시약 관리,<br>더 안전한 연구 환경.</h1>
-<p class="in2">MSDS 분석부터 시약 재고 및 유효기간 관리까지. <br>하나의 플랫폼에서 연구 환경의 안전을 관리하세요.</p>
-<button class="lp-b in3" data-act="begin">안전관리 시작하기</button></div>
+  <div class="lp-p lp-1"><h2>깨끗한 물을 만드는 현장,<br>시약 안전도 <span>완벽해야 합니다.</span></h2></div>
+  <div class="lp-p lp-2"><div class="lp-c">
+    <p class="lp-logo"><img src="assets/img/msds-mark.svg" width="56" height="56" alt=""><img class="nm" src="assets/img/msds-name.svg" alt="MSDS Partner"></p>
+    <h1>연구실 안전의 든든한 기준,<br>당신의 <span>MSDS Partner.</span></h1>
+    <button class="lp-b" data-act="begin">지금 시작하기<span aria-hidden="true">→</span></button>
+  </div></div>
 </div>
 <div id="login"></div>
 <div id="app" hidden>
   <button class="ico open" id="sideOpen" data-act="side" aria-label="메뉴 열기" title="메뉴 열기" aria-controls="side"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
   <aside id="side"><div class="in">
     <button class="sidex" id="sideClose" data-act="side" aria-label="메뉴 닫기" title="메뉴 닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x=3.5 y=4.5 width=17 height=15 rx=3 /><path d='M9.500 4.500v15M16 9.500 13.500 12l2.500 2.500'/></svg></button>
-    <div class="brand"><div class="row between"><button class="ci" data-act="gohome" aria-label="K-water, 오늘 할 일로 가기" title="오늘 할 일로 가기"><img src="assets/img/kwater-logo.png" alt=""></button></div>Reagent Guard<small>시약·MSDS 안전관리<br>시연용 · 가상 자료</small></div>
+    <div class="brand"><button class="wm" data-act="gohome" aria-label="MSDS Partner, 오늘 할 일로 가기" title="오늘 할 일로 가기"><img src="assets/img/msds-wordmark.svg" alt=""></button></div>
     <div class="find sidefind"><label for="sq" class="sr">사업장 검색</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg>
       <input id="sq" type="search" placeholder="사업장 검색" autocomplete="off">
       <div id="found" hidden></div></div>

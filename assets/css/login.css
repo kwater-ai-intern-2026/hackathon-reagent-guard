@@ -1,9 +1,14 @@
-/* 로그인 */
-#login>*{animation:lpi .5s backwards}
-@media(prefers-reduced-motion:reduce){#login>*{animation:none}}
-#login{max-width:440px;padding:11vh 20px 40px;gap:26px}
-#login .logo{width:132px;margin:0}
-#login h1{font-size:32px;line-height:1.35;letter-spacing:-.03em}
+/* 로그인: 시작 화면과 같은 배경 */
+#login{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:32px 24px;color:#fff;background:radial-gradient(circle at 15% 20%,rgba(0,91,172,.42) 0%,rgba(4,15,34,0) 52%),radial-gradient(circle at 85% 82%,rgba(20,184,166,.28) 0%,rgba(4,15,34,0) 50%),#040F22}
+.lgb{width:100%;max-width:400px;animation:lgi .5s cubic-bezier(.22,1,.36,1) backwards}@keyframes lgi{from{opacity:0;transform:translateY(12px)}}
+.lgb h1{display:grid;justify-items:center;gap:11px;margin:0 0 40px}.lgb h1 img{display:block}.lgb h1 .nm{height:21px;width:auto}
+#login #lf label>span:first-child{color:#c5d6e8}
+#login #lf input{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.08);color:#fff;caret-color:#fff}#login #lf input:focus{outline-color:#5EEAD4;border-color:#5EEAD4}
+#login #lf input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 99px #10263D inset}
+#login .pw button{color:#5EEAD4}#login .err{color:#ffb4ab}
+#login .cta{margin-top:14px;background:linear-gradient(90deg,#005BAC,#14B8A6);color:#fff}@media(hover:hover){#login .cta:hover{opacity:.95}}
+#login :focus-visible{outline:3px solid #5EEAD4;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.lgb{animation:none}}
 #lf{display:grid;gap:16px;margin-top:6px}
 #lf label>span:first-child{display:block;margin-bottom:6px;font-size:14px;color:var(--mid)}
 #lf input{min-height:56px;padding:0 18px;border-radius:16px;border-color:#87929e;font-size:17px}
@@ -12,3 +17,4 @@
 .pw button{position:absolute;right:8px;top:6px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--blue)}
 #lf .cta{margin-top:8px}.small{font-size:14px}
 input[type=password]{width:100%;border:1px solid #87929e;background:#fff}
+#login .small{margin-top:18px;color:#c5d6e8;text-align:center}

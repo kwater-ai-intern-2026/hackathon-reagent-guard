@@ -2,11 +2,11 @@
 function render(){
   $('#start').hidden=!!S.user||!S.start;$('#login').hidden=!!S.user||S.start;$('#app').hidden=!S.user;
   if(!S.user){
-    if(!$('#lf'))$('#login').innerHTML=`<img class="logo" src="${$('.ci img').src}" alt="K-water"><h1>Reagent Guard에<br>로그인해 주세요.</h1>
+    if(!$('#lf'))$('#login').innerHTML=`<div class="lgb"><h1>${$('.lp-logo').innerHTML}</h1>
     <form id="lf" novalidate autocomplete="off"><label><span>아이디</span><input type="text" id="uid" autocomplete="${db.mode==='demo'?'off':'username'}" autocapitalize="off" spellcheck="false"></label>
     <label><span>비밀번호</span><span class="pw"><input type="password" id="upw" autocomplete="${db.mode==='demo'?'new-password':'current-password'}"><button type="button" data-act="showpw" aria-pressed="false">보기</button></span></label>
     <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form>
-    ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아이디는 사번입니다. 실제 업무용 비밀번호는 넣지 마세요.</p>':''}`;return;
+    ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아이디는 사번입니다. 실제 업무용 비밀번호는 넣지 마세요.</p>':''}</div>`;return;
   }
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
   $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" title="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
@@ -41,18 +41,21 @@ function duties(site){
   return L.sort((x,y)=>x.g-y.g||x.n-y.n);
 }
 const HOME=[['soon','유효기간 임박'],['over','기간 지남'],['ask','새 MSDS 기다림'],['diff','MSDS 개정 확인'],['safe','안전 정보 미확인']];
+const LEVEL=[['g1','지금 바로'],['g2','이번 주'],['g3','그다음']],SHOW=6;
 function homeView(){
-  const all=duties(S.site),ed=canEdit(S.site),L=S.home==='all'?all:all.filter(d=>d.k===S.home);
+  const all=duties(S.site),ed=canEdit(S.site),k=S.home,lv=/^g\d$/.test(k),L=k==='all'?all:all.filter(d=>lv?'g'+d.g===k:d.k===k),top=S.more?L:L.slice(0,SHOW);
+  const name=k==='all'?'먼저 할 순서':lv?({g1:'지금 바로 할 일',g2:'이번 주 안에 할 일',g3:'그다음에 할 일'})[k]:HOME.find(h=>h[0]===k)[1];
   const sub={soon:d=>d.length?'가장 빠른 것 '+d.slice().sort((a,b)=>a.n-b.n)[0].tag:NEAR+'일 안에 없음',over:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.exp,today())))+'일 지남':'없음',ask:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.asked,today())))+'일 경과':'없음',diff:d=>d.length?'비교 필요':'없음',safe:d=>d.length?'원본과 비교 필요':'없음'};
-  const row=(d,big)=>`<li class="duty g${d.g}"><span class="tg">${d.tag}</span><div class="gr"><button class="name" data-act="detail" data-id="${d.r.id}">${esc(d.t)}</button><p class="dim">${esc(d.why)}</p></div>${ed?`<button class="btn" data-act="${d.act}" data-id="${d.r.id}">${d.btn}</button>`:''}</li>`;
-  const G={1:'지금 바로',2:'이번 주 안에',3:'그다음'},log=db.log.filter(l=>l.site===S.site).slice(0,6);
-  const low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
-  return readOnly()+`<section class="hero"><div><p>${+today().slice(5,7)}월 ${+today().slice(8)}일 · ${esc(siteName(S.site))}</p><h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일 <em>${all.length}건</em> 있어요`:'오늘의 할 일이 없어요'}</h2></div></section>
+  const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
+  const log=db.log.filter(l=>l.site===S.site).slice(0,5),low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
+  return readOnly()+`<section class="today"><div class="tl1"><p>${+today().slice(5,7)}월 ${+today().slice(8)}일${ed?'':' · '+esc(siteName(S.site))}</p>
+      <h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일<strong>${all.length}<small>건</small></strong>있어요`:'오늘의 할 일이 없어요'}</h2>
+      ${all.length?`<div class="lvs" role="group" aria-label="급한 정도로 보기">${LEVEL.map(([g,n])=>{const c=all.filter(d=>'g'+d.g===g).length;return `<button class="${g}" data-act="home" data-v="${g}" aria-pressed="${k===g}" ${c?'':'disabled'}><i></i>${n}<b>${c}</b></button>`}).join('')}</div>`:''}</div>
+    <div class="tl2" id="todo"><div class="row between"><h3>${name}${k==='all'?'':` <span class="cnt">${L.length}</span>`}</h3>${k==='all'?'':'<button class="lnk" data-act="home" data-v="all">전체 보기</button>'}</div>
+      ${L.length?`<ul aria-label="오늘의 할 일">${top.map(row).join('')}</ul>${L.length>SHOW?`<button class="more" data-act="moreduty" aria-expanded="${!!S.more}">${S.more?'접기':`나머지 ${L.length-SHOW}건 더 보기`}</button>`:''}`:`<p class="dim emp">${k==='all'?'할 일을 찾지 못했습니다. 자료가 최근 내용인지 확인하세요.':'해당하는 시약이 없습니다. 이 조건만 확인한 결과입니다.'}</p>`}</div></section>
   <div class="stats" role="group" aria-label="할 일 종류">${HOME.map(([k,n])=>{const d=all.filter(x=>x.k===k);return `<button class="stat" data-act="home" data-v="${k}" aria-pressed="${S.home===k}"><span>${n}</span><strong class="${d.length?'bad':''}">${d.length}<small>건</small></strong><span class="${d.length&&(k==='over'||k==='ask'&&d.some(x=>x.g===2))?'bad':'dim'}">${sub[k](d)}</span></button>`}).join('')}</div>
-  <div class="cols"><section class="card todo" id="todo"><div class="row between pad"><h2 class="t">${S.home==='all'?'먼저 할 순서':HOME.find(h=>h[0]===S.home)[1]} <span class="cnt">${L.length}</span></h2>${S.home==='all'?'':'<button class="btn" data-act="home" data-v="all">전체 보기</button>'}</div>
-    ${L.length?[1,2,3].map(g=>{const d=L.filter(x=>x.g===g);return d.length?`<h3 class="gh g${g}">${G[g]}</h3><ul>${d.map(x=>row(x)).join('')}</ul>`:''}).join(''):`<p class="pad dim">${S.home==='all'?'할 일을 찾지 못했습니다. 자료가 최근 내용인지 확인하세요.':'해당하는 시약이 없습니다. 이 조건만 확인한 결과입니다.'}</p>`}</section>
-  <div class="side"><section class="card pad"><div class="row between"><h2 class="t">최근 변경 기록</h2><button class="lnk" data-act="go" data-v="log">전체 보기</button></div>${log.length?`<ol class="tl">${log.map(l=>`<li><b>${esc(l.what)}</b><span class="dim">${esc(l.who)} · ${esc(l.when.slice(5))}</span></li>`).join('')}</ol>`:'<p class="dim" style="margin-top:12px">아직 기록이 없습니다.</p>'}</section>
-  ${low.length?`<section class="card pad"><div class="row between"><h2 class="t">남은 양이 적은 시약</h2><button class="lnk" data-act="toorder">발주현황</button></div><div class="lows">${low.map(r=>`<button class="jar" data-act="detail" data-id="${r.id}">${beaker(r,44)}<b>${esc(r.name)}</b><span class="dim">${r.ordered?'발주함':esc(r.qty)}</span></button>`).join('')}</div></section>`:''}</div></div>`;
+  <div class="cols">${low.length?`<section class="card pad"><div class="row between"><h2 class="t">남은 양이 적은 시약</h2><button class="lnk" data-act="toorder">발주현황</button></div><div class="lows">${low.map(r=>`<button class="jar" data-act="detail" data-id="${r.id}">${beaker(r,44)}<b>${esc(r.name)}</b><span class="dim">${r.ordered?'발주함':esc(r.qty)}</span></button>`).join('')}</div></section>`:''}
+  <section class="card pad"><div class="row between"><h2 class="t">최근 변경 기록</h2><button class="lnk" data-act="go" data-v="log">전체 보기</button></div>${log.length?`<ol class="tl">${log.map(l=>`<li><b>${esc(l.what)}</b><span class="dim">${esc(l.who)} · ${esc(l.when.slice(5))}</span></li>`).join('')}</ol>`:'<p class="dim" style="margin-top:12px">아직 기록이 없습니다.</p>'}</section></div>`;
 }
 function sheetCard(r){
   return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${r.signal?`<span class="sig">신호어: ${esc(r.signal)}</span>`:''}</div>

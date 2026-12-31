@@ -60,7 +60,7 @@ const ACT={
       if(k)await findSrc(r,k,n)}
     catch(e){box.innerHTML=`<p class="pvmsg">${esc(e.message)}</p>`}},
   zoom:b=>zoomBy(+b.dataset.v),
-  tosheet:b=>{const r=get(b.dataset.id);if(!r)return;open('1장 요약본: '+esc(r.name),sheetCard(r),`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button><button type="button" class="btn main" data-act="print">인쇄 또는 PDF 저장</button>`);D.classList.add('wide')},
+  tosheet:b=>{const r=get(b.dataset.id);if(!r)return;open('1장 요약본: '+esc(r.name),sheetCard(r),`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button><button type="button" class="btn main" data-act="print">${PRINT}</button>`);D.classList.add('wide')},
   ask:b=>{const r=get(b.dataset.id);
     open('업체에 요청하기: '+esc(r.name),`<p>아래 문구를 복사해 ${esc(r.maker)}에 보낸 뒤 ‘업체에 요청함’을 누르세요.</p><label><span><b>요청 문구</b></span><textarea id="msg" rows="6">안녕하세요. ${esc(siteName(r.site))} ${esc(S.user.name)}입니다.\n저희가 쓰는 ‘${esc(r.name)}’의 MSDS를 확인해 보니 KOSHA 번호가 적혀 있지 않습니다. 갖춰 둔 자료를 최신으로 바꾸려고 합니다.\nKOSHA 번호가 적힌 최신 MSDS를 보내 주시면 감사하겠습니다.</textarea></label><div><button type="button" class="btn" data-act="copy">문구 복사</button></div><div class="form">${fld('d','요청일',today(),'date')}</div>`,okBtn('업체에 요청함'),f=>{if(!f.d)return'요청일을 입력하세요.';change(r.site,`${r.name}: 업체에 새 MSDS를 요청함 (${f.d})`,()=>{r.st='ask';r.asked=f.d})})},
   copy:()=>{const m=$('#msg');m.select();const old=()=>{toast(document.execCommand('copy')?'문구를 복사했습니다.':'복사하지 못했습니다. 문구를 직접 선택해 복사하세요.')};navigator.clipboard?navigator.clipboard.writeText(m.value).then(()=>toast('문구를 복사했습니다.'),old):old()},

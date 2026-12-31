@@ -33,7 +33,6 @@
 #app :is(.sbox svg.i,.sidefind>svg.i,.cbx-t,.cbx-x){color:#dbe7f2}
 #app input[type=search]{color-scheme:dark}
 #main input[type=checkbox]{accent-color:#2fc7b4}
-#main .btn.main,#app .pagehead .btn.main{border-color:transparent;background:linear-gradient(90deg,#0A6CC2,#0C7F78) border-box;color:#fff}
 #app #sideOpen{border-color:rgba(255,255,255,.3);background:#0d2748;color:#fff}
 #main .pillb[aria-pressed=true] b{color:#fff}
 /* 선택한 것 */
@@ -41,7 +40,6 @@
 #main :is(.tile,.stat) strong{color:#fff}
 @media(hover:hover){
  #main :is(.btn:not(.main),.pillb,.help,.tile:not([aria-pressed=true]),.stat:not([aria-pressed=true]),.jar):hover,#app .pagehead .btn:not(.main):hover{border-color:var(--hit);background:rgba(255,255,255,.18);color:#fff}
- #main .btn.main:hover,#app .pagehead .btn.main:hover{background:linear-gradient(90deg,#0B73CC,#0B827A) border-box;color:#fff}
 }
 #main :is(.btn,.tile,.stat,.jar,.pillb):active,#main .btn.hit,#app .pagehead .btn.hit{border-color:var(--hit);background:rgba(46,230,197,.28);color:#fff}
 #app :is(.card,.today,.tl2) :focus-visible{outline-color:#5EEAD4}
@@ -63,9 +61,8 @@ dialog :is(.btn,.help,input:not([type=checkbox],[type=radio]),select,textarea,.v
 dialog input:is([type=date],[type=number]){color-scheme:dark}dialog select option{color:#14202b}
 dialog input[type=file]::file-selector-button{margin-right:12px;padding:4px 12px;border:1px solid rgba(255,255,255,.34);border-radius:8px;background:rgba(255,255,255,.12);color:#fff}
 dialog ::placeholder{color:#c3d3e3}dialog :is(input[type=checkbox],input[type=radio]){accent-color:#2fc7b4}
-dialog .btn.main{border-color:transparent;background:linear-gradient(90deg,#0A6CC2,#0C7F78) border-box}
 .btn.sos.sos{border-color:#cf2f50;background:#cf2f50;color:#fff}
-@media(hover:hover){dialog .btn:not(.main,.sos):hover{border-color:var(--hit);background:rgba(255,255,255,.18);color:#fff}dialog .btn.main:hover{background:linear-gradient(90deg,#0B73CC,#0B827A) border-box}.btn.sos.sos:hover{background:#b3213f}dialog .vopt:hover{border-color:var(--hit);background:rgba(255,255,255,.14)}}
+@media(hover:hover){dialog .btn:not(.main,.sos):hover{border-color:var(--hit);background:rgba(255,255,255,.18);color:#fff}.btn.sos.sos:hover{background:#b3213f}dialog .vopt:hover{border-color:var(--hit);background:rgba(255,255,255,.14)}}
 dialog .btn:active,dialog .btn.hit{border-color:var(--hit);background:rgba(46,230,197,.28)}
 dialog label.locked :is(textarea,input){border-color:rgba(255,255,255,.16);background:rgba(4,15,34,.28)}
 dialog .vopt:has(input:checked){border-color:var(--hit);background:rgba(46,230,197,.18);box-shadow:inset 0 0 0 1px var(--hit)}
@@ -84,7 +81,7 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 .scan.scan{background:rgba(4,15,34,.35)}.scan .dock .pvbox{background:rgba(4,15,34,.5)}
 .scan:is([data-n="5"],[data-n="6"]) .cards .got:not(.none){border-color:rgba(46,230,197,.5);background:rgba(46,230,197,.14);color:#fff}
 .scan:is([data-n="5"],[data-n="6"]) .cards .got:not(.none) dt{color:#dbe7f2}.scan:is([data-n="5"],[data-n="6"]) .cards .danger dd{color:#FFB3C1}.scan:is([data-n="5"],[data-n="6"]) .cards .nil.nil dd{color:#FCD34D}
-.scan .btn.go{width:auto;border-color:transparent;background:linear-gradient(90deg,#0A6CC2,#0C7F78) border-box;color:#fff}
+.scan .btn.go{width:auto;}
 @media(max-width:860px){.scan .btn.go{width:100%}}
 /* 펼친 목록: 중간 유리. 뒤 글자가 읽히지 않도록 흐린다 */
 .cbx-list.cbx-list{--mid:#dbe7f2;border-color:rgba(255,255,255,.28);background:linear-gradient(150deg,rgba(45,76,116,.82),rgba(22,58,80,.82));backdrop-filter:blur(18px) saturate(1.3);color:#fff;box-shadow:0 18px 44px rgba(0,8,24,.6)}
@@ -93,6 +90,11 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 #tip,#toast{border:1px solid rgba(255,255,255,.25);background:#1f3d61;color:#fff}
 :is(dialog,.cbx-list,textarea,.scroll)::-webkit-scrollbar-thumb{background:rgba(219,231,242,.4) padding-box}
 @media(max-width:860px){.docp{background:#1d3758}}
+/* 강조 버튼: 민트 네온 캡슐. 나란히 있는 보통 버튼도 같은 캡슐 모양으로 맞춘다 */
+:is(#main,.pagehead,dialog) .btn.btn.main,.scan .btn.btn.go{border:1px solid #2EE6C5;border-radius:99px;background:rgba(46,230,197,.15);box-shadow:0 0 18px rgba(46,230,197,.28),inset 0 0 12px rgba(46,230,197,.12);color:#CCFBF1;font-weight:700;transition:background-color .2s,box-shadow .2s,transform .2s}
+:is(#main,.pagehead,dialog) .btn.btn.main:active,:is(#main,.pagehead,dialog) .btn.btn.main.hit,.scan .btn.btn.go:active{background:rgba(46,230,197,.34);color:#fff;transform:none}
+@media(hover:hover){:is(#main,.pagehead,dialog) .btn.btn.main:hover,.scan .btn.btn.go:hover{background:rgba(46,230,197,.26);box-shadow:0 0 26px rgba(46,230,197,.48),inset 0 0 14px rgba(46,230,197,.2);color:#fff;transform:translateY(-1px)}}
+:is(.dh,.df,.pagehead) .btn,:is(#main,dialog) .btn:has(+ .btn.main),:is(#main,dialog) .btn.main + .btn{border-radius:99px}
 /* 날짜 달력 (js/lib/calendar.js) */
 .cal{position:fixed;z-index:31;width:304px;padding:14px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:linear-gradient(150deg,rgba(45,76,116,.86),rgba(22,58,80,.86));backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 18px 44px rgba(0,8,24,.6);color:#fff}
 .cal button{min-height:38px;padding:0;border:1px solid transparent;border-radius:10px;background:none;color:#fff;font-size:14px}
@@ -142,6 +144,15 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 .lv{white-space:nowrap}.lv.ok{color:#5EEAD4}.lv.mid{color:#FCD34D}.lv.low{color:#FFB3C1}.lv .pc{font-size:.88em}
 .lg i.ok{background:var(--mint)}.lg i.mid{background:var(--amber)}.lg i.low{background:var(--coral)}
 
+/* ===== 1장 요약본: 왼쪽 위험 요약, 오른쪽 표 ===== */
+.sheet.sheet{display:grid;grid-template-columns:264px minmax(0,1fr);align-items:stretch}
+.shb{min-width:0}.hz{height:auto;position:static;overflow:visible;display:flex;flex-direction:column;gap:12px}
+.hzt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;font-size:14px}.hzt .sig{padding:3px 10px;border-width:1px;border-radius:8px;font-size:13px}
+.hzg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hzg li{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px;text-align:center}.hzg li:only-child{grid-column:1/-1}
+.ghs{display:block;width:64px;height:64px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hzg b{font-size:13px;line-height:1.35}
+.hz h3{margin-bottom:4px;font-size:13px;color:var(--mid)}.hzb p,.hzn{font-size:13.5px;line-height:1.5}
+.hzp{margin-top:auto}.hzp ul{display:flex;flex-wrap:wrap;gap:6px}.hzp li{padding:2px 9px;font-size:13px}
+
 /* ===== 약품 상세 창, 1장 요약본, MSDS 원본 ===== */
 .sig{white-space:nowrap}
 @media screen{.sig{border-color:rgba(255,255,255,.5)}.sig.d{border-color:var(--coral);background:rgba(255,77,109,.18);color:#FFD6DE}.sig.w{border-color:var(--amber);background:rgba(251,191,36,.16);color:#FEF3C7}}
@@ -157,11 +168,23 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 dialog.wide .pvbox.big{height:max(300px,calc(100vh - 370px))}
 #srcsay{padding:8px 14px;border-radius:10px;background:rgba(251,191,36,.18);color:#FEF3C7;font-size:14px}
 @media screen{
-.sheet.sheet{gap:10px;max-width:900px;padding:20px 24px}
-.sheet .info th,.sheet .info td{padding-top:7px;padding-bottom:7px;line-height:1.45}.sheet .info th{width:236px}.sheet .info th small{display:inline;margin-left:8px;font-weight:400}
-.sheet.sheet h2{font-size:22px}.sheet .notice{padding:9px 14px}
-dialog.wide:has(.sheet){width:min(900px,calc(100vw - 24px))}
-dialog .db:has(.sheet){padding:16px 24px;gap:0}dialog .sheet.sheet{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.sheet.sheet{gap:24px;max-width:1080px;padding:22px 26px}
+dialog.wide:has(.sheet){width:min(1080px,calc(100vw - 24px))}
+dialog .db:has(.sheet){padding:14px 26px;gap:0}dialog .sheet.sheet{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.sheet .info th,.sheet .info td{padding-top:6px;padding-bottom:6px;line-height:1.45}.sheet .info th{width:224px}.sheet .info th small{display:inline;margin-left:8px;font-weight:400}
+.sheet .notice{padding:8px 14px;margin-top:10px;font-size:14px}
+.shh{padding-bottom:10px;border-bottom:1px solid var(--line)}.sheet.sheet h2{font-size:21px}.shh p{font-size:14px}.shh p b{color:var(--ink)}.shf{padding-top:8px;font-size:14px}
+.hz{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(8,20,40,.5);padding:16px}
+.hzt{border-bottom:1px solid rgba(255,255,255,.12)}
+.hzg li{border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(120,160,210,.12)}
+.hzb{padding:12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.hzp li{border:1px solid rgba(56,189,248,.4);border-radius:8px;background:rgba(56,189,248,.13);color:#E0F2FE}
+@media(max-width:860px){.sheet.sheet{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.sheet .info th{width:104px}.sheet .info th small{display:block;margin:0}.dtop>div{order:2}}
 }
-@media print{.srcb{padding:0;border:0;background:none;color:#b23c00}.bk *{animation:none!important}}
+@media print{
+.sheet.sheet{display:flex;flex-direction:column;gap:8px}.shb{display:contents}.shh{order:-1;padding:0;border:0}.hzb{display:none!important}
+.sheet .info th{width:200px}.sheet .info th small{display:inline;margin-left:6px;font-weight:400}.sheet .notice{padding:0;background:none!important}
+.hz{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;padding:10px 12px;border:1px solid #9aa5b1;border-radius:8px;background:none}.hzt{grid-column:1/-1;padding:0}
+.hzg{display:flex;gap:12px;grid-row:2;align-self:center}.hzg li{padding:0;gap:4px;width:92px}.ghs{width:70px;height:70px}.hzp{margin:0;align-self:center}.hzp ul{gap:4px 6px}.hzp li{padding:0 7px;border:1px solid #9aa5b1;border-radius:6px}.hzn{grid-row:2/4;max-width:220px}
+.srcb{padding:0;border:0;background:none;color:#b23c00}.bk *{animation:none!important}}

@@ -61,24 +61,25 @@ function homeView(){
 }
 /* 신호어 표시: 상세 창과 1장 요약본의 오른쪽 위 */
 const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?'w':''}">신호어: ${esc(r.signal||'아직 확인하지 않음')}</span>`;
+const PRINT='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>인쇄 또는 PDF 저장';
 function sheetCard(r){
-  return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${sigTag(r)}</div>
-    <p>KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
-    <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></article>`;
+  return `<article class="card sheet">${hazardPanel(r)}<div class="shb"><div class="shh"><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p>
+    <p class="dim">KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p></div>${warnOld(r)}
+    <table class="info"><tbody>${safeRows(r)}</tbody></table><p class="shf"><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></div></article>`;
 }
 const VIEW={
   home:()=>homeView(),
   list:()=>`${readOnly()}
     <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 KOSHA 번호로 찾기"></div>
     <div class="seg" role="group" aria-label="용도">${['전체 용도','수처리용','실험실용'].map(u=>`<button data-act="use" data-v="${u}" aria-pressed="${S.use===u}">${u}</button>`).join('')}</div>
-    ${canEdit(S.site)?'<button class="btn main" data-act="add">새 시약 등록</button>':''}</div>
+    ${canEdit(S.site)?'<button class="btn main" data-act="add">+ 새 시약 등록</button>':''}</div>
     <div id="list" style="display:grid;gap:18px"></div>`,
   account:()=>`<div class="card pad" style="display:grid;gap:14px;max-width:720px"><div class="row" style="gap:18px"><span style="zoom:1.9">${avatar(S.user)}</span><div style="display:grid;gap:8px"><h2 class="t">${esc(S.user.name)}</h2><div class="row"><button class="btn" data-act="photo">프로필 사진 바꾸기</button>${db.photos&&db.photos[S.user.id]?'<button class="btn" data-act="nophoto">기본 그림으로</button>':''}</div><input type="file" id="photo" accept="image/*" hidden></div></div>
     <table class="info"><tbody><tr><th scope="row">이름</th><td>${esc(S.user.name)}</td></tr><tr><th scope="row">소속 사업장</th><td>${esc(siteName(S.user.site))}</td></tr></tbody></table>
     <table><thead><tr><th scope="col">사업장</th><th scope="col">할 수 있는 일</th></tr></thead><tbody><tr><th scope="row">${esc(siteName(S.user.site))}</th><td><b>보기, 등록, 수정, 폐기 기록</b></td></tr><tr><th scope="row">그 밖의 사업장 ${SITES.length-1}곳</th><td>보기만</td></tr></tbody></table>
     <div class="row"><button class="btn" data-act="logout">로그아웃</button></div></div>`,
   sheet:()=>{const a=itemsOf(S.site);const r=a.find(x=>x.id===S.sheet)||a[0];if(!r)return none('등록된 시약이 없습니다');
-    return `<div class="row noprint"><label for="ss"><b>시약 고르기</b></label><select id="ss" data-cb>${a.map(x=>`<option value="${x.id}" ${x===r?'selected':''}>${esc(x.name)} · ${esc(x.place)}</option>`).join('')}</select><button class="btn main" data-act="print">인쇄 또는 PDF 저장</button></div>
+    return `<div class="row noprint"><label for="ss"><b>시약 고르기</b></label><select id="ss" data-cb>${a.map(x=>`<option value="${x.id}" ${x===r?'selected':''}>${esc(x.name)} · ${esc(x.place)}</option>`).join('')}</select><button class="btn main" data-act="print">${PRINT}</button></div>
     ${sheetCard(r)}`},
   diff:()=>{const a=itemsOf(S.site).filter(r=>r.diff);
     return readOnly()+(a.length?a.map(r=>`<section class="card"><div class="row between pad"><h2 class="t">${esc(r.name)}</h2>${canEdit(r.site)?`<button class="btn main" data-act="diffok" data-id="${r.id}">개정 내용 확인함</button>`:'<span class="dim">아직 확인하지 않음</span>'}</div>

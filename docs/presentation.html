@@ -60,17 +60,22 @@ h2{margin:0;font-size:37px;line-height:1.24;letter-spacing:-.02em;font-weight:70
 .shot figcaption{margin-top:8px;font-size:13.5px;line-height:1.45;color:#BCCDDF;word-break:keep-all}
 .shot figcaption b{color:#CFFAF4;font-weight:700}
 
-/* ===== 표지 ===== */
-.cover{justify-content:space-between}
-.cover::after{content:"";position:absolute;right:-170px;top:-190px;width:640px;height:640px;border-radius:50%;border:1px solid rgba(56,189,248,.22);box-shadow:0 0 0 80px rgba(56,189,248,.035),0 0 0 170px rgba(46,230,197,.028);pointer-events:none;z-index:0}
-.cover .ctop{display:flex;align-items:center;gap:14px}
-.cover .ctop img{width:54px;height:54px}
+/* ===== 첫 장: 왜 만들었나요 ===== */
+.wtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.wtop img{width:38px;height:38px}
+.wtop .brandname{font-size:20px}
+.wsep{width:1px;height:15px;background:rgba(255,255,255,.2);margin:0 2px}
+.wtop .wtxt{font-size:12.5px;font-weight:700;letter-spacing:.1em;color:#8FA6C2}
 .brandname{font-size:25px;font-weight:700;letter-spacing:-.01em}
 .brandname em{font-style:normal;background:linear-gradient(90deg,#38BDF8,#2EE6C5);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cover h1{margin-top:14px;font-size:60px;line-height:1.18}
-.cover .cover-lead{margin-top:18px;font-size:21px;line-height:1.6}
-.cover .cfoot{display:flex;justify-content:space-between;align-items:center;gap:20px}
-.cover code{font-family:inherit;color:#BCCDDF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.fivebox{padding:16px 20px}
+.fivebox h3{margin:0 0 4px;font-size:16.5px;display:flex;align-items:center;gap:8px}
+.fivebox h3 span{color:#5EEAD4}
+.frow{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.4;color:#BCCDDF;word-break:keep-all}
+.frow .fn{flex:none;width:20px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#5EEAD4}
+.frow b{flex:none;width:104px;color:#fff;font-size:15px}
+.frow em{font-style:normal}
+.fivebox .fsum{margin:8px 0 0;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.5;color:#C6D5E6;word-break:keep-all}
 
 /* ===== 마무리 ===== */
 .end{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
@@ -80,20 +85,6 @@ h2{margin:0;font-size:37px;line-height:1.24;letter-spacing:-.02em;font-weight:70
 .end .next .nt{font-size:13px;font-weight:700;letter-spacing:.12em;color:#5EEAD4}
 .end .endfoot{margin-top:12px}
 
-
-/* ===== 배경: MSDS 관리 다섯 가지 ===== */
-.five{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
-.five .card{display:flex;flex-direction:column;min-height:224px;padding:20px 17px;border-radius:16px}
-.five .fnum{font-size:12px;font-weight:700;letter-spacing:.14em;color:#5EEAD4}
-.five h3{margin:8px 0 7px;font-size:18px;line-height:1.3}
-.five p{margin:0;font-size:13.5px;line-height:1.55;color:#C6D5E6;word-break:keep-all}
-.five .fnote{margin-top:auto;padding-top:11px;font-size:12px;line-height:1.45;color:#8FA6C2;word-break:keep-all}
-.pain{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.pain .card{padding:15px 20px;border-radius:15px;box-shadow:none}
-.pain h4{margin:0 0 4px;font-size:15px;color:#FCA5A5}
-.pain .ok h4{color:#5EEAD4}
-.pain p{margin:0;font-size:14.5px;line-height:1.55;color:#DCE7F3;word-break:keep-all}
-.pain p b{color:#fff}
 
 /* ===== 핵심 기능 · 단계 ===== */
 .stack{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
@@ -133,81 +124,49 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
 <div id="viewport">
 <div id="stage">
 
-<!-- 01 표지 -->
-<section class="slide cover active" data-title="표지">
-  <div class="ctop">
+<!-- 01 왜 만들었나요 -->
+<section class="slide why active" data-title="왜 만들었나요: 현장에서의 발견">
+  <div class="wtop">
     <img src="img/present/msds-mark.svg" alt="">
     <span class="brandname">MSDS <em>Partner</em></span>
+    <span class="wsep" aria-hidden="true"></span>
+    <span class="wtxt">4분 발표</span>
   </div>
-  <div>
-    <p class="kick">시약·MSDS 통합 안전관리 · 4분 발표</p>
-    <h1>MSDS 관리 다섯 가지,<br>한 화면에서 <span class="grad">놓치지 않게</span>.</h1>
-    <p class="lead cover-lead">제출·비치·관리요령 게시·경고표지·근로자 교육까지 한 화면에서,<br>놓치기 쉬운 MSDS 개정은 <b style="color:#fff">앱이 먼저 알려 주는</b> MSDS Partner입니다.</p>
-  </div>
-  <div class="cfoot">
-    <div class="chips">
-      <span class="chip">사업장 5곳 · 시약 28건</span>
-      <span class="chip">MSDS 원본 5종</span>
-      <span class="chip">직원 5 · 관리자 1</span>
-    </div>
-    <span class="dim">시연용 웹 앱 <code>index.html</code></span>
-  </div>
-  <div class="say" hidden><b>10초</b> · 안녕하십니까. 발표를 맡은 OOO입니다. 시약과 MSDS를 한 곳에서 관리하는 <b>MSDS Partner</b>를 4분 안에 소개해 드리겠습니다.</div>
-</section>
-
-<!-- 02 배경: 다섯 가지 -->
-<section class="slide" data-title="배경: MSDS 관리 다섯 가지">
   <div class="head">
-    <p class="kick">배경 · MSDS 관리, 법이 요구하는 다섯 가지</p>
-    <h2>사업장의 MSDS 관리, <span class="mint">다섯 가지</span>를 한 번에</h2>
-    <p class="lead">산업안전보건법 기준 — 인턴 때 제출번호가 빠진 옛 MSDS를 발견한 경험에서 시작했습니다.</p>
+    <p class="kick">왜 만들었나요 · 배경</p>
+    <h2>현장점검 중, <span class="mint">제출번호 없는 옛 MSDS</span>를 발견했습니다</h2>
+    <p class="lead">인턴 당시 안전보건수준진단을 준비하며 — 법 개정 유예기간이 끝났는데도 이전 자료가 남아 있었습니다.</p>
   </div>
-  <div class="five">
-    <div class="card">
-      <span class="fnum">01</span>
-      <h3>제출</h3>
-      <p>MSDS를 만들어 고용노동부에 제출합니다.</p>
-      <span class="fnote">2026년 1월부터 제출번호 기재 필수</span>
+  <div class="row" style="align-items:flex-start">
+    <div class="stack" style="flex:none;width:552px">
+      <div class="card">
+        <h3><span class="pnum">1</span> 현장점검</h3>
+        <p>시약함의 MSDS를 하나씩 확인하다가, <b style="color:#fff">제출번호가 빠진 옛 MSDS</b>를 발견했습니다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="pnum">2</span> 확인해 보니</h3>
+        <p>2021년부터 MSDS 제출·제공이 의무였고, 최대 5년 유예도 2026년 1월에 끝났습니다.</p>
+      </div>
+      <div class="card" style="border-color:rgba(248,113,113,.45);background:linear-gradient(160deg,rgba(248,113,113,.16),rgba(248,113,113,.04))">
+        <h3><span class="pnum" style="color:#FCA5A5">3</span> 발견하지 못했다면?</h3>
+        <p>옛 자료를 계속 썼을 것입니다. 제조사에 요청해 새 MSDS로 바꿨습니다.</p>
+      </div>
     </div>
-    <div class="card">
-      <span class="fnum">02</span>
-      <h3>비치</h3>
-      <p>시약을 쓰는 곳에 최신 MSDS를 둡니다.</p>
-      <span class="fnote">옛 자료가 아닌지 먼저 확인</span>
-    </div>
-    <div class="card">
-      <span class="fnum">03</span>
-      <h3>관리요령 게시</h3>
-      <p>취급 주의사항을 눈에 띄게 게시합니다.</p>
-      <span class="fnote">작업자가 늘 보는 곳에</span>
-    </div>
-    <div class="card">
-      <span class="fnum">04</span>
-      <h3>경고표지 부착</h3>
-      <p>용기마다 경고표지를 붙입니다.</p>
-      <span class="fnote">빠진 용기가 없는지 점검</span>
-    </div>
-    <div class="card">
-      <span class="fnum">05</span>
-      <h3>근로자 교육</h3>
-      <p>위험성과 응급조치를 교육합니다.</p>
-      <span class="fnote">교육한 날짜와 대상을 기록</span>
+    <div class="card fivebox grow">
+      <h3>사업장의 MSDS 관리 — <span>다섯 가지</span></h3>
+      <div class="frow"><span class="fn">01</span><b>제출</b><em>MSDS를 만들어 고용노동부에 제출</em></div>
+      <div class="frow"><span class="fn">02</span><b>비치</b><em>시약을 쓰는 곳에 최신 MSDS 두기</em></div>
+      <div class="frow"><span class="fn">03</span><b>관리요령 게시</b><em>취급 주의사항을 눈에 띄게 게시</em></div>
+      <div class="frow"><span class="fn">04</span><b>경고표지 부착</b><em>용기마다 경고표지 붙이기</em></div>
+      <div class="frow"><span class="fn">05</span><b>근로자 교육</b><em>위험성·응급조치를 교육하고 기록</em></div>
+      <p class="fsum">이 다섯 가지를 종이와 엑셀로 챙기고, 바뀐 MSDS는 <b style="color:#fff">직접 찾아 비교</b>해야 했습니다.</p>
     </div>
   </div>
-  <div class="pain">
-    <div class="card">
-      <h4>현업의 현실</h4>
-      <p>다섯 가지를 종이와 엑셀로 하나씩 챙겼고, MSDS는 수시로 개정돼서 <b>바뀐 내용을 직접 찾아 비교</b>해야 했습니다.</p>
-    </div>
-    <div class="card ok">
-      <h4>MSDS Partner</h4>
-      <p>다섯 가지를 한 화면에서 관리하고, <b>놓치기 쉬운 개정은 앱이 먼저 띄웁니다.</b></p>
-    </div>
-  </div>
-  <div class="say" hidden><b>35초</b> · 사업장의 MSDS 관리는 제출, 비치, 관리요령 게시, 경고표지 부착, 근로자 교육 다섯 가지입니다. 그런데 현업에서는 이 다섯 가지를 종이와 엑셀로 하나씩 챙겼고, MSDS는 수시로 개정돼서 바뀐 내용을 직접 찾아 비교해야 했습니다. 인턴 때에도 제출번호가 빠진 옛 MSDS를 그렇게 발견했습니다. 그래서 다섯 가지를 한 화면에서 관리하는 앱을 만들었습니다.</div>
+  <div class="callout">그래서 만들었습니다 — 다섯 가지를 한 화면에서 관리하고, <b>놓치기 쉬운 개정은 앱이 먼저 띄우는</b> <b>MSDS Partner</b>입니다.</div>
+  <div class="say" hidden><b>45초</b> · 안녕하십니까. 발표를 맡은 OOO입니다. 이 앱을 만들게 된 이야기부터 말씀드리겠습니다. 인턴 당시 현장점검을 하다가 <b>제출번호가 빠진 옛 MSDS</b>를 발견했습니다. 2021년부터 MSDS는 제출하고 함께 제공하도록 바뀌었고, 최대 5년 유예도 2026년 1월에 끝났는데도 이전 자료가 남아 있었습니다. 제조사에 요청해 새 MSDS로 바꿨지만, 발견하지 못했다면 옛 자료를 계속 썼을 것입니다. 사업장의 MSDS 관리는 제출, 비치, 관리요령 게시, 경고표지 부착, 근로자 교육 다섯 가지인데, 이 다섯 가지를 한 화면에서 관리하고 개정은 앱이 먼저 알려 주는 앱을 만들었습니다.</div>
 </section>
 
-<!-- 03 핵심 기능: 개정되면 뜹니다 -->
+<!-- 02 핵심 기능: 개정되면 뜹니다 -->
 <section class="slide" data-title="핵심 기능: 개정되면 뜹니다">
   <div class="head">
     <p class="kick">핵심 기능 · 놓치기 쉬운 MSDS 개정</p>
@@ -241,7 +200,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>35초</b> · 핵심 기능은 놓치기 쉬운 MSDS 개정을 앱이 먼저 띄우는 것입니다. 갖고 있는 MSDS와 KOSHA 최신판을 비교해서 오래됐으면 시약 목록과 상세, 오늘 할 일에 <b>‘개정 필요’</b>가 바로 뜹니다. 누르면 개정 비교 화면에서 신호어와 보호구가 어떻게 바뀌었는지 나란히 보이고, 확인 버튼을 누르면 할 일이 사라집니다. 개정 정보를 수작업으로 찾아보지 않아도 됩니다.</div>
 </section>
 
-<!-- 04 ① 오늘 할 일 -->
+<!-- 03 ① 오늘 할 일 -->
 <section class="slide" data-title="① 오늘 할 일: 한눈에, 순서대로">
   <div class="head">
     <p class="kick">① 오늘 할 일</p>
@@ -270,7 +229,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>30초</b> · 첫 번째, 오늘 할 일입니다. 로그인하면 지금 해야 할 일 9건을 앱이 골라 주고, 지금 바로·이번 주·그다음 순서로 정리해 줍니다. 먼저 할 순서에는 함께 두면 안 되는 약품을 떨어뜨리라는 경고가 맨 위에 뜹니다. 누르면 그 자리에서 처리할 수 있어서 무엇부터 할지 고민할 필요가 없습니다.</div>
 </section>
 
-<!-- 05 ② 시약별 MSDS 정보 -->
+<!-- 04 ② 시약별 MSDS 정보 -->
 <section class="slide" data-title="② 시약별 MSDS 정보 한눈에">
   <div class="head">
     <p class="kick">② 시약별 MSDS 정보</p>
@@ -290,7 +249,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>30초</b> · 두 번째, 시약별 MSDS 정보입니다. 시약을 누르면 남은 양과 보관 위치, 유효기간, KOSHA 번호, 신호어가 한눈에 보입니다. 위험성, 보호구, 응급조치는 원문 항목 번호와 함께 정리되고, 현장에 붙일 1장 요약본은 인쇄하거나 PDF로 저장할 수 있습니다.</div>
 </section>
 
-<!-- 06 ③ 남은 시약 자동 계산 -->
+<!-- 05 ③ 남은 시약 자동 계산 -->
 <section class="slide" data-title="③ 남은 시약 자동 계산 → 구입 타이밍">
   <div class="head">
     <p class="kick">③ 남은 시약 자동 계산</p>
@@ -310,7 +269,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>30초</b> · 세 번째, 남은 시약 자동 계산입니다. 사용량을 적으면 남은 양이 비커에 표시되고, 부족해지면 <b>‘발주 필요’</b>로 바뀝니다. 시약 목록 위에는 유효기간 확인 필요, 함께 보관 주의, 발주현황이 숫자로 모여 있어서 구입 타이밍을 놓치지 않게 합니다.</div>
 </section>
 
-<!-- 07 ③ 요청 → 승인 -->
+<!-- 06 ③ 요청 → 승인 -->
 <section class="slide" data-title="③ 담당자 요청 → 관리자 승인">
   <div class="head">
     <p class="kick">③ 담당자 요청 · 관리자 승인</p>
@@ -339,7 +298,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>15초</b> · 부족한 시약은 담당자가 구입 요청을 올리고, 관리자가 승인하면 발주함으로 바뀝니다. 요청 문구에 최신 MSDS를 함께 보내 달라는 말도 들어갑니다.</div>
 </section>
 
-<!-- 08 ④ 비치 점검표 -->
+<!-- 07 ④ 비치 점검표 -->
 <section class="slide" data-title="④ 비치 점검표: 약품별 점검 정리">
   <div class="head">
     <p class="kick">④ 비치 점검표</p>
@@ -377,7 +336,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>30초</b> · 네 번째, 비치 점검표입니다. MSDS 원본 두기, 경고표지 붙이기, 1장 요약본 붙이기, 작업자 교육하기, 개정 확인하기 다섯 항목을 시약별로 체크합니다. 위에 진행률이 자동으로 계산돼서, 어느 약품이 아직 확인되지 않았는지 한눈에 보입니다.</div>
 </section>
 
-<!-- 09 관리자 대시보드 -->
+<!-- 08 관리자 대시보드 -->
 <section class="slide" data-title="관리자: 전체 사업장 한눈에">
   <div class="head">
     <p class="kick">관리자 · 전체 사업장 한눈에</p>
@@ -396,7 +355,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>15초</b> · 관리자는 대시보드에서 승인 대기와 발주 필요, MSDS 확인 필요 건수를 숫자로 보고, 사업장별 현황에서 어디가 부족한지 바로 확인합니다.</div>
 </section>
 
-<!-- 10 마무리 -->
+<!-- 09 마무리 -->
 <section class="slide" data-title="마무리">
   <div class="end">
     <p class="kick">MSDS PARTNER · 4분 요약</p>

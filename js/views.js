@@ -1,4 +1,6 @@
 /* ===== 4. 화면 ===== */
+/* 내 사업장이 아닌 곳에서는 시약 목록만 볼 수 있다. 메뉴를 숨기고, 다른 길로 들어와도 시약 목록으로 돌린다 */
+const openView=v=>canEdit(S.site)||v==='list'||v==='account'||v.startsWith('adm_');
 function render(){
   $('#start').hidden=!!S.user||!S.start;$('#login').hidden=!!S.user||S.start;$('#app').hidden=!S.user;
   if(!S.user){
@@ -7,9 +9,10 @@ function render(){
     <label><span>비밀번호</span><span class="pw"><input type="password" id="upw" autocomplete="${db.mode==='demo'?'new-password':'current-password'}"><button type="button" data-act="showpw" aria-pressed="false">보기</button></span></label>
     <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form></div>`;return;
   }
+  if(!openView(S.view))S.view='list';
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
   $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" aria-label="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
-  $('#navAdm').hidden=!adm;$('#navSite').hidden=adm&&S.view.startsWith('adm_');$('[data-v=req]').hidden=adm;
+  $('#navAdm').hidden=!adm;$('#navSite').hidden=adm&&S.view.startsWith('adm_');document.querySelectorAll('#navSite [data-v]').forEach(b=>b.hidden=!openView(b.dataset.v));
   [['#reqBadge',adm],['#myReqBadge',!adm]].forEach(([k,on])=>{const e=$(k);e.textContent=pendN;e.hidden=!on||!pendN});
   document.querySelectorAll('aside [data-v]').forEach(b=>b.dataset.v===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(S.view.startsWith('adm_'))$('#head').innerHTML=`<p class="dim">관리자</p><div class="row"><h1>${VN[S.view]}</h1><span class="chip ask">관리자</span>${db.mode==='demo'?'<button class="btn" data-act="reset" style="margin-left:auto">시연 자료 되돌리기</button>':''}</div>`;

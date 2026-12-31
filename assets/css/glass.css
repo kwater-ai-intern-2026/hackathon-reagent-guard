@@ -161,7 +161,9 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 #main .kpis .tile{min-height:118px;padding:16px;box-shadow:none;gap:6px;transition:border-color .2s,transform .2s}.kpis .tile>span:first-child{font-size:14px;color:#c3d1e0}
 #main .kpis strong{font-size:32px}#main .kpis .red{color:#FFC2CD}#main .kpis .mint{color:#5EEAD4}#main .kpis .amber{color:#FDE68A}
 @media(hover:hover){#app[data-view=adm_dash] #main .kpis .tile:hover{border-color:rgba(94,234,212,.5);background:rgba(18,40,68,.85);transform:translateY(-1px)}}
-.dg1{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}.dg2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}.dgr{display:grid;gap:18px;min-width:0}
+/* 위아래 두 줄의 세로 경계와, 왼쪽·오른쪽 상자의 끝 높이를 맞춘다. 남는 높이는 요청 줄이 고르게 나눠 갖는다 */
+.dg1,.dg2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch}.dgr{display:grid;grid-template-rows:auto 1fr;gap:18px;min-width:0}
+.dg2>.card{display:flex;flex-direction:column}.dg2>.card .reqs{flex:1;display:flex;flex-direction:column}.dash .dg2 .reqs li{flex:1 0 auto;max-height:170px}
 .dash .card>.row{align-items:flex-start}
 .trh{color:#a9b8c9;font-size:14px;white-space:nowrap}.trh b{font-size:24px;color:#5EEAD4;font-variant-numeric:tabular-nums}
 .trend{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}.trend text{fill:#a9b8c9;font-size:10.5px;text-anchor:middle}.trend .v{fill:#dbe5ef;font-weight:700}.trend .on{fill:#5EEAD4;font-weight:700}
@@ -181,7 +183,7 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 .acts{display:grid;gap:13px;margin:12px 0 0;padding:0;list-style:none}.acts li{position:relative;display:grid;padding-left:18px;font-size:14.5px;line-height:1.5}.acts li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--mint)}.acts .w::before{background:var(--amber)}
 @media(max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dn{gap:18px}.dnr{width:156px}}
 @media(max-width:1100px){.dg1,.dg2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .pad{padding:18px 16px}.dn{flex-direction:column;align-items:stretch}.dnr{align-self:center;width:180px}.trend text{font-size:15px}.dash .reqs li{flex-direction:column;align-items:stretch}.dash .reqs li>.row{justify-content:flex-end}.dash .watch button{align-items:flex-start;flex-direction:column}.dash .watch .tags{justify-content:flex-start}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .pad{padding:18px 16px}.dn{flex-direction:column;align-items:stretch}.dnr{align-self:center;width:180px}.trend text{font-size:15px}.dash .dg2 .reqs li{flex-direction:column;align-items:stretch;max-height:none}.dash .reqs li>.row{justify-content:flex-end}.dash .watch button{align-items:flex-start;flex-direction:column}.dash .watch .tags{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.play .trr,.play .dns{animation:none}.trp{display:none}}
 
 /* 시약 목록 표: 가운데 정렬. 비커는 왼쪽에 줄을 맞추고 이름만 가운데로 */

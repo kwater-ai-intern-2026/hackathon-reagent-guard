@@ -6,7 +6,7 @@ function render(){
     <form id="lf" novalidate autocomplete="off"><label><span>아이디</span><input type="text" id="uid" autocomplete="${db.mode==='demo'?'off':'username'}" autocapitalize="off" spellcheck="false"></label>
     <label><span>비밀번호</span><span class="pw"><input type="password" id="upw" autocomplete="${db.mode==='demo'?'new-password':'current-password'}"><button type="button" data-act="showpw" aria-pressed="false">보기</button></span></label>
     <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form>
-    ${db.mode==='demo'?'<p class="dim small">시연용 화면입니다. 아이디는 사번입니다. 실제 업무용 비밀번호는 넣지 마세요.</p>':''}</div>`;return;
+    </div>`;return;
   }
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
   $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" aria-label="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
@@ -64,7 +64,7 @@ const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?
 function sheetCard(r){
   return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${sigTag(r)}</div>
     <p>MSDS 제출번호(고유 식별번호): <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
-    <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b>${db.mode==='demo'?' 시연용 가상 자료이므로 실제 시약에 쓰지 마세요.':''}</p></article>`;
+    <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></article>`;
 }
 const VIEW={
   home:()=>homeView(),
@@ -80,8 +80,7 @@ const VIEW={
   account:()=>`<div class="card pad" style="display:grid;gap:14px;max-width:720px"><div class="row" style="gap:18px"><span style="zoom:1.9">${avatar(S.user)}</span><div style="display:grid;gap:8px"><h2 class="t">${esc(S.user.name)}</h2><div class="row"><button class="btn" data-act="photo">프로필 사진 바꾸기</button>${db.photos&&db.photos[S.user.id]?'<button class="btn" data-act="nophoto">기본 그림으로</button>':''}</div><input type="file" id="photo" accept="image/*" hidden></div></div>
     <table class="info"><tbody><tr><th scope="row">이름</th><td>${esc(S.user.name)}</td></tr><tr><th scope="row">소속 사업장</th><td>${esc(siteName(S.user.site))}</td></tr></tbody></table>
     <table><thead><tr><th scope="col">사업장</th><th scope="col">할 수 있는 일</th></tr></thead><tbody><tr><th scope="row">${esc(siteName(S.user.site))}</th><td><b>보기, 등록, 수정, 폐기 기록</b></td></tr><tr><th scope="row">그 밖의 사업장 ${SITES.length-1}곳</th><td>보기만</td></tr></tbody></table>
-    <div class="row"><button class="btn" data-act="logout">로그아웃</button>${db.mode==='demo'?'<button class="btn" data-act="reset">시연 자료 처음으로 되돌리기</button>':''}</div>
-    <p class="dim">미리보기 파일입니다. 창을 닫거나 새로 고치면 처음으로 돌아갑니다.</p></div>`,
+    <div class="row"><button class="btn" data-act="logout">로그아웃</button></div></div>`,
   sheet:()=>{const a=itemsOf(S.site);const r=a.find(x=>x.id===S.sheet)||a[0];if(!r)return none('등록된 시약이 없습니다');
     return `<div class="row noprint"><label for="ss"><b>시약 고르기</b></label><select id="ss" data-cb>${a.map(x=>`<option value="${x.id}" ${x===r?'selected':''}>${esc(x.name)} · ${esc(x.place)}</option>`).join('')}</select><button class="btn main" data-act="print">인쇄 또는 PDF 저장</button></div>
     ${sheetCard(r)}`},

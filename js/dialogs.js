@@ -131,25 +131,11 @@ function orderForm(a){
   if(!a.length||!canEdit(a[0].site)){toast('다른 사업장 자료는 볼 수만 있습니다.');return}
   const dup=a.filter(r=>pendingReq(r.id));a=a.filter(r=>!pendingReq(r.id));
   if(!a.length){toast('이미 승인을 기다리는 구입 요청이 있습니다.');return}
-  open('구입 요청하기: '+(a.length>1?a.length+'건':esc(a[0].name)),`<p>요청을 보내면 본사 관리자가 확인한 뒤 승인합니다. 승인되면 ‘발주함’으로 기록됩니다.</p>${dup.length?`<p class="notice">이미 요청 중이라 뺀 시약: ${dup.map(r=>esc(r.name)).join(', ')}</p>`:''}<div class="form">${a.map(r=>`<label><span>${esc(r.name)} <span class="dim" style="font-weight:400">요청할 양(L) · 지금 ${esc(r.qty)||'모름'}</span></span><input type="number" name="n_${r.id}" min="0" step="any" inputmode="decimal" value="${reqQty(r)}"></label>`).join('')}${needFld()}${fld('why','요청 사유',a.map(r=>plan(r).need).filter(Boolean)[0]||'','area','w')}<p class="w dim" id="ordEst" role="status"></p></div>`,okBtn('구입 요청 보내기'),f=>{
+  open('구입 요청하기: '+(a.length>1?a.length+'건':esc(a[0].name)),`<p>요청을 보내면 본사 관리자가 확인한 뒤 승인합니다. 승인되면 ‘발주함’으로 기록됩니다.</p>${dup.length?`<p class="notice">이미 요청 중이라 뺀 시약: ${dup.map(r=>esc(r.name)).join(', ')}</p>`:''}<div class="form">${a.map(r=>`<label><span>${esc(r.name)} <span class="dim" style="font-weight:400">요청할 양(L) · 지금 ${esc(r.qty)||'모름'}</span></span><input type="number" name="n_${r.id}" min="0" step="any" inputmode="decimal" value="${reqQty(r)}"></label>`).join('')}${needFld()}${fld('why','요청 사유',a.map(r=>plan(r).need).filter(Boolean)[0]||'','area','w')}</div>`,okBtn('구입 요청 보내기'),f=>{
     {const m=needCheck(f);if(m)return m}const z=a.filter(r=>!(+f['n_'+r.id]>0));if(z.length)return'요청할 양을 0보다 크게 적으세요: '+z.map(r=>r.name).join(', ');
     if(!f.why)return'요청 사유를 적어 주세요. 관리자가 승인할 때 봅니다.';
     Promise.all(a.map(r=>API.reqAdd({item:r.id,name:r.name,maker:r.maker,qty:+f['n_'+r.id],unit:'L',reason:f.why,need:f.d}))).then(async()=>{await reload();toast('구입 요청을 보냈습니다. 관리자 승인을 기다립니다.')}).catch(e=>toast(e.message));
   });
-  estUpd();
-}
-/* 구입 요청 창의 예상 금액: 수량·시약명이 바뀔 때마다 다시 계산한다 */
-function estUpd(){
-  const f=D.querySelector('form');if(!f)return;
-  const o=f.querySelector('#ordEst');
-  if(o){let sum=0;f.querySelectorAll('[name^="n_"]').forEach(i=>{const r=get(i.name.slice(2));if(r)sum+=Math.max(0,+i.value||0)*unitPrice(r.name,'L')});
-    const left=budgetAmt(S.site)-spentYear(S.site)-pendEst(S.site)-sum;
-    o.innerHTML=sum?`예상 금액 <b>${won(sum)}</b> · 승인되면 남은 예산 <b class="${left<0?'bad':''}">${won(left)}</b>${left<0?' (배정액 초과)':''}`:'요청할 양을 적으면 예상 금액을 계산합니다.';return}
-  const e=f.querySelector('#rqEst');
-  if(e){const nm=String((f.elements.name&&f.elements.name.value)||'').trim(),q=+((f.elements.qty&&f.elements.qty.value)||0);
-    if(!nm||!(q>0)){e.textContent='시약명과 수량을 적으면 예상 금액을 계산합니다.';return}
-    const up=unitPrice(nm,'L'),sum=q*up,left=budgetAmt(S.site)-spentYear(S.site)-pendEst(S.site)-sum;
-    e.innerHTML=`단가 ${won(up)}/L · 예상 금액 <b>${won(sum)}</b> · 승인되면 남은 예산 <b class="${left<0?'bad':''}">${won(left)}</b>${left<0?' (배정액 초과)':''}`;}
 }
 const unitSel=u=>`<label><span>단위</span><select name="unit">${UNITS.map(x=>`<option ${x===u?'selected':''}>${x}</option>`).join('')}</select></label>`;
 function form(r){

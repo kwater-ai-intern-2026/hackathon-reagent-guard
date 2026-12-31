@@ -13,7 +13,7 @@ const itemsOf=id=>db.items.filter(r=>r.site===id);
 const get=id=>db.items.find(r=>r.id===id);
 const expired=r=>!!r.exp&&r.exp<today();
 const TEST={all:()=>true,no:r=>!r.no,ask:r=>r.st==='ask',made:r=>!r.made,exp:r=>!r.exp||expired(r),mix:r=>nearClash(r).some(c=>c.lv===2),order:r=>plan(r).s==='now'};
-const VN={adm_dash:'전체 현황 대시보드',adm_req:'구입 승인',adm_buy:'사업장별 구입 이력',adm_budget:'사업장별 예산',adm_stock:'사업장별 약품 현황',adm_users:'사용자·발령 관리',req:'구입 요청',home:'오늘 할 일',list:'시약 목록',sheet:'1장 요약본',diff:'개정 비교',check:'비치 점검표',budget:'사업소 예산',log:'변경 기록',account:'계정 확인'};
+const VN={adm_dash:'전체 현황 대시보드',adm_req:'구입 승인',adm_buy:'사업장별 구입 이력',adm_stock:'사업장별 약품 현황',adm_users:'사용자·발령 관리',req:'구입 요청',home:'오늘 할 일',list:'시약 목록',sheet:'1장 요약본',diff:'개정 비교',check:'비치 점검표',log:'변경 기록',account:'계정 확인'};
 const FN={all:'전체',no:'KOSHA 번호 없음',ask:'새 MSDS 기다림',made:'제조일자 확인 필요',exp:'유효기간 확인 필요',mix:'함께 보관 주의',order:'발주현황'};
 const ST={new:'최신 MSDS 있음',old:'옛 MSDS만 있음',ask:'새 MSDS 기다림'};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}

@@ -51,3 +51,6 @@ details.card summary{cursor:pointer;color:var(--blue);min-height:28px}details[op
 textarea[name=why]{min-height:180px}
 /* 시약명 칸 아래 안내: 작게 보여 칸 높이를 거의 바꾸지 않는다 */
 .chem-hint{font-size:12px;line-height:1.35;margin-top:2px}
+
+/* MSDS 공식 자료 칸: 적혀 있는 그대로 보이는 읽기 전용 칸 (글자는 선택·복사할 수 있다) */
+label.locked textarea,label.locked input{background:#f6f7f9;cursor:default}

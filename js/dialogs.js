@@ -10,7 +10,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.prev
   if(go.disabled)return;go.disabled=true;m.hidden=true;try{const{user}=await API.login(a.value.trim(),b.value);await enter(user)}catch(x){bad(x.message);b.select()}finally{go.disabled=false}});
 D.addEventListener('submit',e=>{e.preventDefault();if(!onOk)return;const f={};new FormData(e.target).forEach((v,k)=>f[k]=typeof v==='string'?v.trim():v);
   const m=onOk(f);if(m){const p=D.querySelector('.err');p.textContent=m;p.hidden=false;p.scrollIntoView({block:'nearest'})}else if(m!==false)D.close()});
-const fld=(k,l,v,type='text',w='')=>`<label class="${w}"><span>${l}</span>${type==='area'?`<textarea name="${k}">${esc(v)}</textarea>`:`<input type="${type}" name="${k}" value="${esc(v)}" ${type==='date'?'max="2099-12-31"':''}>`}</label>`;
+const fld=(k,l,v,type='text',w='',ro=false)=>`<label class="${w}${ro?' locked':''}"><span>${l}</span>${type==='area'?`<textarea name="${k}" ${ro?'readonly tabindex="0"':''}>${esc(v)}</textarea>`:`<input type="${type}" name="${k}" value="${esc(v)}" ${ro?'readonly':''} ${type==='date'?'max="2099-12-31"':''}>`}</label>`;
 const fileFld='<label class="w"><span>MSDS 원본 파일 (PDF 또는 사진, 선택)</span><input type="file" name="file" accept="application/pdf,image/*"></label>';
 
 const ACT={
@@ -139,12 +139,12 @@ function orderForm(a){
 const unitSel=u=>`<label><span>단위</span><select name="unit">${UNITS.map(x=>`<option ${x===u?'selected':''}>${x}</option>`).join('')}</select></label>`;
 function form(r){
   if(!canEdit(r?r.site:S.site)){toast('다른 사업장 자료는 볼 수만 있습니다.');return}
-  const x=r||{safe:{},use:'수처리용'};
+  const x=r||{safe:{},use:'수처리용'},L=k=>lockedMsds(r,k),lockN=r?SAFE.filter(s=>L(s[0])).length+(L('signal')?1:0):0;
   open(r?'정보 고치기: '+esc(r.name):'새 시약 등록: '+esc(siteName(S.site)),`<div id="cmp"><div class="docp" hidden><p><b></b><br><span id="cmpnote" class="dim"></span></p><div class="pvbox" tabindex="0" aria-label="MSDS 원본"></div></div><div class="form">${r?(db.files[r.id]||db.ref[r.id]?`<div class="w"><button type="button" class="btn" data-act="cmp" data-id="${r.id}">MSDS 원본과 나란히 보기</button></div>`:''):readerBox()}${fld('name','시약명 (필수)',x.name)}<label><span>용도</span><select name="use">${['수처리용','실험실용'].map(u=>`<option ${x.use===u?'selected':''}>${u}</option>`).join('')}</select></label>
     ${fld('purpose','쓰는 곳',x.purpose)}${fld('maker','제조업체 (필수)',x.maker)}${fld('place','보관 위치',x.place)}${r?'':`<label><span>남은 양</span><input type="number" name="q" min="0" step="any" inputmode="decimal"></label>`+unitSel('L')+`<label><span>가득 찼을 때 양</span><input type="number" name="full" min="0" step="any" inputmode="decimal"></label>`+`<label><span>하루 사용량 <span class="dim" style="font-weight:400">선택</span></span><input type="number" name="daily" min="0" step="any" inputmode="decimal"></label>`}<label><span>성질</span><select name="kind"><option value="">아직 정하지 않음</option>${Object.keys(KINDS).map(k=>`<option value="${k}" ${x.kind===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select></label><p class="w notice bad" id="mixhint" hidden></p>${fld('made','제조일자',x.made,'date')}${fld('exp','유효기간',x.exp,'date')}
     ${r?'':fld('no','MSDS 제출번호 (고유 식별번호)','')+fld('rev','MSDS 최종 개정일','','date')}
-    <label><span>신호어</span><select name="signal">${['','경고','위험'].map(s=>`<option value="${s}" ${(x.signal||'')===s?'selected':''}>${s||'아직 확인하지 않음'}</option>`).join('')}</select></label>
-    <h3 class="w">안전 정보 <span class="dim" style="font-weight:400">MSDS 원본을 보고 옮겨 적으세요</span></h3>${SAFE.map(s=>fld('s_'+s[0],s[1]+' <span class="dim" style="font-weight:400">'+s[2]+'</span>',x.safe[s[0]],'area')).join('')}
+    ${L('signal')?fld('signal','신호어',x.signal,'text','',true):`<label><span>신호어</span><select name="signal">${['','경고','위험'].map(s=>`<option value="${s}" ${(x.signal||'')===s?'selected':''}>${s||'아직 확인하지 않음'}</option>`).join('')}</select></label>`}
+    <h3 class="w">안전 정보 <span class="dim" style="font-weight:400">${lockN?'':'MSDS 원본을 보고 옮겨 적으세요'}</span></h3>${SAFE.map(s=>fld('s_'+s[0],s[1]+' <span class="dim" style="font-weight:400">'+s[2]+'</span>',x.safe[s[0]],'area','',L(s[0]))).join('')}
     ${x.recheck?'<label class="w row"><input type="checkbox" name="done" value="1" style="width:20px;height:20px"> 안전 정보가 MSDS 원본과 맞는지 확인했습니다</label>':''}
     ${r?'':'<label class="w okbox" id="okbox" hidden><input type="checkbox" name="same" value="1"> 자동으로 채운 안전 정보를 MSDS 원본과 비교해 확인했습니다 <span class="dim">(나중에 확인해도 됩니다)</span></label>'}</div></div>`,okBtn(r?'저장':'등록'),f=>{
     if(D.querySelector('form').dataset.busy)return'파일을 읽고 있습니다. 잠시 뒤에 다시 누르세요.';
@@ -154,7 +154,7 @@ function form(r){
     if(f.made>today())return'제조일자가 오늘보다 뒤입니다. 다시 확인하세요.';
     if(!r&&(f.q!==''&&!(+f.q>=0)||f.daily!==''&&!(+f.daily>=0)))return'남은 양과 하루 사용량은 0 이상의 숫자로 적으세요.';
     if(!r&&f.no&&!f.rev)return'제출번호를 적었다면 MSDS 최종 개정일도 입력하세요.';
-    const put=t=>{['name','use','purpose','maker','place','made','exp','signal','kind'].forEach(k=>t[k]=f[k]);SAFE.forEach(s=>t.safe[s[0]]=f['s_'+s[0]]);if(f.done)t.recheck=t.auto=false;if(!expired(t))t.stop=false;t.guess=false};
+    const put=t=>{['name','use','purpose','maker','place','made','exp','signal','kind'].forEach(k=>{if(!(r&&lockedMsds(r,k)))t[k]=f[k]});SAFE.forEach(s=>{if(!(r&&lockedMsds(r,s[0])))t.safe[s[0]]=f['s_'+s[0]]});if(f.done)t.recheck=t.auto=false;if(!expired(t))t.stop=false;t.guess=false};
     if(r)change(r.site,`${f.name}: 정보를 고침`,()=>put(r));
     else{const t={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),site:S.site,st:f.no?'new':'old',no:f.no,rev:f.rev,asked:'',placed:'',next:'',recheck:false,diff:null,safe:{},check:{},left:f.q===''?'':+f.q,unit:f.unit,daily:f.daily===''?'':+f.daily,lead:14,spare:7,ordered:'',hist:f.q===''?[]:[{d:today(),q:+f.q}],full:Math.max(+f.full||0,+f.q||0)||''};t.qty=qtyText(t);clear();
       change(S.site,`${f.name}: 새로 등록함`,()=>{put(t);if(auto)t.recheck=t.auto=true;db.items.unshift(t);takeFile(t.id,f)})}

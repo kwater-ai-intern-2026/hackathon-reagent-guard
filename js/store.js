@@ -3,6 +3,11 @@ const KEY='reagent-guard';
 const NOTE='[원본 확인 필요]';
 const CHECKS=[['original','MSDS 원본 두기','시약을 쓰는 곳에서 바로 꺼내 볼 수 있다'],['label','경고표지 붙이기','용기마다 경고표지가 있고 글자가 잘 보인다'],['sheet','1장 요약본 붙이기','최신 요약본이 시약 가까이에 붙어 있다'],['train','작업자 교육하기','쓰는 사람이 위험성과 응급조치를 배웠다'],['review','개정 확인하기','MSDS가 새로 바뀌었는지 확인했다']];
 const SAFE=[['hazard','위험성','MSDS 2번'],['tox','발암성·독성·부식성','MSDS 2·11번'],['ppe','보호구','MSDS 8번'],['store','취급·보관','MSDS 7번'],['avoid','함께 두면 안 되는 물질','MSDS 10번'],['flash','인화점·폭발 한계','MSDS 9번'],['eye','눈에 들어감','MSDS 4번'],['skin','피부에 묻음','MSDS 4번'],['inhale','들이마심','MSDS 4번'],['ingest','삼킴','MSDS 4번'],['fire','불이 났을 때','MSDS 5번'],['spill','새거나 쏟았을 때','MSDS 6번'],['waste','폐기·환경','MSDS 12·13번']];
+/* MSDS 공식 자료(신호어, 안전 정보 13칸)는 이미 적힌 값을 고칠 수 없다. 고칠 수 있는 때는 둘뿐이다:
+   ① 비어 있는 칸을 채울 때  ② 새 MSDS를 받았거나 파일에서 자동으로 옮겨 적어 '안전 정보 확인'이 끝나지 않은 동안 (확인을 마치면 다시 잠긴다) */
+const msdsVal=(r,k)=>String(k==='signal'?r.signal:(r.safe||{})[k]||'').trim();
+const lockedMsds=(r,k)=>!!r&&!r.recheck&&!r.auto&&msdsVal(r,k)!=='';
+const MSDS_LOCK_MSG='이 항목은 새 MSDS를 받아 갱신합니다.';
 const SOS=['eye','skin','inhale','ingest','fire','spill'];
 let SITES=[];
 const regions=()=>[...new Set(SITES.map(s=>s.region))];

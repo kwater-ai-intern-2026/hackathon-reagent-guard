@@ -75,7 +75,7 @@ async function compare(id){
   $('#cmpnote').innerHTML=own?'':'<span class="bad">안전보건공단 참고 자료</span>입니다. 업체가 준 이 제품의 MSDS가 아닙니다.';
   try{const[b,o]=await Promise.all([API.file(id),API.parseOf(id).catch(()=>({}))]),v=await docView(box,b);if(n!==reading||!form.isConnected){v.close();return}view=v;
     if(!o.result)return;view.src=o.result.src;view.marks(o.result.src);
-    SAFE.forEach(([k])=>{const e=form.elements['s_'+k],t=o.result.safe[k];if(!e||!(o.result.src[k]||[]).length)return;pageTag(e,k);if(own&&t&&sq(t)!==sq(e.value)){const u=document.createElement('button');u.type='button';u.className='lnk usesrc';u.dataset.act='usesrc';u.dataset.k=k;u.textContent='원본 내용으로 바꾸기';u._t=t;e.closest('label').after(u);e.closest('label').classList.add('hasuse')}})
+    SAFE.forEach(([k])=>{const e=form.elements['s_'+k],t=o.result.safe[k];if(!e||!(o.result.src[k]||[]).length)return;pageTag(e,k);if(own&&t&&sq(t)!==sq(e.value)&&!lockedMsds(get(id),k)){const u=document.createElement('button');u.type='button';u.className='lnk usesrc';u.dataset.act='usesrc';u.dataset.k=k;u.textContent='원본 내용으로 바꾸기';u._t=t;e.closest('label').after(u);e.closest('label').classList.add('hasuse')}})
   }catch(e){box.innerHTML=`<p class="pvmsg">${esc(e.message)}</p>`}
 }
 const sq=t=>String(t||'').replace(/[\s·ㆍ•]/g,'');

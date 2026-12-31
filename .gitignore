@@ -1,0 +1,20 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# 내 컴퓨터에서만 쓰는 MSDS 수집 작업 폴더 (코드·원본 DB·중간 결과 모두)
+msds_local/
+
+# 파이썬 환경·캐시
+.venv/
+__pycache__/
+*.pyc
+
+# 수집 DB·잠금·임시 파일
+*.db
+run.lock
+*.tmp
+
+# 배포 도구
+.vercel/

@@ -32,7 +32,7 @@ function duties(site){
   a.forEach(r=>{
     if(expired(r)){const n=days(r.exp,today());r.stop?add(2,900-n,'over',n+'일 지남',r,`${r.name} 폐기하기`,'사용 중지한 시약입니다.','expire','폐기 기록'):add(1,900-n,'over',n+'일 지남',r,`${r.name} 사용 멈추기`,`유효기간이 ${r.exp}에 끝났습니다.`,'expire','처리하기')}
     else if(r.exp){const n=days(today(),r.exp);if(n<=NEAR)add(n<=7?1:2,n,'soon',n?'D-'+n:'D-day',r,`${r.name} 유효기간 임박`,`${r.exp}에 끝납니다. 남은 양 ${r.qty||'모름'}`,'detail','확인하기')}
-    if(r.st==='old')add(1,950,'old','번호 없음',r,`${r.name} 새 MSDS 요청하기`,'KOSHA 번호가 없는 옛 MSDS만 있습니다.','ask','요청하기');
+    if(r.st==='old')add(1,950,'old','개정 필요',r,`${r.name} 새 MSDS 요청하기`,r.latest?`갖고 있는 MSDS(개정일 ${r.rev})가 KOSHA 최신판(${r.latest})보다 오래됐습니다.`:'최신 개정판이 아닌 MSDS입니다.','ask','요청하기');
     if(r.st==='ask'){const n=Math.max(0,days(r.asked,today()));add(n>=WAIT?2:3,500-n,'ask',n?n+'일 경과':'오늘 요청',r,`${r.name} MSDS 답변 ${n>=WAIT?'재촉하기':'기다리는 중'}`,`${r.maker}에 ${r.asked} 요청`,'place','받았어요')}
     const blank=SAFE.filter(s=>!r.safe[s[0]]).length;
     if(r.recheck||blank)add(2,400,'safe','미확인',r,`${r.name} 안전 정보 확인하기`,r.recheck?(r.auto?'파일에서 옮긴 내용을 아직 원본과 비교하지 않았습니다.':'새 MSDS와 맞는지 아직 확인하지 않았습니다.'):`${blank}칸이 비어 있습니다.`,'edit','확인하기');
@@ -64,7 +64,7 @@ const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?
 const PRINT='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>인쇄 또는 PDF 저장';
 function sheetCard(r){
   return `<article class="card sheet">${hazardPanel(r)}<div class="shb"><div class="shh"><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p>
-    <p class="dim">KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p></div>${warnOld(r)}
+    <p class="dim">KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}${r.latest&&r.st!=='new'?` · KOSHA 최신 ${esc(r.latest)}`:''}</p></div>${warnOld(r)}
     <table class="info"><tbody>${safeRows(r)}</tbody></table><p class="shf"><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></div></article>`;
 }
 const VIEW={
@@ -92,7 +92,7 @@ const VIEW={
   log:()=>{const a=db.log.filter(l=>l.site===S.site);return a.length?`<section class="card scroll"><table class="tcenter"><thead><tr><th scope="col">언제</th><th scope="col">누가</th><th scope="col">무엇을</th></tr></thead><tbody>${a.map(l=>`<tr><td style="white-space:nowrap">${esc(l.when)}</td><td style="white-space:nowrap">${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`).join('')}</tbody></table></section>`:none('아직 변경 기록이 없습니다','시약을 등록하거나 고치면 여기에 남습니다.')}
 };
 const none=(h,p='',b='')=>`<div class="card empty"><h3>${h}</h3>${p?`<p class="dim">${p}</p>`:''}${b}</div>`;
-const warnOld=r=>(r.auto?'<p class="notice bad">파일에서 자동으로 옮긴 안전 정보입니다. 아직 MSDS 원본과 비교하지 않았습니다.</p>':'')+(r.st!=='new'?'<p class="notice bad">옛 MSDS를 보고 적은 내용입니다. 새 MSDS로 다시 확인하세요.</p>':r.recheck&&!r.auto?'<p class="notice bad">MSDS가 바뀌었습니다. 안전 정보가 새 MSDS와 맞는지 확인이 필요합니다.</p>':'');
+const warnOld=r=>(r.auto?'<p class="notice bad">파일에서 자동으로 옮긴 안전 정보입니다. 아직 MSDS 원본과 비교하지 않았습니다.</p>':'')+(r.st!=='new'?'<p class="notice bad">옛 MSDS를 보고 적은 내용입니다. 새 MSDS로 다시 확인하세요.'+(r.latest?` (보유 개정일 ${esc(r.rev)} · KOSHA 최신 ${esc(r.latest)})`:'')+'</p>':r.recheck&&!r.auto?'<p class="notice bad">MSDS가 바뀌었습니다. 안전 정보가 새 MSDS와 맞는지 확인이 필요합니다.</p>':'');
 /* go(글자)를 주면 확인이 필요한 곳을 누를 수 있는 단추로 만든다 */
 const val=(v,go=t=>`<b class="bad">${t}</b>`)=>v?esc(v).split(NOTE).join(go(NOTE.replace(/[\[\]]/g,''))):'<b class="bad">아직 입력하지 않았습니다. 위험이 없다는 뜻이 아닙니다.</b> '+go('MSDS 원본 확인 필요');
 /* 요약본의 '원본 확인 필요': 누르면 MSDS 원본에서 그 내용이 적힌 곳을 연다 */

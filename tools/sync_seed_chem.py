@@ -41,6 +41,9 @@ H = {
 def rd(p):
     return open(p, encoding='utf-8-sig', newline='').read()
 
+# 번호·최신 개정일은 안전 정보를 바꾸지 않는 시약도 CSV의 같은 CAS 문서에서 가져온다
+NUM_CAS = {'염산 35%': '7647-01-0', '폴리염화알루미늄 17%': '1327-41-9'}
+
 msds = {r['cas']: r for r in csv.DictReader(rd('dataset/msds_dataset.csv').splitlines(True))}
 vend = {r['name']: r for r in csv.DictReader(rd('dataset/chemical_vendors.csv').splitlines(True))}
 OLD_MAKER = {}  # 이름 → 바뀌기 전 업체 (js/api.js 의 글자 바꾸기에 쓴다)
@@ -90,6 +93,20 @@ for it in data['seed']['items']:
                 if ns[k] != it['safe'][k]:
                     ch.append(f'safe.{k}');
             it['safe'] = ns
+    ref = msds[cas or NUM_CAS[it['name']]]
+    if it['no'] != ref['chem_id']:
+        ch.append(f"no {it['no'] or '없음'} → {ref['chem_id']}"); it['no'] = ref['chem_id']
+    if it.get('latest') != ref['last_date']:
+        ch.append(f"latest → {ref['last_date']}")
+    if it['st'] == 'new' and it['rev'] != ref['last_date']:
+        ch.append(f"rev {it['rev']} → {ref['last_date']}"); it['rev'] = ref['last_date']
+    it2 = {}
+    for k, v in it.items():
+        if k != 'latest':
+            it2[k] = v
+        if k == 'rev':
+            it2['latest'] = ref['last_date']   # KOSHA 최신 개정일. 옛 자료는 rev(보유 개정일)가 이보다 오래된 상태
+    it.clear(); it.update(it2)
     log.append((it['id'], it['name'], ch))
 
 open('data/seed.js', 'w', encoding='utf-8', newline='\n').write(head + json.dumps(data, ensure_ascii=False, indent=1) + tail)

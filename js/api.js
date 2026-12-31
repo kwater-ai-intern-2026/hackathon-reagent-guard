@@ -3,7 +3,7 @@
 const API=(()=>{
   const X=window.PVDATA,bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),files={};let st,rev=1,me=null;
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const init=()=>{const mv=Math.round((new Date(iso(new Date())+'T12:00:00')-new Date(X.seed.base+'T12:00:00'))/864e5);st=JSON.parse(JSON.stringify(X.seed).replace(/\b\d{4}-\d\d-\d\d\b/g,(d,i,all)=>{if(/"(rev|최종 개정일)":"$/.test(all.slice(Math.max(0,i-12),i)))return d;const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+mv);return iso(t)}));st.items.forEach(r=>r.v=1);st.photos={};for(const k in files)delete files[k];seedAdmin();rev++};
+  const init=()=>{const mv=Math.round((new Date(iso(new Date())+'T12:00:00')-new Date(X.seed.base+'T12:00:00'))/864e5);st=JSON.parse(JSON.stringify(X.seed).replace(/\b\d{4}-\d\d-\d\d\b/g,(d,i,all)=>{if(/"(rev|latest|최종 개정일)":"$/.test(all.slice(Math.max(0,i-12),i)))return d;const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+mv);return iso(t)}));st.items.forEach(r=>r.v=1);st.photos={};for(const k in files)delete files[k];seedAdmin();rev++};
   /* 관리자 시연 자료: 사용자, 구입 요청, 구입 이력 (날짜는 오늘 기준으로 만든다) */
   const PW='kwater26';
   const ADMIN={id:'40054178',name:'박이완',site:'hq',role:'admin'};
@@ -67,11 +67,11 @@ const API=(()=>{
     const X=(from,id,site,over)=>st.items.push(clone(from,id,{site,...over}));
     X('r10','r19','gg06',{place:'약품동 1층',left:380,unit:'L',qty:'380 L',daily:18,full:1200,made:ago(80),exp:ago(-280)});                                  // 발주할 때가 됨
     X('r6','r20','gg06',{place:'수질분석실 시약장 1',left:3,unit:'L',qty:'3 L',daily:0.05,full:5,made:ago(700),exp:ago(-18),ordered:ago(3),orderQty:4});     // 유효기간 임박, 발주함
-    X('r4','r21','gg06',{place:'독성시약 냉장고 1',left:70,unit:'mL',qty:'70 mL',daily:0.6,full:100,st:'old',no:'',rev:ago(900),made:ago(300),exp:ago(-200)});            // 옛 MSDS: 새 MSDS 요청 필요
-    X('r11','r22','gg06',{place:'수질실험실 시약장 1',left:450,unit:'mL',qty:'450 mL',daily:4,full:1000,st:'ask',no:'',asked:ago(9),rev:ago(500),made:ago(200),exp:ago(-400)}); // MSDS 답변 기다리는 중
+    X('r4','r21','gg06',{place:'독성시약 냉장고 1',left:70,unit:'mL',qty:'70 mL',daily:0.6,full:100,st:'old',rev:ago(900),made:ago(300),exp:ago(-200)});            // 옛 MSDS: 새 MSDS 요청 필요
+    X('r11','r22','gg06',{place:'수질실험실 시약장 1',left:450,unit:'mL',qty:'450 mL',daily:4,full:1000,st:'ask',asked:ago(9),rev:ago(500),made:ago(200),exp:ago(-400)}); // MSDS 답변 기다리는 중
     X('r10','r25','yangsan',{place:'수질실험실 시약장 2',left:12,unit:'L',qty:'12 L',daily:0.2,full:20,made:ago(90),exp:ago(-12),ordered:ago(2),orderQty:10});                              // 유효기간 임박
     X('r9','r26','yangsan',{place:'수질실험실 폐수 처리조',left:600,unit:'L',qty:'600 L',daily:25,full:1000,made:ago(40),exp:ago(-320)});                      // 발주할 때가 됨
-    X('r15','r27','hq',{place:'본사 시험실 소독제 보관함',left:12,unit:'L',qty:'12 L',daily:0.3,full:20,st:'ask',no:'',asked:ago(4),rev:ago(400),made:ago(100),exp:ago(-150)});  // MSDS 답변 기다리는 중
+    X('r15','r27','hq',{place:'본사 시험실 소독제 보관함',left:12,unit:'L',qty:'12 L',daily:0.3,full:20,st:'ask',asked:ago(4),rev:ago(1200),made:ago(100),exp:ago(-150)});  // MSDS 답변 기다리는 중
     X('r13','r28','hq',{place:'본사 시험실 냉장고',left:80,unit:'mL',qty:'80 mL',daily:0.3,full:100,made:ago(50),exp:ago(-12)});   // 유효기간 임박
     X('r11','r29','hg15',{place:'시약실 산 보관함',left:800,unit:'mL',qty:'800 mL',daily:3,full:1000,made:ago(60),exp:ago(-340),
       diff:{old:{'최종 개정일':ago(900),'보호구':'면장갑, 일반 보안경'},now:{'최종 개정일':ago(30),'보호구':'안면보호구, 내산 장갑'}}});                                   // MSDS 개정 확인

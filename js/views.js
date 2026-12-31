@@ -47,7 +47,7 @@ function homeView(){
   const name=k==='all'?'먼저 할 순서':lv?({g1:'지금 바로 할 일',g2:'이번 주 안에 할 일',g3:'그다음에 할 일'})[k]:HOME.find(h=>h[0]===k)[1];
   const sub={soon:d=>d.length?'가장 빠른 것 '+d.slice().sort((a,b)=>a.n-b.n)[0].tag:NEAR+'일 안에 없음',over:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.exp,today())))+'일 지남':'없음',ask:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.asked,today())))+'일 경과':'없음',diff:d=>d.length?'비교 필요':'없음',safe:d=>d.length?'원본과 비교 필요':'없음'};
   const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
-  const log=db.log.filter(l=>l.site===S.site).slice(0,5),low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
+  const low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
   return readOnly()+`<section class="today"><div class="tl1"><p>${+today().slice(5,7)}월 ${+today().slice(8)}일${ed?'':' · '+esc(siteName(S.site))}</p>
       <h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일<strong>${all.length}<small>건</small></strong>있어요`:'오늘의 할 일이 없어요'}</h2>
       ${all.length?`<div class="lvs" role="group" aria-label="급한 정도로 보기">${LEVEL.map(([g,n])=>{const c=all.filter(d=>'g'+d.g===g).length;return `<button class="${g}" data-act="home" data-v="${g}" aria-pressed="${k===g}" ${c?'':'disabled'}><i></i>${n}<b>${c}</b></button>`}).join('')}</div>`:''}</div>
@@ -55,7 +55,7 @@ function homeView(){
       ${L.length?`<ul aria-label="오늘의 할 일">${top.map(row).join('')}</ul>${L.length>SHOW?`<button class="more" data-act="moreduty" aria-expanded="${!!S.more}">${S.more?'접기':`나머지 ${L.length-SHOW}건 더 보기`}</button>`:''}`:`<p class="dim emp">${k==='all'?'할 일을 찾지 못했습니다. 자료가 최근 내용인지 확인하세요.':'해당하는 시약이 없습니다. 이 조건만 확인한 결과입니다.'}</p>`}</div></section>
   <div class="stats" role="group" aria-label="할 일 종류">${HOME.map(([k,n])=>{const d=all.filter(x=>x.k===k);return `<button class="stat" data-act="home" data-v="${k}" aria-pressed="${S.home===k}"><span>${n}</span><strong class="${d.length?'bad':''}">${d.length}<small>건</small></strong><span class="${d.length&&(k==='over'||k==='ask'&&d.some(x=>x.g===2))?'bad':'dim'}">${sub[k](d)}</span></button>`}).join('')}</div>
   <div class="cols">${low.length?`<section class="card pad"><div class="row between"><h2 class="t">남은 양이 적은 시약</h2><button class="lnk" data-act="toorder">발주현황</button></div><div class="lows">${low.map(r=>`<button class="jar" data-act="detail" data-id="${r.id}">${beaker(r,44)}<b>${esc(r.name)}</b><span class="dim">${r.ordered?'발주함':esc(r.qty)}</span></button>`).join('')}</div></section>`:''}
-  <section class="card pad"><div class="row between"><h2 class="t">최근 변경 기록</h2><button class="lnk" data-act="go" data-v="log">전체 보기</button></div>${log.length?`<ol class="tl">${log.map(l=>`<li><b>${esc(l.what)}</b><span class="dim">${esc(l.who)} · ${esc(l.when.slice(5))}</span></li>`).join('')}</ol>`:'<p class="dim" style="margin-top:12px">아직 기록이 없습니다.</p>'}</section></div>`;
+</div>`;
 }
 function sheetCard(r){
   return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${r.signal?`<span class="sig">신호어: ${esc(r.signal)}</span>`:''}</div>

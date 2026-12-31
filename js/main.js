@@ -6,10 +6,10 @@ document.addEventListener('input',e=>{if(D.open&&e.target.name){const f=D.queryS
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='file'&&t.closest('.reader')&&t.files[0]){readFile(t.files[0]);return}if(t.id==='photo'&&t.files[0]){setPhoto(t.files[0]);return}if(t.id==='ss'){S.sheet=t.value;render()}
   if(t.dataset.chk){const r=get(t.dataset.id),c=CHECKS.find(x=>x[0]===t.dataset.chk),on=t.checked;change(r.site,`${r.name}: 점검표 ‘${c[1]}’ ${on?'확인함':'확인 취소'}`,()=>{r.check[c[0]]=on});const n=document.querySelector(`[data-chk="${c[0]}"][data-id="${r.id}"]`);if(n)n.focus({preventScroll:true})}});
 /* 사이드바 사업장 검색: 콤보박스. 목록은 화면 위에 띄워서 아래 메뉴를 밀지 않는다 */
-CB.reg.site={max:300,minW:360,maxH:440,
+CB.reg.site={max:300,maxH:440,
   groups(q){
     const k=CB.strip(q),hit=s=>!k||CB.strip(s.name).includes(k)||CB.strip(s.region).includes(k),mine=S.user&&SITES.find(s=>s.id===S.user.site);
-    const o=s=>{const n=itemsOf(s.id).length;return {v:s.id,l:s.name,on:s.id===S.site,m:(s.id===S.site?'<em class="own">보는 중</em>':'')+(n?`시약 ${n}건`:'')}};
+    const o=s=>({v:s.id,l:s.name,on:s.id===S.site,m:s.id===S.site?'<em class="own">보는 중</em>':''});
     const g=[];if(!k&&mine)g.push({t:'내 사업장',a:[o(mine)]});
     regions().forEach(r=>{const a=SITES.filter(s=>s.region===r&&hit(s)&&!(!k&&mine&&s.id===mine.id));if(a.length)g.push({t:r,a:a.map(o)})});
     return g},
@@ -28,10 +28,10 @@ function signedOut(own){S.user=null;S.start=false;$('#sq').value='';if(D.open)D.
 try{if(localStorage.getItem(KEY+'-side')==='0')$('#app').classList.add('closed')}catch(e){}sideSync();
 API.session().then(async o=>{db.mode=o.mode;if(o.user)await enter(o.user,true);else render()}).catch(e=>{render();toast(e.message)});
 /* 접힌 메뉴(아이콘만 남은 줄)에서 단추 이름을 바로 보여 준다. 마우스를 올리거나 키보드로 옮길 때 */
-const TIPS='aside .menu button,aside .me,aside .wm,#sideClose,aside .sidefind-btn';
+const TIPS='aside .menu button,aside .me,#sideClose,aside .sidefind-btn';
 function tipText(el){if(el.classList.contains('me')){const d=el.querySelector('div');return d?[...d.children].map(x=>x.textContent).join(' · '):''}
   const l=el.querySelector('.lb');return (l?l.textContent:el.getAttribute('aria-label')||'').trim()}
-function showTip(el){const t=$('#tip');if(!t||mobile())return;const rail=$('#app').classList.contains('closed');const tab=el.id==='sideClose';if(!rail&&!tab&&!el.matches('.wm'))return;
+function showTip(el){const t=$('#tip');if(!t||mobile())return;const rail=$('#app').classList.contains('closed');const tab=el.id==='sideClose';if(!rail&&!tab)return;
   const s=tipText(el);if(!s)return;t.textContent=s;t.hidden=false;const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
   if(rail||tab){t.style.left=(r.right+10)+'px';t.style.top=Math.max(8,r.top+r.height/2-h/2)+'px'}
   else{t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.bottom+8)+'px'}}

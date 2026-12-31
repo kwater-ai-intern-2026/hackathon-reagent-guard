@@ -24,7 +24,7 @@
 .stat[aria-pressed=true]{background:var(--on);border-color:var(--hit)}.stat[aria-pressed=true] span{color:var(--ink)}
 @media(hover:hover){.stat:not([aria-pressed=true]):hover{background:var(--hover);border-color:var(--hit)}}
 .stat:active{background:var(--on)}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .side{display:grid;gap:16px}
 .gh{padding:12px 24px;background:var(--soft);border-top:1px solid var(--line);font-size:14px;color:var(--mid)}.gh.g1{background:#fff1ee;color:#a11616}
 .duty{display:flex;align-items:center;gap:16px;padding:16px 24px;border-top:1px solid var(--line)}

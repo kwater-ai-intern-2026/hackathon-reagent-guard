@@ -128,6 +128,32 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 @media(hover:hover){#main .go:hover{border-color:rgba(94,234,212,.5);background:rgba(4,15,34,.85)}#main .more:hover{background:rgba(255,255,255,.08);color:#fff}}
 @media(max-width:1100px){#main .today{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#main .tl2{padding:16px 12px}#main .tl1{padding:20px}}
+/* 할 일 상자 테두리를 따라 도는 빛 */
+#app[data-view=home] #main .tl1{position:relative;isolation:isolate;overflow:hidden;border:0;background:rgba(255,255,255,.05);padding:27px}
+.tl1::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:max(250%,900px);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);background:conic-gradient(transparent 0 45deg,#5EEAD4 75deg,transparent 110deg 225deg,#38BDF8 255deg,transparent 290deg);animation:beam4 6s linear infinite}
+.tl1::after{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:14.5px;background:linear-gradient(90deg,transparent 24px,rgba(94,234,212,.35) 50%,transparent calc(100% - 24px)) 0 0/100% 1px no-repeat,linear-gradient(180deg,#0D1C33,#091528)}
+@keyframes beam4{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lvs button:disabled i{--s:#64748b;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.tl1::before{animation:none}}
+
+/* ===== 시약 목록 =====
+   맨 위 한 줄에 제목·찾기·등록, 그 아래 전체 + 조건 여섯 칸 */
+#app[data-view=list] .pagehead{grid-template-columns:auto minmax(0,1fr);column-gap:32px}#app[data-view=list] .pagehead>p{grid-column:1}#app[data-view=list] .pagehead>.row{grid-column:1}
+.ltools{grid-column:2;grid-row:1/3;align-self:end;justify-self:end;display:flex;gap:12px;align-items:center;width:min(100%,620px)}.ltools .sbox{flex:1;min-width:0}.ltools .btn{flex:none}
+#app[data-view=list] #main :is(.tile,.card){border-color:rgba(255,255,255,.08);background:rgba(10,24,45,.74);box-shadow:none}
+.flt{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px}.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#main .fgrid .tile{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:10px 18px;border-radius:14px;font-size:15px}
+#main .fgrid strong{font-size:23px}#main .fgrid strong.red{color:#FFC2CD}#main .fgrid strong.sky{color:#BAE6FD}
+#main .fgrid .zero,#main .fgrid .zero strong{color:#93a4b8}#main .fgrid .zero{background:rgba(10,24,45,.45)}
+.fgrid .two.two{flex-wrap:nowrap;gap:6px}.two i{padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.1);font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}.two .need{background:rgba(251,191,36,.18);color:#FEF3C7}
+#main .fall{align-content:space-between;padding:18px 20px;border-radius:14px}.fall>span:first-child{color:#99F6E4;font-weight:700;font-size:15px}#main .fall strong{display:block;font-size:44px}.fall small{margin-left:4px;font-size:16px;letter-spacing:0}.fchk{display:block;margin-top:8px;font-size:14px;font-weight:400}.fchk b{color:#5EEAD4}
+#app[data-view=list] #main .flt .tile[aria-pressed=true]{border-color:rgba(46,230,197,.75);background:rgba(20,62,82,.85)}#main .fgrid .zero[aria-pressed=true]{color:#fff}
+@media(hover:hover){#app[data-view=list] #main .flt .tile:not([aria-pressed=true]):hover{border-color:rgba(94,234,212,.5);background:rgba(18,40,68,.85)}}
+#app[data-view=list] #main .list{min-width:1040px}#app[data-view=list] #main .list :is(th,td){border-color:rgba(255,255,255,.07);font-size:15px}#app[data-view=list] #main .list thead th{padding-top:11px;padding-bottom:11px;background:rgba(255,255,255,.03);color:#c3d1e0;font-size:14px}
+#app[data-view=list] #main .list .dim{color:#b4c3d4;font-size:14px}
+@media(max-width:1100px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.flt{grid-template-columns:180px minmax(0,1fr)}}
+@media(max-width:860px){#app[data-view=list] .pagehead{grid-template-columns:minmax(0,1fr)}.ltools{grid-column:1;grid-row:auto;justify-self:stretch;width:100%;margin-top:12px}.flt{grid-template-columns:minmax(0,1fr)}#main .fall{min-height:0;gap:12px}}
+@media(max-width:600px){.ltools{flex-wrap:wrap}.ltools .sbox{flex:1 1 100%}#main .fgrid{gap:8px}#main .fgrid .tile{padding:10px 12px;font-size:14px}#main .fgrid .tile:nth-child(3){order:-1;grid-column:1/-1}#main .fgrid .tile:nth-child(6){grid-column:1/-1}}
 /* 시약 목록 표: 가운데 정렬. 비커는 왼쪽에 줄을 맞추고 이름만 가운데로 */
 #main .list.tcenter .nm>div{flex:1}#main .list.tcenter .name{margin:0;text-align:center}
 #main .list.tcenter .stt{justify-items:center}.list.tcenter .stt small{padding:0}

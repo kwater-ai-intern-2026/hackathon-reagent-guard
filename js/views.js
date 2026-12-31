@@ -18,6 +18,7 @@ function render(){
   if(S.view.startsWith('adm_'))$('#head').innerHTML=`<p class="dim">관리자</p><div class="row"><h1>${VN[S.view]}</h1><span class="chip ask">관리자</span>${db.mode==='demo'?'<button class="btn" data-act="reset" style="margin-left:auto">시연 자료 되돌리기</button>':''}</div>`;
   else if(S.view==='req')$('#head').innerHTML=`<p class="dim">${VN.req}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}</div>`;
   else $('#head').innerHTML=`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':adm?'<button class="btn main" data-act="go" data-v="adm_dash">관리자 대시보드로</button>':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
+  if(S.view==='list')$('#head').insertAdjacentHTML('beforeend',listTools());
   $('#app').dataset.view=S.view;   /* 유리 투명도를 화면마다 다르게 쓴다 (assets/css/glass.css) */
   $('#main').innerHTML=VIEW[S.view]();
   if(S.view==='list')drawList();
@@ -67,12 +68,11 @@ function sheetCard(r){
     <p class="dim">KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}${r.latest&&r.st!=='new'?` · KOSHA 최신 ${esc(r.latest)}`:''}</p></div>${warnOld(r)}
     <table class="info"><tbody>${safeRows(r)}</tbody></table><p class="shf"><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></div></article>`;
 }
+/* 시약 목록 맨 위 오른쪽: 찾기와 새 시약 등록 */
+const listTools=()=>`<div class="ltools"><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 KOSHA 번호로 찾기"></div>${canEdit(S.site)?'<button class="btn main" data-act="add">+ 새 시약 등록</button>':''}</div>`;
 const VIEW={
   home:()=>homeView(),
   list:()=>`${readOnly()}
-    <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 KOSHA 번호로 찾기"></div>
-    <div class="seg" role="group" aria-label="용도">${['전체 용도','수처리용','실험실용'].map(u=>`<button data-act="use" data-v="${u}" aria-pressed="${S.use===u}">${u}</button>`).join('')}</div>
-    ${canEdit(S.site)?'<button class="btn main" data-act="add">+ 새 시약 등록</button>':''}</div>
     <div id="list" style="display:grid;gap:18px"></div>`,
   account:()=>`<div class="card pad" style="display:grid;gap:14px;max-width:720px"><div class="row" style="gap:18px"><span style="zoom:1.9">${avatar(S.user)}</span><div style="display:grid;gap:8px"><h2 class="t">${esc(S.user.name)}</h2><div class="row"><button class="btn" data-act="photo">프로필 사진 바꾸기</button>${db.photos&&db.photos[S.user.id]?'<button class="btn" data-act="nophoto">기본 그림으로</button>':''}</div><input type="file" id="photo" accept="image/*" hidden></div></div>
     <table class="info"><tbody><tr><th scope="row">이름</th><td>${esc(S.user.name)}</td></tr><tr><th scope="row">소속 사업장</th><td>${esc(siteName(S.user.site))}</td></tr></tbody></table>
@@ -103,7 +103,10 @@ function drawList(){
   const a=itemsOf(S.site),k=S.q.trim().toLowerCase(),u=a.filter(r=>S.use==='전체 용도'||r.use===S.use),ed=canEdit(S.site);
   const rows=k?a.filter(r=>(r.name+' '+r.no).toLowerCase().includes(k)):u.filter(TEST[S.filter]);
   const cond=[S.filter==='all'?'':FN[S.filter],S.use==='전체 용도'?'':S.use].filter(Boolean).join(' · ');
-  const tiles=`<div class="tiles" role="group" aria-label="확인할 시약 고르기">${Object.keys(FN).map(f=>{const n=u.filter(TEST[f]).length;return `<button class="tile" data-act="filter" data-v="${f}" aria-pressed="${!k&&S.filter===f}"><span>${FN[f]}</span>${f==='order'?`<span class="two"><span><strong class="${n?'bad':''}">${n}</strong> 필요</span><span><strong>${u.filter(x=>x.ordered).length}</strong> 발주함</span></span>`:`<strong class="${f!=='all'&&n?'bad':''}">${n}</strong>`}</button>`}).join('')}</div>`;
+  /* 왼쪽에 전체, 오른쪽에 확인할 조건 여섯 가지. 해당하는 시약이 없는 조건은 흐리게 둔다 */
+  const cnt=f=>u.filter(TEST[f]).length,on=f=>`data-act="filter" data-v="${f}" aria-pressed="${!k&&S.filter===f}"`,COND=['no','ask','order','made','exp','mix'],chk=u.filter(r=>COND.some(f=>TEST[f](r))).length,od=u.filter(x=>x.ordered).length;
+  const tiles=`<div class="flt" role="group" aria-label="확인할 시약 고르기"><button class="tile fall" ${on('all')}><span>전체 등록 시약</span><span><strong>${u.length}<small>건</small></strong><span class="fchk">확인 필요 시약 <b>${chk}건</b></span></span></button>
+    <div class="fgrid">${COND.map(f=>{const n=cnt(f);return `<button class="tile ${n||(f==='order'&&od)?'':'zero'}" ${on(f)}><span>${FN[f]}</span>${f==='order'?`<span class="two"><i class="${n?'need':''}">필요 ${n}</i><i>발주함 ${od}</i></span>`:`<strong class="${f==='ask'?'sky':'red'}">${n}</strong>`}</button>`}).join('')}</div></div>`;
   const title=k?`‘${esc(S.q.trim())}’ 검색 결과 ${rows.length}건`:cond?`${cond} ${rows.length}건 (등록 ${a.length}건 중)`:`등록된 시약 ${a.length}건`;
   const legend='<span class="lg"><span><i class="ok"></i>여유 (50% 이상)</span><span><i class="mid"></i>보통 (30% 이상)</span><span><i class="low"></i>부족 (30% 미만)</span></span>';
   let body;
@@ -112,7 +115,7 @@ function drawList(){
   else if(!a.length)body=none('등록된 시약이 없습니다',ed?'‘새 시약 등록’을 눌러 첫 시약을 등록하세요.':'');
   else if(!rows.length)body=k?none(`‘${esc(S.q.trim())}’(으)로 찾은 시약이 없습니다`,'이름이나 번호가 다르거나 아직 등록하지 않은 시약일 수 있습니다.','<button class="btn" data-act="clear">검색어 지우기</button>'):none(`등록된 ${a.length}건 중 ‘${cond}’인 시약은 없습니다`,'이 조건만 확인한 결과이며, 모두 문제없다는 뜻은 아닙니다.','<button class="btn" data-act="clear">전체 보기</button>');
   else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b>${legend}</div>
-    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">KOSHA MSDS 번호</th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th></tr></thead><tbody>
+    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">KOSHA 번호</th><th scope="col">최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th></tr></thead><tbody>
     ${rows.map(r=>`<tr><th scope="row" style="font-weight:400"><div class="nm"><button class="bkb" data-act="${ed?'spend':'detail'}" data-id="${r.id}" aria-label="${esc(r.name)}: ${esc(levelText(r))}${ed?'. 사용량 적기':''}" title="${esc(levelText(r))}">${beaker(r)}</button><div><button class="name" data-act="detail" data-id="${r.id}">${esc(r.name)}</button><div class="dim">${esc(r.use)}${r.purpose?' · '+esc(r.purpose):''}</div></div></div></th>
       <td>${esc(r.maker)}<div class="${TEST.mix(r)?'bad':'dim'}">${esc(r.place)}</div>${TEST.mix(r)?`<button class="lnk" data-act="filter" data-v="mix">함께 보관 주의</button>`:''}</td><td class="n">${r.no?esc(r.no):'<span class="bad">없음</span>'}</td><td class="n">${r.rev?esc(r.rev):'<span class="bad">비어 있음</span>'}</td>
       <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${ed?`<button class="qb" data-act="spend" data-id="${r.id}" aria-label="${esc(r.name)} 남은 양 ${esc(r.qty||'비어 있음')}. 사용량 적기" title="사용량 적기">${qtyLv(r)}</button>`:qtyLv(r)}</td>

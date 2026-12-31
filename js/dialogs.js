@@ -27,7 +27,6 @@ const ACT={
   logout:()=>{API.logout().catch(()=>{});signedOut(true)},
   go:b=>{S.view=b.dataset.v;render();scrollTo(0,0)},
   site:b=>{S.site=b.dataset.id;S.sheet=null;if(S.view==='account'||S.view==='req'||S.view.startsWith('adm_'))S.view='home';S.home='all';clear();$('#sq').value='';render();scrollTo(0,0)},
-  use:b=>{S.use=b.dataset.v;S.q='';render()},
   filter:b=>{S.filter=b.dataset.v;S.q='';$('#q').value='';drawList()},
   clear:()=>{clear();render()},
   close:()=>D.close(),

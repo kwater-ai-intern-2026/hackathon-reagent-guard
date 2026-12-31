@@ -12,11 +12,11 @@ const SOS=['eye','skin','inhale','ingest','fire','spill'];
 let SITES=[];
 const regions=()=>[...new Set(SITES.map(s=>s.region))];
 const sitesOfRegion=r=>SITES.filter(s=>s.region===r);
-const db={users:[],requests:[],purchases:[],items:[],log:[],photos:{},files:{},ref:{},docs:{},rev:0,mode:'demo'};
+const db={users:[],requests:[],purchases:[],budgets:[],items:[],log:[],photos:{},files:{},ref:{},docs:{},rev:0,mode:'demo'};
 const copy=x=>JSON.parse(JSON.stringify(x));
 /* 열려 있는 창이 같은 시약을 계속 가리키도록, 이미 있는 시약은 새로 만들지 않고 내용만 바꾼다 */
 function setItems(list){const old=new Map(db.items.map(r=>[r.id,r]));db.items=list.map(n=>{const r=old.get(n.id);if(!r)return n;Object.keys(r).forEach(k=>delete r[k]);return Object.assign(r,n)})}
-function setState(s){SITES=s.sites;setItems(s.items);if(S.user&&S.user.role!=='admin'){const m=(s.users||[]).find(x=>x.id===S.user.id);if(m&&m.site!==S.user.site){if(S.site===S.user.site)S.site=m.site;S.user.site=m.site}}['users','requests','purchases','log','photos','files','ref','docs','rev','mode'].forEach(k=>db[k]=s[k])}
+function setState(s){SITES=s.sites;setItems(s.items);if(S.user&&S.user.role!=='admin'){const m=(s.users||[]).find(x=>x.id===S.user.id);if(m&&m.site!==S.user.site){if(S.site===S.user.site)S.site=m.site;S.user.site=m.site}}['users','requests','purchases','budgets','log','photos','files','ref','docs','rev','mode'].forEach(k=>db[k]=k==='budgets'?(s[k]||[]):s[k])}
 async function reload(){setState(await API.state());render()}
 
 let queue=Promise.resolve(),waiting=0,pend=[];

@@ -92,6 +92,7 @@ const VIEW={
     <p class="dim">${ed?'항목마다 확인을 마친 시약을 누르세요.':'항목마다 확인을 마친 시약이 표시됩니다.'}</p>`+
     CHECKS.map(c=>{const n=a.filter(r=>r.check[c[0]]).length,done=n===a.length;return `<section class="card pad ckc ${done?'done':''}"><div class="ckh"><div><h3>${c[1]}</h3><p class="dim">${c[2]}</p></div><div class="ckn"><b>${n}<small>/${a.length}</small></b><div class="bar"><i style="width:${n/a.length*100}%"></i></div></div>${ed?`<button class="btn" data-act="ckall" data-c="${c[0]}">${done?'모두 해제':'모두 선택'}</button>`:''}</div>
       <div class="ckl" role="group" aria-label="${c[1]}: 확인한 시약">${a.map(r=>`<label><input type="checkbox" data-chk="${c[0]}" data-id="${r.id}" ${r.check[c[0]]?'checked':''} ${ed?'':'disabled'}><span><b>${esc(r.name)}</b><small>${esc(r.place||'위치 비어 있음')}</small></span></label>`).join('')}</div></section>`}).join('')},
+  budget:()=>budgetView(),
   log:()=>{const a=db.log.filter(l=>l.site===S.site);return a.length?`<section class="card scroll"><table class="tcenter"><thead><tr><th scope="col">언제</th><th scope="col">누가</th><th scope="col">무엇을</th></tr></thead><tbody>${a.map(l=>`<tr><td style="white-space:nowrap">${esc(l.when)}</td><td style="white-space:nowrap">${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`).join('')}</tbody></table></section>`:none('아직 변경 기록이 없습니다','시약을 등록하거나 고치면 여기에 남습니다.')}
 };
 const none=(h,p='',b='')=>`<div class="card empty"><h3>${h}</h3>${p?`<p class="dim">${p}</p>`:''}${b}</div>`;
@@ -135,6 +136,41 @@ function orderBoard(a,ed){
     <section class="card"><div class="pad"><h2 class="t">발주한 시약 <span class="cnt">${done.length}</span></h2></div>
       ${done.length?`<ul>${done.map(({x})=>{const due=addDay(x.ordered,+x.lead||0),late=due<today();return `<li>${beaker(x)}<div class="gr"><button class="name" data-act="detail" data-id="${x.id}">${esc(x.name)}</button><div class="dim">${esc(x.maker)} · ${left(x)}</div><div>발주 ${x.ordered}${x.orderQty?` · ${num(x.orderQty)} ${x.unit}`:''}<br><span class="${late?'bad':''}">도착 예정 ${due}${late?' · 예정일 지남':''}</span></div>${ed?`<div class="row" style="margin-top:8px"><button class="btn main" data-act="arrive" data-id="${x.id}">입고 처리</button><button class="btn" data-act="unorder" data-id="${x.id}">발주 취소</button></div>`:''}</div></li>`}).join('')}</ul>`:'<p class="pad dim">도착을 기다리는 시약이 없습니다.</p>'}</section></div>
     ${no.length?`<p class="notice">발주할 날을 계산하지 못한 시약: ${no.map(o=>ed?`<button class="lnk" data-act="stock" data-id="${o.x.id}">${esc(o.x.name)}</button>`:esc(o.x.name)).join(', ')}. 남은 양과 하루 사용량을 적으면 계산합니다.</p>`:''}`;
+}
+/* 사업소 예산: 올해 배정액 · 집행액 · 남은 예산, 월별·과목별 집행, 구입 이력 */
+function budgetView(){
+  const site=S.site,ed=canEdit(site),yr=curYear(),amt=budgetAmt(site,yr),sp=spentYear(site,yr),pr=amt?Math.round(sp/amt*100):0,
+        pend=pendReqOf(site),pe=pendEst(site),left=amt-sp,after=left-pe,bg=buysOf(site,yr).slice().sort((a,b)=>b.d.localeCompare(a.d)),
+        canSet=ed||S.user.role==='admin';
+  const tile=(l,v,sub,bad)=>`<div class="tile"><span>${l}</span><strong class="${bad&&v?'bad':''}">${v}</strong><span class="dim" style="font-size:13px">${sub}</span></div>`;
+  const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.getFullYear()+'-'+pad(d.getMonth()+1)}),
+        mv=months.map(m=>spentMonth(site,m)),mx=Math.max(1,...mv);
+  const cats=BG_CATS.map(c=>[c,bg.filter(p=>buyCat(p)===c).reduce((a,p)=>a+amtOf(p),0)]),cmax=Math.max(1,...cats.map(c=>c[1]));
+  const note=amt?(pend.length?`승인 대기 ${pend.length}건(예상 ${won(pe)})을 모두 승인하면 남은 예산은 ${won(after)}${after<0?' — 배정액을 넘습니다.':'.'}`:'승인 대기 중인 요청이 없습니다.'):`아직 올해 배정액이 정해지지 않았습니다.${canSet?' ‘배정액 바꾸기’로 입력하세요.':''}`;
+  return readOnly()+`
+    <div class="tiles" role="group" aria-label="${yr}년 예산 요약">
+      ${tile(yr+'년 배정액',amt?manwon(amt):'미정',amt?won(amt):'배정액을 입력하세요')}
+      ${tile('집행액',manwon(sp),amt?`구입 ${bg.length}건 · 집행률 ${pr}%`:`구입 ${bg.length}건`)}
+      ${tile('남은 예산',amt?manwon(left):'—',amt?(left<0?'배정액을 넘었습니다':`승인 대기 예상 ${won(pe)} 반영 전`):'배정액을 입력하면 계산합니다',left<0)}
+      ${tile('승인 대기 요청',pend.length+'건',pend.length?`예상 ${won(pe)}`:'대기 중인 요청 없음')}
+    </div>
+    <section class="card pad bgtop"><div class="row between"><h2 class="t">${yr}년 예산 집행률</h2>${canSet?`<button class="btn" data-act="budgetEdit" data-id="${site}">배정액 바꾸기</button>`:''}</div>
+      <div class="row between bglab"><b>${amt?pr+'%':'배정액 미정'}</b><span class="dim">${amt?`${won(sp)} / ${won(amt)}`:`지금까지 구입 ${won(sp)}`}</span></div>
+      <div class="bar ${pr>=90?'over':''}" role="img" aria-label="예산 집행률 ${pr}%"><i style="width:${Math.min(100,Math.max(0,pr))}%"></i></div>
+      <p class="${amt&&after<0?'bad':'dim'}">${note}</p>
+    </section>
+    <div class="bgcols">
+      <section class="card"><h2 class="t">최근 6개월 집행액</h2>
+        <div class="mb" role="img" aria-label="최근 6개월 집행액: ${months.map((m,i)=>+m.slice(5)+'월 '+(mv[i]?won(mv[i]):'0원')).join(', ')}">${months.map((m,i)=>`<div title="${m}: ${won(mv[i])}"><b>${mv[i]?manwon(mv[i]):'0'}</b><i style="height:${Math.max(mv[i]?6:2,Math.round(mv[i]/mx*110))}px;${i===5?'background:var(--blue)':''}"></i><span class="dim">${+m.slice(5)}월</span></div>`).join('')}</div>
+        ${mv.some(Boolean)?'':'<p class="dim">최근 6개월 동안 구입한 기록이 없습니다.</p>'}</section>
+      <section class="card"><h2 class="t">과목별 집행액</h2>
+        ${cats.some(c=>c[1])?`<div class="hbs bgh">${cats.filter(c=>c[1]).map(([n,v])=>`<div class="hb" title="${esc(n)}: ${won(v)}"><span>${esc(n)}</span><div class="tr"><i style="width:${Math.max(3,Math.round(v/cmax*100))}%"></i></div><b>${manwon(v)}</b></div>`).join('')}</div>`:'<p class="dim">올해 구입 기록이 없습니다.</p>'}
+        <p class="dim bgcap">과목은 시약 용도로 나눕니다 (수처리용 → 정수 약품비, 실험실용 → 수질분석 시약비).</p></section>
+    </div>
+    ${pend.length?`<section class="card"><div class="row between pad" style="padding-bottom:6px"><h2 class="t">승인을 기다리는 요청 <span class="cnt">${pend.length}</span></h2><button class="lnk" data-act="go" data-v="req">구입 요청 보기</button></div>
+      <ul class="bgrq">${pend.map(q=>`<li><div><b>${esc(q.name)}</b> <span class="dim">${num(q.qty)} ${esc(q.unit)} · ${esc(q.maker||'')}</span><div class="dim">${esc(q.by)} · ${esc(q.when.slice(0,10))} · ${esc(q.reason)}</div></div><div class="bga"><b>${won(estOf(q))}</b><span class="dim">대기 전체 예상 ${won(pe)}</span></div></li>`).join('')}</ul></section>`:''}
+    <section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><h2 class="t">${yr}년 구입 이력 <span class="cnt">${bg.length}</span></h2><b>합계 ${won(sp)}</b></div>
+      ${bg.length?`<div class="scroll"><table class="bgtbl"><thead><tr><th scope="col">구입일</th><th scope="col">시약</th><th scope="col">수량</th><th scope="col">단가</th><th scope="col">금액</th><th scope="col">요청자</th></tr></thead><tbody>${bg.map(p=>`<tr><td class="n">${esc(p.d)}</td><td><b>${esc(p.name)}</b><div class="dim">${esc(p.maker||'')}</div></td><td class="n">${num(p.qty)} ${esc(p.unit)}</td><td class="n">${won(unitPrice(p.name,p.unit))}/${esc(p.unit)}</td><td class="n"><b>${won(amtOf(p))}</b></td><td>${esc(p.by)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="pad dim">올해 구입 이력이 없습니다.</p>`}</section>`;
 }
 /* 함께 보관: 보관 위치마다 선반처럼 늘어놓고, 부딪치는 약품을 표시한다 */
 function placeBoard(a,ed){

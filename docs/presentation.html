@@ -98,6 +98,21 @@ h2{margin:0;font-size:38px;line-height:1.24;letter-spacing:-.02em;font-weight:70
 .tname.lead::after{content:" · 조장";font-size:14px}
 .covfoot{margin-top:30px}
 
+/* ===== MSDS란 (3장) ===== */
+.msds3{display:flex;flex-direction:column;gap:16px}
+.msds3 .msds2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.msdsc{display:flex;flex-direction:column;padding:18px 22px 20px;border-radius:18px}
+.msdsc .mtag{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#0D9488}
+.msdsc .mtag .no{font-size:11.5px;letter-spacing:.1em;opacity:.75}
+.msdsc .mbig{margin:0 0 8px;font-size:27px;font-weight:700;line-height:1.24;letter-spacing:-.025em;color:#0B2239;word-break:keep-all}
+.msdsc .msmall{margin:0 0 12px;font-size:14px;line-height:1.5;color:#6B7F94;word-break:keep-all}
+.msdsc.c1{border-top:4px solid #005BAC}
+.msdsc.c2{border-top:4px solid #0D9488}
+.msdsc.c3{border-top:4px solid #D97706}
+.msdsc.c3 .kws{margin-top:2px}
+.msdsc.c3 .kw{font-size:17px;padding:9px 16px;border-radius:12px}
+.slide .lawnote{position:absolute;right:60px;bottom:46px;margin:0;max-width:700px;text-align:right;font-size:10.5px;line-height:1.45;color:#8698AB;letter-spacing:-.01em;word-break:keep-all}
+
 /* ===== 첫 장: 왜 만들었나요 ===== */
 .wtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .wtop img{width:38px;height:38px}
@@ -264,7 +279,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     </div>
   </div>
   <div class="callout">그래서 만들었습니다 — 놓치기 쉬운 개정은 <b>앱이 먼저 띄우는</b> <b>MSDS Partner</b></div>
-  <div class="say" hidden><b>35초</b> · 이 앱을 만들게 된 이야기부터 말씀드리겠습니다. 인턴 당시 현장점검을 하다가 <b>제출번호가 빠진 옛 MSDS</b>를 발견했습니다. 2021년부터 MSDS는 제출하고 함께 제공하도록 바뀌었고, 유예도 2026년 1월에 끝났는데도 이전 자료가 남아 있었습니다. 발견하지 못했다면 옛 자료를 계속 썼을 것입니다. 사업장의 MSDS 관리는 제출, 비치, 관리요령 게시, 경고표지 부착, 근로자 교육 다섯 가지인데, 이 다섯 가지를 한 화면에서 관리하고 개정은 앱이 먼저 알려 주는 앱을 만들었습니다.</div>
+  <div class="say" hidden><b>30초</b> · 이 앱을 만들게 된 이야기부터 말씀드리겠습니다. 인턴 당시 현장점검을 하다가 <b>제출번호가 빠진 옛 MSDS</b>를 발견했습니다. 2021년부터 MSDS는 제출하고 함께 제공하도록 바뀌었고, 유예도 2026년 1월에 끝났는데도 이전 자료가 남아 있었습니다. 발견하지 못했다면 옛 자료를 계속 썼을 것입니다. 사업장의 MSDS 관리는 제출, 비치, 관리요령 게시, 경고표지 부착, 근로자 교육 다섯 가지인데, 이 다섯 가지를 한 화면에서 관리하고 개정은 앱이 먼저 알려 주는 앱을 만들었습니다.</div>
 </section>
 
 <!-- 02 핵심 기능: 개정되면 뜹니다 -->
@@ -302,10 +317,60 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
       </figure>
     </div>
   </div>
-  <div class="say" hidden><b>25초</b> · 핵심 기능은 놓치기 쉬운 MSDS 개정을 앱이 먼저 띄우는 것입니다. 갖고 있는 MSDS와 KOSHA 최신판을 비교해서 오래됐으면 시약 목록과 상세, 오늘 할 일에 <b>‘개정 필요’</b>가 바로 뜹니다. 누르면 개정 비교 화면에서 신호어와 보호구가 어떻게 바뀌었는지 나란히 보이고, 확인 버튼을 누르면 할 일이 사라집니다. 개정 정보를 직접 찾아보지 않아도 됩니다.</div>
+  <div class="say" hidden><b>20초</b> · 핵심 기능은 놓치기 쉬운 MSDS 개정을 앱이 먼저 띄우는 것입니다. 갖고 있는 MSDS와 KOSHA 최신판을 비교해서 오래됐으면 <b>‘개정 필요’</b>가 시약 목록과 오늘 할 일에 바로 뜹니다. 누르면 개정 비교 화면에서 신호어와 보호구가 어떻게 바뀌었는지 나란히 보이고, 확인을 누르면 할 일이 사라집니다.</div>
 </section>
 
-<!-- 03 계정 구분: 담당자 / 관리자 -->
+<!-- 03 MSDS란: 무엇 · 왜 · 무엇이 필요한가 -->
+<section class="slide" data-title="MSDS란? 무엇이고, 왜 필요한가">
+  <div class="head">
+    <p class="kick">알고 가기 · MSDS</p>
+    <h2>MSDS는 <span class="mint">물질안전보건자료</span> — 화학물질의 위험을 적은 문서</h2>
+  </div>
+  <div class="msds3">
+    <div class="msds2">
+      <div class="card msdsc c1">
+        <p class="mtag"><span class="no">01</span>무엇인가요</p>
+        <p class="mbig">물질안전보건자료</p>
+        <p class="msmall">MSDS · Material Safety Data Sheet · 16개 항목</p>
+        <div class="kws">
+          <span class="kw sm b">위험성</span>
+          <span class="kw sm b">보호구</span>
+          <span class="kw sm b">응급조치</span>
+          <span class="kw sm b">보관·취급</span>
+          <span class="kw sm b">폐기</span>
+        </div>
+      </div>
+      <div class="card msdsc c2">
+        <p class="mtag"><span class="no">02</span>왜 필요한가요</p>
+        <p class="mbig">알고 다루기 위해</p>
+        <p class="msmall">쓰는 사람이 위험과 대응 방법을 먼저 알아야 합니다</p>
+        <div class="kws">
+          <span class="kw sm m">사고·직업병 예방</span>
+          <span class="kw sm m">사용자가 먼저 안다</span>
+          <span class="kw sm m">응급상황에 바로 대응</span>
+        </div>
+      </div>
+    </div>
+    <div class="card msdsc c3">
+      <p class="mtag"><span class="no">03</span>무엇이 필요한가요</p>
+      <p class="mbig">법이 정한 다섯 가지</p>
+      <div class="kws">
+        <span class="kw"><span class="no">01</span>제출</span>
+        <span class="kw"><span class="no">02</span>비치</span>
+        <span class="kw"><span class="no">03</span>관리요령 게시</span>
+        <span class="kw"><span class="no">04</span>경고표지 부착</span>
+        <span class="kw"><span class="no">05</span>근로자 교육</span>
+      </div>
+    </div>
+  </div>
+  <div class="liverow">
+    <a class="golive sm" href="../index.html#as=staff&amp;v=sheet" target="_blank" rel="noopener">실제 MSDS 요약본 열기</a>
+  </div>
+  <p class="lawnote">※ MSDS 제출·비치·관리요령 게시·경고표지 부착·근로자 교육 의무를 지키지 않으면 산업안전보건법에 따라 과태료·벌칙 등 불이익을 받을 수 있습니다.</p>
+  <div class="say" hidden><b>20초</b> · MSDS는 물질안전보건자료, 화학물질의 위험성과 보호구, 응급조치, 보관 방법을 적은 문서입니다. 쓰는 사람이 먼저 알고 다뤄야 사고와 직업병을 막을 수 있기 때문에, 법에서도 제출·비치·관리요령 게시·경고표지 부착·근로자 교육 다섯 가지를 요구합니다.</div>
+</section>
+
+<!-- 04 계정 구분: 담당자 / 관리자 -->
 <section class="slide" data-title="계정은 두 가지: 담당자 · 관리자">
   <div class="head">
     <p class="kick">계정 구분 · 담당자와 관리자</p>
@@ -351,10 +416,10 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     <a class="golive sm" href="../index.html#as=staff&amp;v=home" target="_blank" rel="noopener">담당자 화면 열기</a>
     <a class="golive sm" href="../index.html#as=admin&amp;v=adm_dash" target="_blank" rel="noopener">관리자 화면 열기</a>
   </div>
-  <div class="say" hidden><b>20초</b> · 이 앱은 계정을 담당자와 관리자로 나눴습니다. 담당자는 자기 사업장의 오늘 할 일, 시약, 개정 비교, 점검표, 구입 요청을 다루고, 관리자는 전체 사업장 대시보드와 승인, 사업장별 현황, 사용자 관리를 맡습니다.</div>
+  <div class="say" hidden><b>15초</b> · 이 앱은 계정을 담당자와 관리자로 나눴습니다. 담당자는 자기 사업장의 오늘 할 일, 시약, 개정 비교, 점검표, 구입 요청을 다루고, 관리자는 전체 사업장 대시보드와 승인을 맡습니다.</div>
 </section>
 
-<!-- 04 ① 오늘 할 일 -->
+<!-- 05 ① 오늘 할 일 -->
 <section class="slide" data-title="① 오늘 할 일: 한눈에, 순서대로">
   <div class="headrow">
     <div class="head">
@@ -383,7 +448,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>25초</b> · 첫 번째, 오늘 할 일입니다. 로그인하면 지금 해야 할 일 9건을 앱이 골라 주고, 지금 바로·이번 주·그다음 순서로 정리해 줍니다. 먼저 할 순서에는 함께 두면 안 되는 약품을 떨어뜨리라는 경고가 맨 위에 뜹니다. 누르면 그 자리에서 처리할 수 있어서 무엇부터 할지 고민할 필요가 없습니다.</div>
 </section>
 
-<!-- 05 ② 시약별 MSDS 정보 -->
+<!-- 06 ② 시약별 MSDS 정보 -->
 <section class="slide" data-title="② 시약별 MSDS 정보 한눈에">
   <div class="head">
     <p class="kick">② 시약별 MSDS 정보</p>
@@ -414,10 +479,10 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     <a class="golive sm" href="../index.html#as=staff&amp;v=list" target="_blank" rel="noopener">시약 목록 열기</a>
     <a class="golive sm" href="../index.html#as=staff&amp;v=sheet" target="_blank" rel="noopener">1장 요약본 열기</a>
   </div>
-  <div class="say" hidden><b>25초</b> · 두 번째, 시약별 MSDS 정보입니다. 시약을 누르면 남은 양과 보관 위치, 유효기간, 제출번호, 신호어가 한눈에 보입니다. 위험성, 보호구, 응급조치는 원문 항목 번호와 함께 정리되고, 현장에 붙일 1장 요약본은 인쇄하거나 PDF로 저장할 수 있습니다.</div>
+  <div class="say" hidden><b>20초</b> · 두 번째, 시약별 MSDS 정보입니다. 시약을 누르면 남은 양과 보관 위치, 유효기간, 제출번호, 신호어가 한눈에 보입니다. 위험성, 보호구, 응급조치는 원문 항목 번호와 함께 정리되고, 현장에 붙일 1장 요약본은 인쇄하거나 PDF로 저장할 수 있습니다.</div>
 </section>
 
-<!-- 06 ③ 남은 시약 자동 계산 -->
+<!-- 07 ③ 남은 시약 자동 계산 -->
 <section class="slide" data-title="③ 남은 시약 자동 계산 → 구입 타이밍">
   <div class="headrow">
     <div class="head">
@@ -446,7 +511,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>25초</b> · 세 번째, 남은 시약 자동 계산입니다. 사용량을 적으면 남은 양이 비커에 표시되고, 부족해지면 <b>‘발주 필요’</b>로 바뀝니다. 시약 목록 위에는 유효기간 확인 필요, 함께 보관 주의, 발주현황이 숫자로 모여 있어서 구입 타이밍을 놓치지 않게 합니다.</div>
 </section>
 
-<!-- 07 ③ 요청 → 승인 -->
+<!-- 08 ③ 요청 → 승인 -->
 <section class="slide" data-title="③ 담당자 요청 → 관리자 승인">
   <div class="head">
     <p class="kick">③ 담당자 요청 · 관리자 승인</p>
@@ -475,7 +540,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>15초</b> · 부족한 시약은 담당자가 구입 요청을 올리고, 관리자가 승인하면 발주함으로 바뀝니다. 요청 문구에 최신 MSDS를 함께 보내 달라는 말도 들어갑니다.</div>
 </section>
 
-<!-- 08 ④ 비치 점검표 -->
+<!-- 09 ④ 비치 점검표 -->
 <section class="slide" data-title="④ 비치 점검표: 약품별 점검 정리">
   <div class="headrow">
     <div class="head">
@@ -502,7 +567,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>25초</b> · 네 번째, 비치 점검표입니다. MSDS 원본 두기, 경고표지 붙이기, 1장 요약본 붙이기, 작업자 교육하기, 개정 확인하기 다섯 항목을 시약별로 체크합니다. 위에 진행률이 자동으로 계산돼서, 어느 약품이 아직 확인되지 않았는지 한눈에 보입니다.</div>
 </section>
 
-<!-- 09 관리자 대시보드 -->
+<!-- 10 관리자 대시보드 -->
 <section class="slide" data-title="관리자: 전체 사업장 한눈에">
   <div class="head">
     <p class="kick">관리자 · 전체 사업장 한눈에</p>
@@ -529,7 +594,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>15초</b> · 관리자는 대시보드에서 승인 대기와 발주 필요, MSDS 확인 필요 건수를 숫자로 보고, 사업장별 현황에서 어디가 부족한지 바로 확인합니다.</div>
 </section>
 
-<!-- 10 실제 앱 바로가기 -->
+<!-- 11 실제 앱 바로가기 -->
 <section class="slide" data-title="실제 앱 바로가기: 눌러서 열어 보세요">
   <div class="head">
     <p class="kick">실제 앱 · 바로가기</p>
@@ -563,7 +628,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
   <div class="say" hidden><b>10초</b> · 지금 화면에서 바로 눌러 실제 앱을 열어 보실 수 있습니다. 왼쪽은 담당자 화면 — 오늘 할 일, 시약 목록, 개정 비교, 비치 점검표, 구입 요청. 오른쪽은 관리자 화면 — 대시보드와 구입 승인입니다.</div>
 </section>
 
-<!-- 11 마무리 -->
+<!-- 12 마무리 -->
 <section class="slide" data-title="마무리">
   <div class="end">
     <p class="kick">MSDS PARTNER · 4분 요약</p>

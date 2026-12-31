@@ -5,6 +5,7 @@
  .btn.main:hover{background:#0073c4;border-color:#0073c4;color:#fff}
  .btn.sos:hover{background:#961212;border-color:#961212;color:#fff}
 }
+@media(hover:hover){.bot:hover .bot-fig{filter:drop-shadow(0 14px 20px rgba(0,0,0,.55))}.bot:hover .bot-say{border-color:#005596;color:#005596}}
 .menu button[aria-current],.me[aria-current],.seg button[aria-pressed=true],.tile[aria-pressed=true]{background:var(--on);border-color:var(--hit);color:var(--ink);font-weight:700}
 .tile[aria-pressed=true] strong{color:var(--ink)}
 .bkb:active,.jar:active,.bkb.hit,.jar.hit,.btn:active,.btn.main:active,.btn.sos:active,.who:active,.tile:active,.menu button:active,.ico:active,.seg button:active,.name:active,
@@ -28,7 +29,7 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
  @page{size:A4;margin:12mm}
- aside,.pagehead,.noprint,#toast,#shade,#sideOpen,#sideClose{display:none!important}
+ aside,.pagehead,.noprint,#toast,#shade,#sideOpen,#sideClose,.bot{display:none!important}
  #app{display:block}body{background:#fff}main{padding:0;display:block;max-width:none}
  .sheet{border:0;padding:0;max-width:none;gap:8px;box-shadow:none}.sheet h2{font-size:20px}.sheet p{font-size:10.5pt}.sheet th,.sheet td{font-size:10.5pt;padding:5px 8px 5px 0;line-height:1.35}
  body:has(dialog[open]) #app{display:none!important}

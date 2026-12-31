@@ -13,31 +13,63 @@ const aSel=(k,opts,v,label)=>`<label class="af"><span>${label}</span><select dat
 const siteOpts=rg=>[['','전체 사업장'],...SITES.filter(s=>!rg||s.region===rg).map(s=>[s.id,s.name])];
 const regOpts=()=>[['','전체 유역본부'],...regions().map(r=>[r,r])];
 
+/* 월별 구입 추이: 왼쪽에서 오른쪽으로 그려지는 선 그림 */
+function trend(ms,mv){
+  const mx=Math.max(1,...mv),X=i=>30+i*74,Y=v=>+(110-v/mx*82).toFixed(1),L=mv.length-1;
+  const line=mv.map((v,i)=>i?`C${X(i)-37} ${Y(mv[i-1])} ${X(i)-37} ${Y(v)} ${X(i)} ${Y(v)}`:`M30 ${Y(v)}`).join('');
+  return `<svg class="trend" viewBox="0 0 430 138" role="img" aria-label="월별 구입 건수: ${ms.map((m,i)=>+m.slice(5)+'월 '+mv[i]+'건').join(', ')}"><defs><linearGradient id="trg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".34"/><stop offset="1" stop-color="#2EE6C5" stop-opacity="0"/></linearGradient><clipPath id="trc"><rect class="trr" x="0" y="-10" width="430" height="160"/></clipPath></defs>
+    <path d="M20 28H410M20 69H410" stroke="rgba(255,255,255,.09)" stroke-dasharray="3 3"/><path d="M20 110H410" stroke="rgba(255,255,255,.16)"/>
+    <g clip-path="url(#trc)"><path d="${line}L${X(L)} 110H30Z" fill="url(#trg)"/><path d="${line}" fill="none" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"/>
+    ${mv.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===L?4.5:3.5}" fill="${i===L?'#5EEAD4':'#09172C'}" stroke="#5EEAD4" stroke-width="2"/><text class="v${i===L?' on':''}" x="${X(i)}" y="${Y(v)-(i===L?13:10)}">${v}</text>`).join('')}</g>
+    <circle class="trp" cx="${X(L)}" cy="${Y(mv[L])}" r="7" fill="none" stroke="#5EEAD4" stroke-width="1.5"/>
+    ${ms.map((m,i)=>`<text class="${i===L?'on':''}" x="${X(i)}" y="131">${+m.slice(5)}월</text>`).join('')}</svg>`;
+}
+/* 유역본부별 구입: 가리키거나 누른 본부가 도드라지는 고리 그림. 색은 많은 순서대로 쓴다 */
+const DNC=['#2EE6C5','#38BDF8','#4C8DF6','#A78BFA','#F0ABFC','#FBBF24','#94A3B8'];
+function donut(reg){
+  const a=reg.filter(r=>r[1]),z=reg.filter(r=>!r[1]),t=a.reduce((n,r)=>n+r[1],0);if(!t)return '<p class="dim">아직 승인된 구입이 없습니다.</p>';
+  let at=0;const gap=a.length>1?1:0,pc=v=>(v/t*100).toFixed(1)+'%';
+  return `<div class="dn"><div class="dnr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="45" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
+    ${a.map((r,i)=>{const w=r[1]/t*100,o=at;at+=w;return `<circle class="dns" data-dn="${i}" cx="60" cy="60" r="45" pathLength="100" fill="none" style="--c:${DNC[i%DNC.length]}" stroke-dasharray="${Math.max(.5,w-gap).toFixed(2)} 100" stroke-dashoffset="${(-o).toFixed(2)}"/>`}).join('')}</svg><div class="dnm" aria-hidden="true"><span></span><strong></strong><small></small></div></div>
+    <ul class="dnl">${a.map((r,i)=>`<li><button type="button" data-dn="${i}" data-n="${esc(r[0])}" data-c="${r[1]}건" data-p="${pc(r[1])}" style="--c:${DNC[i%DNC.length]}"><i></i><span>${esc(r[0])}</span><b>${r[1]}건</b><span class="sr">${pc(r[1])}</span></button></li>`).join('')}${z.length?`<li class="dnz"><i></i><span>${z.map(r=>esc(r[0])).join(' / ')}</span><b>0건</b></li>`:''}</ul></div>`;
+}
+function dnPick(i){
+  const b=document.querySelector(`.dnl [data-dn="${i}"]`);if(!b)return;S.dn=i;
+  document.querySelectorAll('.dn [data-dn]').forEach(e=>e.classList.toggle('on',e.dataset.dn===String(i)));
+  const m=document.querySelector('.dnm');m.style.setProperty('--c',b.style.getPropertyValue('--c'));['n','c','p'].forEach((k,x)=>m.children[x].textContent=b.dataset[k]);
+}
+['mouseover','focusin','click'].forEach(t=>document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest('.dn [data-dn]');if(b)dnPick(b.dataset.dn)}));
+/* 화면에 들어올 때만 움직인다. 승인 등으로 다시 그릴 때는 그대로 둔다 */
+function dashIn(play){
+  dnPick(document.querySelector(`.dnl [data-dn="${S.dn}"]`)?S.dn:0);
+  const e=$('#trn');if(!play||!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const n=+e.textContent,t0=performance.now(),tick=t=>{if(!e.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/1150));e.textContent=Math.round((1-Math.pow(1-p,3))*n);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
 function admDash(){
+  const play=!document.querySelector('#main .dash');
   const st=allStat(),pend=db.requests.filter(q=>q.st==='pending'),ym=today().slice(0,7),mon=db.purchases.filter(p=>p.d.startsWith(ym));
   const sum=k=>st.reduce((a,x)=>a+x[k],0),cnt=k=>st.filter(x=>x[k]).length;
-  const tile=(l,v,sub,go,bad)=>`<button class="tile" data-act="go" data-v="${go}"><span>${l}</span><strong class="${bad&&v?'bad':''}">${v}</strong><span class="dim" style="font-size:13px">${sub}</span></button>`;
-  const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.getFullYear()+'-'+pad(d.getMonth()+1)}),mv=months.map(m=>db.purchases.filter(p=>p.d.startsWith(m)).length),mx=Math.max(1,...mv);
+  const tile=(l,v,sub,go,c='')=>`<button class="tile" data-act="go" data-v="${go}"><span>${l}</span><strong class="${v?c:''}">${v}</strong><span class="dim">${sub}</span></button>`;
+  const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.getFullYear()+'-'+pad(d.getMonth()+1)}),mv=months.map(m=>db.purchases.filter(p=>p.d.startsWith(m)).length);
   const reg=regions().map(r=>[r,db.purchases.filter(p=>sObj(p.site).region===r).length]).sort((a,b)=>b[1]-a[1]),
-    watch=st.filter(x=>x.n&&(x.need||x.msds||x.exp||x.pend)).sort((a,b)=>(b.need*3+b.pend*2+b.msds+b.exp)-(a.need*3+a.pend*2+a.msds+a.exp)).slice(0,6),
-    logs=db.log.slice(0,7);
-  return `<div class="tiles" role="group" aria-label="전체 현황">
-    ${tile('승인 대기 요청',pend.length,pend.length?`가장 오래된 요청 ${days(pend.map(q=>q.when).sort()[0].slice(0,10),today())}일 전`:'모두 처리함','adm_req',1)}
-    ${tile('발주 필요 시약',sum('need'),`${cnt('need')}개 사업장`,'adm_stock',1)}
-    ${tile('이번 달 구입',mon.length,`${new Set(mon.map(p=>p.site)).size}개 사업장`,'adm_buy')}
-    ${tile('MSDS 확인 필요',sum('msds'),`${cnt('msds')}개 사업장`,'adm_stock',1)}
-    ${tile('유효기간 확인',sum('exp'),`${cnt('exp')}개 사업장`,'adm_stock',1)}
+    watch=st.filter(x=>x.n&&(x.need||x.msds||x.exp||x.pend)).sort((a,b)=>(b.need*3+b.pend*2+b.msds+b.exp)-(a.need*3+a.pend*2+a.msds+a.exp)).slice(0,5),
+    logs=db.log.slice(0,5);
+  return `<div class="dash ${play?'play':''}"><div class="kpis" role="group" aria-label="전체 현황">
+    ${tile('승인 대기 요청',pend.length,pend.length?`가장 오래된 요청 ${days(pend.map(q=>q.when).sort()[0].slice(0,10),today())}일 전`:'모두 처리함','adm_req')}
+    ${tile('발주 필요 시약',sum('need'),`${cnt('need')}개 사업장`,'adm_stock','red')}
+    ${tile('이번 달 구입',mon.length,`${new Set(mon.map(p=>p.site)).size}개 사업장`,'adm_buy','mint')}
+    ${tile('MSDS 확인 필요',sum('msds'),`${cnt('msds')}개 사업장`,'adm_stock','amber')}
+    ${tile('유효기간 확인',sum('exp'),`${cnt('exp')}개 사업장`,'adm_stock')}
     ${tile('등록 사용자',db.users.length,`${new Set(db.users.map(u=>u.site)).size}개 사업장`,'adm_users')}</div>
-  <div class="adm2"><div style="display:grid;gap:18px;align-content:start;min-width:0">
-    <section class="card"><div class="row between pad" style="padding-bottom:6px"><h2 class="t">승인 대기 요청 <span class="cnt ${pend.length?'red':''}">${pend.length}</span></h2><button class="lnk" data-act="go" data-v="adm_req">전체 보기</button></div>
-      ${pend.length?`<ul class="reqs">${pend.slice(0,5).map(q=>`<li><div class="gr"><b>${esc(q.name)} <span class="dim" style="font-weight:400">${qLabel(q)}</span></b><div class="dim">${esc(sObj(q.site).region)} · <button class="lnk" style="color:var(--blue);font-weight:400" data-act="admsite" data-id="${q.site}">${esc(sObj(q.site).name)}</button> · ${esc(q.by)} · ${esc(q.when.slice(5,10))}</div><div style="font-size:14px">${esc(q.reason)}</div></div><div class="row" style="flex:none"><button class="btn" data-act="rej" data-id="${q.id}">반려</button><button class="btn main" data-act="apr" data-id="${q.id}">승인</button></div></li>`).join('')}</ul>`:empty('대기 중인 요청이 없습니다')}</section>
-    <section class="card pad" style="display:grid;gap:14px"><div class="row between"><h2 class="t">월별 구입 건수</h2><span class="dim">최근 6개월 · 승인된 구입</span></div>
-      <div class="mb" role="img" aria-label="월별 구입 건수: ${months.map((m,i)=>+m.slice(5)+'월 '+mv[i]+'건').join(', ')}">${months.map((m,i)=>`<div title="${m}: ${mv[i]}건"><b>${mv[i]}</b><i style="height:${Math.max(mv[i]?6:2,Math.round(mv[i]/mx*110))}px;${i===5?'background:var(--blue)':''}"></i><span class="dim">${+m.slice(5)}월</span></div>`).join('')}</div></section>
-    <section class="card pad" style="display:grid;gap:12px"><div class="row between"><h2 class="t">유역본부별 구입 건수</h2><button class="lnk" data-act="go" data-v="adm_buy">구입 이력 보기</button></div>${hbars(reg,Math.max(1,...reg.map(r=>r[1])))}</section></div>
-  <div style="display:grid;gap:18px;align-content:start;min-width:0">
-    <section class="card pad" style="display:grid;gap:8px"><div class="row between"><h2 class="t">살펴볼 사업장</h2><button class="lnk" data-act="go" data-v="adm_stock">전체 현황</button></div>
-      ${watch.length?`<ul class="watch">${watch.map(x=>`<li><button data-act="admsite" data-id="${x.s.id}"><span class="gr"><b>${esc(x.s.name)}</b><span class="dim">${esc(x.s.region)}</span></span><span class="tags">${x.need?`<span class="chip stop">발주 ${x.need}</span>`:''}${x.pend?`<span class="chip ask">요청 ${x.pend}</span>`:''}${x.msds?`<span class="chip old">MSDS ${x.msds}</span>`:''}</span></button></li>`).join('')}</ul>`:'<p class="dim">특별히 살펴볼 사업장이 없습니다.</p>'}</section>
-    <section class="card pad" style="display:grid;gap:8px"><h2 class="t">최근 활동</h2>${logs.length?`<ol class="tl">${logs.map(l=>`<li><b>${esc(l.what)}</b><span class="dim">${esc(sObj(l.site).name)} · ${esc(l.who)} · ${esc(l.when.slice(5))}</span></li>`).join('')}</ol>`:'<p class="dim">기록이 없습니다.</p>'}</section></div></div>`;
+  <div class="dg1">
+    <section class="card pad"><div class="row between"><div><h2 class="t">월별 구입 건수 추이</h2><p class="dim">최근 6개월 · 승인된 구입</p></div><p class="trh"><b><span id="trn">${mv[5]}</span>건</b> / ${+months[5].slice(5)}월</p></div>${trend(months,mv)}</section>
+    <section class="card pad"><div class="row between"><h2 class="t">유역본부별 구입 건수</h2><button class="lnk" data-act="go" data-v="adm_buy">구입 이력 보기</button></div>${donut(reg)}</section></div>
+  <div class="dg2">
+    <section class="card pad"><div class="row between"><h2 class="t">승인 대기 요청 <span class="cnt ${pend.length?'red':''}">${pend.length}</span></h2><button class="lnk" data-act="go" data-v="adm_req">전체 보기</button></div>
+      ${pend.length?`<ul class="reqs">${pend.slice(0,5).map(q=>`<li><div class="gr"><b>${esc(q.name)} <span class="dim">${qLabel(q)}</span></b><div class="dim">${esc(sObj(q.site).region)} · <button class="lnk" data-act="admsite" data-id="${q.site}">${esc(sObj(q.site).name)}</button> · ${esc(q.by)} · ${esc(q.when.slice(5,10))}</div><div>${esc(q.reason)}</div></div><div class="row"><button class="btn" data-act="rej" data-id="${q.id}" aria-label="${esc(q.name)} 요청 반려">반려</button><button class="btn main" data-act="apr" data-id="${q.id}" aria-label="${esc(q.name)} 요청 승인">승인</button></div></li>`).join('')}</ul>`:empty('대기 중인 요청이 없습니다')}</section>
+    <div class="dgr"><section class="card pad"><div class="row between"><h2 class="t">살펴볼 사업장</h2><button class="lnk" data-act="go" data-v="adm_stock">전체 현황</button></div>
+      ${watch.length?`<ul class="watch">${watch.map(x=>`<li><button data-act="admsite" data-id="${x.s.id}"><span class="gr"><b>${esc(x.s.name)}</b><span class="dim">${esc(x.s.region)}</span></span><span class="tags">${x.need?`<span class="chip stop">발주 ${x.need}</span>`:''}${x.pend?`<span class="chip ask">요청 ${x.pend}</span>`:''}${x.msds?`<span class="chip warn">MSDS ${x.msds}</span>`:''}${x.need||x.pend||x.msds?'':`<span class="chip view">유효기간 ${x.exp}</span>`}</span></button></li>`).join('')}</ul>`:'<p class="dim">특별히 살펴볼 사업장이 없습니다.</p>'}</section>
+    <section class="card pad"><h2 class="t">최근 활동</h2>${logs.length?`<ol class="acts">${logs.map(l=>`<li class="${/적음|고침|폐기|중지|반려|취소/.test(l.what)?'w':''}"><b>${esc(l.what)}</b><span class="dim">${esc(sObj(l.site).name)} · ${esc(l.who)} · ${esc(l.when.slice(5))}</span></li>`).join('')}</ol>`:'<p class="dim">기록이 없습니다.</p>'}</section></div></div></div>`;
 }
 
 function admReq(){

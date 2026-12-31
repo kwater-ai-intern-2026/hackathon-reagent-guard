@@ -22,6 +22,7 @@ function render(){
   $('#app').dataset.view=S.view;   /* 유리 투명도를 화면마다 다르게 쓴다 (assets/css/glass.css) */
   $('#main').innerHTML=VIEW[S.view]();
   if(S.view==='list')drawList();
+  if(S.view==='adm_dash')dashIn(!!document.querySelector('.dash.play'));
   try{sessionStorage.setItem('rg-view',JSON.stringify({v:S.view,s:S.site}))}catch(e){}
 }
 const readOnly=()=>canEdit(S.site)?'':'<p class="notice noprint">다른 사업장 자료입니다. 현황을 볼 수 있지만 고칠 수는 없습니다.</p>';

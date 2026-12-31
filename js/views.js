@@ -42,24 +42,27 @@ function duties(site){
   return L.sort((x,y)=>x.g-y.g||x.n-y.n);
 }
 const HOME=[['soon','유효기간 임박'],['over','기간 지남'],['ask','새 MSDS 기다림'],['diff','MSDS 개정 확인'],['safe','안전 정보 미확인']];
-const LEVEL=[['g1','지금 바로'],['g2','이번 주'],['g3','그다음']],SHOW=6;
+const LEVEL=[['g1','지금 바로'],['g2','이번 주'],['g3','그다음']],SHOW=5;
+/* 할 일 종류마다 쓰는 상태 색 (glass.css의 .stop 코랄, .warn 노랑, .ask 하늘, .new 민트, .view 회색) */
+const TONE={mix:'stop',over:'stop',old:'ask',ask:'ask',soon:'new',buy:'warn',diff:'warn',safe:'view'};
 function homeView(){
   const all=duties(S.site),ed=canEdit(S.site),k=S.home,lv=/^g\d$/.test(k),L=k==='all'?all:all.filter(d=>lv?'g'+d.g===k:d.k===k),top=S.more?L:L.slice(0,SHOW);
   const name=k==='all'?'먼저 할 순서':lv?({g1:'지금 바로 할 일',g2:'이번 주 안에 할 일',g3:'그다음에 할 일'})[k]:HOME.find(h=>h[0]===k)[1];
-  const sub={soon:d=>d.length?'가장 빠른 것 '+d.slice().sort((a,b)=>a.n-b.n)[0].tag:NEAR+'일 안에 없음',over:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.exp,today())))+'일 지남':'없음',ask:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.asked,today())))+'일 경과':'없음',diff:d=>d.length?'비교 필요':'없음',safe:d=>d.length?'원본과 비교 필요':'없음'};
-  const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg ${d.g===1||d.k==='soon'?'stop':'ask'}">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
-  const low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
+  const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg ${TONE[d.k]}">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
+  const low=itemsOf(S.site).filter(r=>['low','mid'].includes(level(r).k)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
   return readOnly()+`<section class="today"><div class="tl1"><p>${+today().slice(5,7)}월 ${+today().slice(8)}일${ed?'':' · '+esc(siteName(S.site))}</p>
-      <h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일<strong>${all.length}<small>건</small></strong>있어요`:'오늘의 할 일이 없어요'}</h2>
+      <h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일<span class="n"><strong>${all.length}</strong>건 있어요</span>`:'오늘의 할 일이 없어요'}</h2>
       ${all.length?`<div class="lvs" role="group" aria-label="급한 정도로 보기">${LEVEL.map(([g,n])=>{const c=all.filter(d=>'g'+d.g===g).length;return `<button class="${g}" data-act="home" data-v="${g}" aria-pressed="${k===g}" ${c?'':'disabled'}><i></i>${n}<b>${c}</b></button>`}).join('')}</div>`:''}</div>
     <div class="tl2" id="todo"><div class="row between"><h3>${name}${k==='all'?'':` <span class="cnt">${L.length}</span>`}</h3>${k==='all'?'':'<button class="lnk" data-act="home" data-v="all">전체 보기</button>'}</div>
       ${L.length?`<ul aria-label="오늘의 할 일">${top.map(row).join('')}</ul>${L.length>SHOW?`<button class="more" data-act="moreduty" aria-expanded="${!!S.more}">${S.more?'접기':`나머지 ${L.length-SHOW}건 더 보기`}</button>`:''}`:`<p class="dim emp">${k==='all'?'할 일을 찾지 못했습니다. 자료가 최근 내용인지 확인하세요.':'해당하는 시약이 없습니다. 이 조건만 확인한 결과입니다.'}</p>`}</div></section>
-  <div class="stats" role="group" aria-label="할 일 종류">${HOME.map(([k,n])=>{const d=all.filter(x=>x.k===k);return `<button class="stat" data-act="home" data-v="${k}" aria-pressed="${S.home===k}"><span>${n}</span><strong class="${d.length?'bad':''}">${d.length}<small>건</small></strong><span class="${d.length&&(k==='over'||k==='ask'&&d.some(x=>x.g===2))?'bad':'dim'}">${sub[k](d)}</span></button>`}).join('')}</div>
-  <div class="cols">${low.length?`<section class="card pad"><div class="row between"><h2 class="t">남은 양이 적은 시약</h2><button class="lnk" data-act="toorder">발주현황</button></div><div class="lows">${low.map(r=>`<button class="jar" data-act="detail" data-id="${r.id}">${beaker(r,44)}<b>${esc(r.name)}</b><span class="dim">${r.ordered?'발주함':esc(r.qty)}</span></button>`).join('')}</div></section>`:''}
+  <div class="stats" role="group" aria-label="할 일 종류">${HOME.map(([k,n])=>`<button class="stat" data-act="home" data-v="${k}" aria-pressed="${S.home===k}"><span>${n}<i class="dot ${TONE[k]}" aria-hidden="true"></i></span><strong>${all.filter(x=>x.k===k).length}<small>건</small></strong></button>`).join('')}</div>
+  <div class="cols">${low.length?`<section class="card pad"><div class="row between"><h2 class="t">남은 양이 적은 시약</h2><button class="lnk" data-act="toorder">발주현황</button></div><div class="lows">${low.map(r=>`<button class="jar" data-act="detail" data-id="${r.id}">${beaker(r,44)}<b>${esc(r.name)}</b>${qtyLv(r)}${r.ordered?'<span class="dim">발주함</span>':''}</button>`).join('')}</div></section>`:''}
 </div>`;
 }
+/* 신호어 표시: 상세 창과 1장 요약본의 오른쪽 위 */
+const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?'w':''}">신호어: ${esc(r.signal||'아직 확인하지 않음')}</span>`;
 function sheetCard(r){
-  return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${r.signal?`<span class="sig">신호어: ${esc(r.signal)}</span>`:''}</div>
+  return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${sigTag(r)}</div>
     <p>MSDS 제출번호(고유 식별번호): <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
     <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b>${db.mode==='demo'?' 시연용 가상 자료이므로 실제 시약에 쓰지 마세요.':''}</p></article>`;
 }
@@ -94,8 +97,11 @@ const VIEW={
 };
 const none=(h,p='',b='')=>`<div class="card empty"><h3>${h}</h3>${p?`<p class="dim">${p}</p>`:''}${b}</div>`;
 const warnOld=r=>(r.auto?'<p class="notice bad">파일에서 자동으로 옮긴 안전 정보입니다. 아직 MSDS 원본과 비교하지 않았습니다.</p>':'')+(r.st!=='new'?'<p class="notice bad">옛 MSDS를 보고 적은 내용입니다. 새 MSDS로 다시 확인하세요.</p>':r.recheck&&!r.auto?'<p class="notice bad">MSDS가 바뀌었습니다. 안전 정보가 새 MSDS와 맞는지 확인이 필요합니다.</p>':'');
-const val=v=>v?esc(v).split(NOTE).join('<b class="bad">'+NOTE+'</b>'):'<b class="bad">아직 입력하지 않았습니다. 위험이 없다는 뜻이 아닙니다. MSDS 원본을 확인하세요.</b>';
-const safeRows=(r,keys)=>SAFE.filter(s=>!keys||keys.includes(s[0])).map(s=>`<tr><th scope="row">${s[1]}<small>${s[2]}</small></th><td>${val(r.safe[s[0]])}</td></tr>`).join('');
+/* go(글자)를 주면 확인이 필요한 곳을 누를 수 있는 단추로 만든다 */
+const val=(v,go=t=>`<b class="bad">${t}</b>`)=>v?esc(v).split(NOTE).join(go(NOTE.replace(/[\[\]]/g,''))):'<b class="bad">아직 입력하지 않았습니다. 위험이 없다는 뜻이 아닙니다.</b> '+go('MSDS 원본 확인 필요');
+/* 요약본의 '원본 확인 필요': 누르면 MSDS 원본에서 그 내용이 적힌 곳을 연다 */
+const toSrc=(r,k)=>t=>`<button type="button" class="srcb" data-act="file" data-id="${r.id}" data-k="${k}" data-from="tosheet">${t}</button>`;
+const safeRows=(r,keys)=>SAFE.filter(s=>!keys||keys.includes(s[0])).map(s=>`<tr><th scope="row">${s[1]}<small>${s[2]}</small></th><td>${val(r.safe[s[0]],toSrc(r,s[0]))}</td></tr>`).join('');
 
 function drawList(){
   const a=itemsOf(S.site),k=S.q.trim().toLowerCase(),u=a.filter(r=>S.use==='전체 용도'||r.use===S.use),ed=canEdit(S.site);
@@ -103,17 +109,17 @@ function drawList(){
   const cond=[S.filter==='all'?'':FN[S.filter],S.use==='전체 용도'?'':S.use].filter(Boolean).join(' · ');
   const tiles=`<div class="tiles" role="group" aria-label="확인할 시약 고르기">${Object.keys(FN).map(f=>{const n=u.filter(TEST[f]).length;return `<button class="tile" data-act="filter" data-v="${f}" aria-pressed="${!k&&S.filter===f}"><span>${FN[f]}</span>${f==='order'?`<span class="two"><span><strong class="${n?'bad':''}">${n}</strong> 필요</span><span><strong>${u.filter(x=>x.ordered).length}</strong> 발주함</span></span>`:`<strong class="${f!=='all'&&n?'bad':''}">${n}</strong>`}</button>`}).join('')}</div>`;
   const title=k?`‘${esc(S.q.trim())}’ 검색 결과 ${rows.length}건`:cond?`${cond} ${rows.length}건 (등록 ${a.length}건 중)`:`등록된 시약 ${a.length}건`;
-  const legend='<span class="lg"><span><i style="background:#00b9ed"></i>여유 (50% 이상)</span><span><i style="background:#ff9933"></i>중간 (30% 이상)</span><span><i style="background:#dc2626"></i>부족 (30% 미만)</span></span>';
+  const legend='<span class="lg"><span><i class="ok"></i>여유 (50% 이상)</span><span><i class="mid"></i>보통 (30% 이상)</span><span><i class="low"></i>부족 (30% 미만)</span></span>';
   let body;
   if(a.length&&!k&&S.filter==='order')body=orderBoard(u,ed);
   else if(a.length&&!k&&S.filter==='mix')body=placeBoard(a,ed);
   else if(!a.length)body=none('등록된 시약이 없습니다',ed?'‘새 시약 등록’을 눌러 첫 시약을 등록하세요.':'');
   else if(!rows.length)body=k?none(`‘${esc(S.q.trim())}’(으)로 찾은 시약이 없습니다`,'이름이나 번호가 다르거나 아직 등록하지 않은 시약일 수 있습니다.','<button class="btn" data-act="clear">검색어 지우기</button>'):none(`등록된 ${a.length}건 중 ‘${cond}’인 시약은 없습니다`,'이 조건만 확인한 결과이며, 모두 문제없다는 뜻은 아닙니다.','<button class="btn" data-act="clear">전체 보기</button>');
   else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b><span class="dim"><b>제출번호</b>는 MSDS마다 붙는 고유 식별번호입니다.</span>${legend}</div>
-    <div class="scroll"><table class="list"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">MSDS 제출번호<br><span style="font-weight:400">고유 식별번호</span></th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th><th scope="col" style="width:172px">${ed?'다음에 할 일':'자세히'}</th></tr></thead><tbody>
+    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">MSDS 제출번호<br><span style="font-weight:400">고유 식별번호</span></th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th><th scope="col" style="width:172px">${ed?'다음에 할 일':'자세히'}</th></tr></thead><tbody>
     ${rows.map(r=>{const t=todo(r);return `<tr><th scope="row" style="font-weight:400"><div class="nm"><button class="bkb" data-act="${ed?'spend':'detail'}" data-id="${r.id}" aria-label="${esc(r.name)}: ${esc(levelText(r))}${ed?'. 사용량 적기':''}" title="${esc(levelText(r))}">${beaker(r)}</button><div><button class="name" data-act="detail" data-id="${r.id}">${esc(r.name)}</button><div class="dim">${esc(r.use)}${r.purpose?' · '+esc(r.purpose):''}</div></div></div></th>
       <td>${esc(r.maker)}<div class="${TEST.mix(r)?'bad':'dim'}">${esc(r.place)}</div>${TEST.mix(r)?`<button class="lnk" data-act="filter" data-v="mix">함께 보관 주의</button>`:''}</td><td class="n">${r.no?esc(r.no):'<span class="bad">없음</span>'}</td><td class="n">${r.rev?esc(r.rev):'<span class="bad">비어 있음</span>'}</td>
-      <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${esc(r.qty)||'<span class="dim">비어 있음</span>'}${pct(r)===null?'':`<div class="dim">${pct(r)}%</div>`}${(p=>p.s==='now'?'<div class="bad">발주 필요</div>':p.s==='soon'?`<div class="dim">${+p.order.slice(5,7)}/${+p.order.slice(8)}까지 발주</div>`:p.s==='done'?'<div style="color:var(--blue)">발주함</div>':'')(plan(r))}${ed?`<button class="lnk sp" data-act="spend" data-id="${r.id}">사용량 적기</button>`:''}</td>
+      <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${qtyLv(r)}${(p=>p.s==='now'?'<div class="bad">발주 필요</div>':p.s==='soon'?`<div class="dim">${+p.order.slice(5,7)}/${+p.order.slice(8)}까지 발주</div>`:p.s==='done'?'<div style="color:var(--blue)">발주함</div>':'')(plan(r))}${ed?`<button class="lnk sp" data-act="spend" data-id="${r.id}">사용량 적기</button>`:''}</td>
       <td>${stChip(r)}</td>
       <td>${ed?`<button class="btn do" data-act="${t[0]}" data-id="${r.id}"><span>${esc(t[1])}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`:`<button class="btn do" data-act="detail" data-id="${r.id}"><span>상세 보기</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`}</td></tr>`}).join('')}</tbody></table></div></section>`;
   $('#list').innerHTML=tiles+body;

@@ -47,7 +47,7 @@ function admReq(){
   <section class="card" style="overflow:hidden">${rows.length?`<div class="scroll"><table class="list"><thead><tr><th scope="col">요청 사업장</th><th scope="col">시약</th><th scope="col">요청 수량</th><th scope="col">지금 재고</th><th scope="col">사유 · 필요일</th><th scope="col">상태</th><th scope="col" style="width:150px">처리</th></tr></thead><tbody>
     ${rows.map(q=>{const r=get(q.item);return `<tr><td>${sCell(q.site)}<div class="dim">${esc(q.by)} · ${esc(q.when.slice(0,10))}</div><button class="lnk" style="color:var(--blue);font-weight:400" data-act="admsite" data-id="${q.site}">사업장 현황 보기</button></td>
       <td><b>${esc(q.name)}</b><div class="dim">${esc(q.maker)}</div></td><td class="n"><b>${qLabel(q)}</b></td>
-      <td>${r?`<div class="nm">${beaker(r,32)}<div>${esc(r.qty)||'모름'}<div class="dim">${pct(r)===null?'':pct(r)+'%'}</div></div></div>`:'<span class="dim">신규 시약</span>'}</td>
+      <td>${r?`<div class="nm">${beaker(r,32)}<div>${qtyLv(r,'모름')}</div></div>`:'<span class="dim">신규 시약</span>'}</td>
       <td style="max-width:300px">${esc(q.reason)}${q.need?`<div class="dim">필요일 ${esc(q.need)}</div>`:''}</td>
       <td>${rqChip(q)}${q.st==='pending'?'':`<div class="dim">${esc(q.ap)} · ${esc(q.at.slice(5))}</div>`}${q.note?`<div class="dim">${esc(q.note)}</div>`:''}</td>
       <td>${q.st==='pending'?`<div class="row" style="gap:8px"><button class="btn main" data-act="apr" data-id="${q.id}">승인</button><button class="btn" data-act="rej" data-id="${q.id}">반려</button></div>`:''}</td></tr>`}).join('')}</tbody></table></div>`:empty(f==='pending'?'승인을 기다리는 요청이 없습니다':'해당하는 요청이 없습니다')}</section>`;

@@ -13,10 +13,13 @@ async function docView(box,blob){
     task=lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,verbosity:0});
     const doc=await task.promise,P=[];box.replaceChildren();
     for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),v=page.getViewport({scale:1}),e=document.createElement('div');e.className='pv';e.style.aspectRatio=v.width+'/'+v.height;e.setAttribute('role','img');e.setAttribute('aria-label',`MSDS 원본 ${n}쪽`);box.append(e);
-      let job;P.push({e,draw:()=>job=job||(async()=>{const c=document.createElement('canvas'),z=page.getViewport({scale:1100/v.width});c.width=z.width;c.height=z.height;await page.render({canvasContext:c.getContext('2d'),viewport:z}).promise;e.prepend(c)})().catch(()=>{})})}
+      /* 확대해서 지금 그림보다 커지면 더 선명하게 다시 그린다 */
+      let job=null,q=0;P.push({e,draw:()=>{const w=Math.min(3300,Math.max(1100,Math.round(e.clientWidth*(devicePixelRatio||1))));if(job&&w<=q)return job;q=w;
+        return job=(job||Promise.resolve()).then(async()=>{const c=document.createElement('canvas'),z=page.getViewport({scale:w/v.width});c.width=z.width;c.height=z.height;await page.render({canvasContext:c.getContext('2d'),viewport:z}).promise;const old=e.querySelector('canvas');old?old.replaceWith(c):e.prepend(c)}).catch(()=>{})}})}
     const io=new IntersectionObserver(x=>x.forEach(i=>i.isIntersecting&&P.find(p=>p.e===i.target).draw()),{root:box,rootMargin:'500px 0px'});P.forEach(p=>io.observe(p.e));
     await P[0].draw();let M={};
     return{pages:P.length,
+      sharp(){const b=box.getBoundingClientRect();P.forEach(p=>{const r=p.e.getBoundingClientRect();if(r.bottom>b.top-500&&r.top<b.bottom+500)p.draw()})},
       marks(src){box.querySelectorAll('.mk').forEach(m=>m.remove());M={};Object.entries(src||{}).forEach(([k,L])=>{M[k]=L.filter(b=>P[b.p-1]).map(b=>{const m=document.createElement('i');m.className='mk';m.style.cssText=`left:${b.x*100-.4}%;top:${b.y*100-.15}%;width:${(b.X-b.x)*100+.8}%;height:${(b.Y-b.y)*100+.3}%`;P[b.p-1].e.append(m);return{m,p:P[b.p-1]}})})},
       go(k){box.querySelectorAll('.mk.on').forEach(m=>m.classList.remove('on'));const L=M[k];if(!L||!L.length)return false;L.forEach(x=>x.m.classList.add('on'));const a=L[0],r=a.m.getBoundingClientRect(),b=box.getBoundingClientRect();
         if(r.top<b.top+20||r.bottom>b.bottom-40)box.scrollTop+=r.top-b.top-b.height*.28;const d=a.p.draw();return{el:a.m,done:d}},
@@ -24,6 +27,25 @@ async function docView(box,blob){
   }catch(e){if(task)task.destroy();box.innerHTML='<p class="pvmsg">화면에 원본을 그리지 못했습니다. 파일을 내려받아 확인하세요.</p>';return{marks(){},go(){return false},close(){}}}
 }
 let view=null,reading=0;
+/* 원본 확대·축소: 보고 있던 곳을 가운데에 둔 채 크기만 바꾼다 */
+const ZOOM=[.5,.75,1,1.25,1.5,2,2.5,3];
+function zoomBy(d){
+  const box=D.querySelector('.pvbox.big');if(!box||!view)return;
+  const z=+box.dataset.z||1,i=ZOOM.indexOf(z),n=d?ZOOM[Math.max(0,Math.min(ZOOM.length-1,i+d))]:1;if(n===z)return;
+  const x=(box.scrollLeft+box.clientWidth/2)/box.scrollWidth,y=(box.scrollTop+box.clientHeight/2)/box.scrollHeight;
+  box.dataset.z=n;box.style.setProperty('--z',n);box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
+  $('#zmv').textContent=Math.round(n*100)+'%';D.querySelector('.zm [data-v="-1"]').disabled=n===ZOOM[0];D.querySelector('.zm [data-v="1"]').disabled=n===ZOOM[ZOOM.length-1];
+  if(view.sharp)view.sharp();
+}
+let wheelAt=0;
+D.addEventListener('wheel',e=>{if(!e.ctrlKey||!e.target.closest('.pvbox.big'))return;e.preventDefault();if(e.timeStamp-wheelAt<90)return;wheelAt=e.timeStamp;zoomBy(e.deltaY<0?1:-1)},{passive:false});
+D.addEventListener('keydown',e=>{if(!e.target.matches('.pvbox.big')||e.ctrlKey||e.metaKey)return;const d={'+':1,'=':1,'-':-1,'0':0}[e.key];if(d===undefined)return;e.preventDefault();zoomBy(d)});
+/* 요약본에서 넘어왔을 때: 원본에서 그 항목이 적힌 곳을 찾아 보여 준다 */
+async function findSrc(r,k,n){
+  const s=SAFE.find(x=>x[0]===k),o=await API.parseOf(r.id).catch(()=>({}));if(n!==reading||!view)return;
+  const L=o.result&&o.result.src[k]||[];view.marks({[k]:L});const g=view.go(k),p=$('#srcsay');
+  p.textContent=g?`노란색으로 표시한 곳이 ‘${s[1]}’ 내용입니다 (${L[0].p}쪽).`:`‘${s[1]}’ 내용의 위치를 자동으로 찾지 못했습니다. 원본의 ${s[2]}을 확인하세요.`;p.hidden=false;
+}
 D.addEventListener('close',()=>{if(D.open)return;reading++;if(view){view.close();view=null}});
 
 const readerBox=()=>`<section class="w reader" id="reader"><label class="drop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h17l9 9v29H12zM29 5v9h9M25 35V22M19.500 27 25 21.500 30.500 27"/></svg><span><b>MSDS PDF 넣기</b><br><span class="dim">누르거나 파일을 끌어다 놓으면 아래 칸이 채워집니다.</span></span><i class="btn">파일 고르기</i><input class="sr" type="file" name="file" accept="application/pdf,image/*"></label><div id="rd" role="status"></div>

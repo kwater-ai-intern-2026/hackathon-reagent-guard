@@ -5,8 +5,7 @@ function render(){
     if(!$('#lf'))$('#login').innerHTML=`<div class="lgb"><h1>${$('.lp-logo').innerHTML}</h1>
     <form id="lf" novalidate autocomplete="off"><label><span>아이디</span><input type="text" id="uid" autocomplete="${db.mode==='demo'?'off':'username'}" autocapitalize="off" spellcheck="false"></label>
     <label><span>비밀번호</span><span class="pw"><input type="password" id="upw" autocomplete="${db.mode==='demo'?'new-password':'current-password'}"><button type="button" data-act="showpw" aria-pressed="false">보기</button></span></label>
-    <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form>
-    </div>`;return;
+    <p class="err" role="alert" hidden></p><button class="cta blue" type="submit">로그인</button></form></div>`;return;
   }
   const adm=S.user.role==='admin',pendN=db.requests.filter(q=>q.st==='pending'&&(adm||q.site===S.user.site)).length;
   $('#me').innerHTML=adm?`<div class="me">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>전체 사업장 관리</span></div></div>`:`<button type="button" class="me" id="acctBtn" data-act="go" data-v="account" aria-label="계정 확인">${avatar(S.user)}<div><b>${esc(S.user.name)}</b><span>${esc(siteName(S.user.site))}</span></div></button>`;
@@ -22,8 +21,6 @@ function render(){
   try{sessionStorage.setItem('rg-view',JSON.stringify({v:S.view,s:S.site}))}catch(e){}
 }
 const readOnly=()=>canEdit(S.site)?'':'<p class="notice noprint">다른 사업장 자료입니다. 현황을 볼 수 있지만 고칠 수는 없습니다.</p>';
-function nums(id){const a=itemsOf(id);const n=k=>a.filter(TEST[k]).length;const c=k=>n(k)?'bad':'';
-  return `<div class="nums"><div><b>${a.length}</b>시약</div><div><b class="${c('no')}">${n('no')}</b>번호 없음</div><div><b class="${c('ask')}">${n('ask')}</b>요청 중</div><div><b class="${c('exp')}">${n('exp')}</b>유효기간</div></div>`}
 /* 오늘 할 일: 급한 순서로 모은다. g 1=지금 바로, 2=이번 주, 3=그다음 */
 const NEAR=30,WAIT=7;
 function duties(site){
@@ -63,7 +60,7 @@ function homeView(){
 const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?'w':''}">신호어: ${esc(r.signal||'아직 확인하지 않음')}</span>`;
 function sheetCard(r){
   return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${sigTag(r)}</div>
-    <p>KOSHA MSDS 번호(고유 식별번호): <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
+    <p>KOSHA MSDS 번호: <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
     <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></article>`;
 }
 const VIEW={
@@ -72,11 +69,7 @@ const VIEW={
     <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 KOSHA 번호로 찾기"></div>
     <div class="seg" role="group" aria-label="용도">${['전체 용도','수처리용','실험실용'].map(u=>`<button data-act="use" data-v="${u}" aria-pressed="${S.use===u}">${u}</button>`).join('')}</div>
     ${canEdit(S.site)?'<button class="btn main" data-act="add">새 시약 등록</button>':''}</div>
-    <div id="list" style="display:grid;gap:18px"></div>
-    <section style="display:grid;gap:12px"><div class="row between"><h2 class="t">시약이 있는 사업장 <span class="cnt">${SITES.filter(s=>itemsOf(s.id).length).length}</span></h2><span class="dim">전체 ${SITES.length}곳 중</span></div><div class="sites">${SITES.filter(s=>itemsOf(s.id).length).map(s=>`<article class="card site ${s.id===S.site?'on':''}">
-      <div class="row between"><h3>${esc(s.name)}</h3><span class="dim">${canEdit(s.id)?'내 사업장':'보기 전용'}</span></div><div class="dim" style="font-size:13px;margin-top:-10px">${esc(s.region)}</div>${nums(s.id)}
-      <ul>${itemsOf(s.id).slice(0,3).map(r=>`<li><span>${esc(r.name)}</span>${stSmall(r)}</li>`).join('')}${itemsOf(s.id).length>3?`<li class="dim">외 ${itemsOf(s.id).length-3}건</li>`:''}</ul>
-      ${s.id===S.site?'<p class="dim" style="margin-top:auto">지금 보고 있는 사업장</p>':`<button class="btn" data-act="site" data-id="${s.id}">시약·MSDS 현황 보기</button>`}</article>`).join('')}</div></section>`,
+    <div id="list" style="display:grid;gap:18px"></div>`,
   account:()=>`<div class="card pad" style="display:grid;gap:14px;max-width:720px"><div class="row" style="gap:18px"><span style="zoom:1.9">${avatar(S.user)}</span><div style="display:grid;gap:8px"><h2 class="t">${esc(S.user.name)}</h2><div class="row"><button class="btn" data-act="photo">프로필 사진 바꾸기</button>${db.photos&&db.photos[S.user.id]?'<button class="btn" data-act="nophoto">기본 그림으로</button>':''}</div><input type="file" id="photo" accept="image/*" hidden></div></div>
     <table class="info"><tbody><tr><th scope="row">이름</th><td>${esc(S.user.name)}</td></tr><tr><th scope="row">소속 사업장</th><td>${esc(siteName(S.user.site))}</td></tr></tbody></table>
     <table><thead><tr><th scope="col">사업장</th><th scope="col">할 수 있는 일</th></tr></thead><tbody><tr><th scope="row">${esc(siteName(S.user.site))}</th><td><b>보기, 등록, 수정, 폐기 기록</b></td></tr><tr><th scope="row">그 밖의 사업장 ${SITES.length-1}곳</th><td>보기만</td></tr></tbody></table>
@@ -114,13 +107,12 @@ function drawList(){
   else if(a.length&&!k&&S.filter==='mix')body=placeBoard(a,ed);
   else if(!a.length)body=none('등록된 시약이 없습니다',ed?'‘새 시약 등록’을 눌러 첫 시약을 등록하세요.':'');
   else if(!rows.length)body=k?none(`‘${esc(S.q.trim())}’(으)로 찾은 시약이 없습니다`,'이름이나 번호가 다르거나 아직 등록하지 않은 시약일 수 있습니다.','<button class="btn" data-act="clear">검색어 지우기</button>'):none(`등록된 ${a.length}건 중 ‘${cond}’인 시약은 없습니다`,'이 조건만 확인한 결과이며, 모두 문제없다는 뜻은 아닙니다.','<button class="btn" data-act="clear">전체 보기</button>');
-  else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b><span class="dim"><b>KOSHA 번호</b>는 MSDS마다 붙는 고유 식별번호입니다.</span>${legend}</div>
-    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">KOSHA MSDS 번호<br><span style="font-weight:400">고유 식별번호</span></th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th><th scope="col" style="width:172px">${ed?'다음에 할 일':'자세히'}</th></tr></thead><tbody>
-    ${rows.map(r=>{const t=todo(r);return `<tr><th scope="row" style="font-weight:400"><div class="nm"><button class="bkb" data-act="${ed?'spend':'detail'}" data-id="${r.id}" aria-label="${esc(r.name)}: ${esc(levelText(r))}${ed?'. 사용량 적기':''}" title="${esc(levelText(r))}">${beaker(r)}</button><div><button class="name" data-act="detail" data-id="${r.id}">${esc(r.name)}</button><div class="dim">${esc(r.use)}${r.purpose?' · '+esc(r.purpose):''}</div></div></div></th>
+  else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b>${legend}</div>
+    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">KOSHA MSDS 번호</th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><th scope="row" style="font-weight:400"><div class="nm"><button class="bkb" data-act="${ed?'spend':'detail'}" data-id="${r.id}" aria-label="${esc(r.name)}: ${esc(levelText(r))}${ed?'. 사용량 적기':''}" title="${esc(levelText(r))}">${beaker(r)}</button><div><button class="name" data-act="detail" data-id="${r.id}">${esc(r.name)}</button><div class="dim">${esc(r.use)}${r.purpose?' · '+esc(r.purpose):''}</div></div></div></th>
       <td>${esc(r.maker)}<div class="${TEST.mix(r)?'bad':'dim'}">${esc(r.place)}</div>${TEST.mix(r)?`<button class="lnk" data-act="filter" data-v="mix">함께 보관 주의</button>`:''}</td><td class="n">${r.no?esc(r.no):'<span class="bad">없음</span>'}</td><td class="n">${r.rev?esc(r.rev):'<span class="bad">비어 있음</span>'}</td>
-      <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${qtyLv(r)}${(p=>p.s==='now'?'<div class="bad">발주 필요</div>':p.s==='soon'?`<div class="dim">${+p.order.slice(5,7)}/${+p.order.slice(8)}까지 발주</div>`:p.s==='done'?'<div style="color:var(--blue)">발주함</div>':'')(plan(r))}${ed?`<button class="lnk sp" data-act="spend" data-id="${r.id}">사용량 적기</button>`:''}</td>
-      <td>${stChip(r)}</td>
-      <td>${ed?`<button class="btn do" data-act="${t[0]}" data-id="${r.id}"><span>${esc(t[1])}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`:`<button class="btn do" data-act="detail" data-id="${r.id}"><span>상세 보기</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`}</td></tr>`}).join('')}</tbody></table></div></section>`;
+      <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${ed?`<button class="qb" data-act="spend" data-id="${r.id}" aria-label="${esc(r.name)} 남은 양 ${esc(r.qty||'비어 있음')}. 사용량 적기" title="사용량 적기">${qtyLv(r)}</button>`:qtyLv(r)}</td>
+      <td>${stChip(r)}</td></tr>`).join('')}</tbody></table></div></section>`;
   $('#list').innerHTML=tiles+body;
 }
 /* 발주현황: 해야 할 것과 이미 한 것을 나눠 보여 준다 */

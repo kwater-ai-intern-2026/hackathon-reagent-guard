@@ -38,8 +38,6 @@
  dialog[open] .db{padding:0;display:block}
 }
 
-/* 사용량 적기 */
-.list td .sp{display:block;min-height:28px;color:var(--blue);font-weight:400}
 .spv{gap:18px}.spv p{font-size:18px;line-height:1.7}.lnk{min-height:32px}
 
 /* ===== 눌러서 쓰는 UI에는 글자·그림이 파랗게 선택되거나 터치 잔상이 남지 않게 한다 =====

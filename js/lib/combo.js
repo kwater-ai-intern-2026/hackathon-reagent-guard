@@ -89,7 +89,10 @@ const CB={
     else if(sel.id){const l=document.querySelector(`label[for="${sel.id}"]`);if(l){l.htmlFor=id;inp.setAttribute('aria-labelledby',(l.id=l.id||id+'-l'))}}
     CB.reg[id]={ro,minW:ro?0:260,max:300,
       groups:q=>{const k=CB.strip(q);return G.map(g=>({t:g.t,a:g.a.filter(o=>!k||CB.strip(o.l).includes(k)||CB.strip(g.t).includes(k)).map(o=>({...o,on:o.v===sel.value}))}))},
-      pick:(v,i)=>{sel.value=v;i.value=lab();i.dataset.label=i.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+      pick:(v,i)=>{sel.value=v;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+    /* 코드에서 select 값을 바꿔도(파일에서 자동으로 채울 때 등) 보이는 글자가 따라 바뀌게 한다 */
+    const V=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+    Object.defineProperty(sel,'value',{configurable:true,get(){return V.get.call(sel)},set(v){V.set.call(sel,v);inp.value=lab();inp.dataset.label=inp.value}});
     const had=document.activeElement===sel;
     sel.before(w);sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
     /* 다시 그린 직후에도 쓰던 칸에서 계속 입력할 수 있게, select에 주던 포커스를 새 칸으로 보낸다 */

@@ -7,6 +7,10 @@ const API=(()=>{
   /* 관리자 시연 자료: 사용자, 구입 요청, 구입 이력 (날짜는 오늘 기준으로 만든다) */
   const PW='kwater26';
   const ADMIN={id:'40054178',name:'박이완',site:'hq',role:'admin'};
+  /* 시험용 계정: 아이디·비밀번호가 짧다. 사번 계정은 모두 PW 를 쓴다 */
+  const TEST_ADMIN={id:'admin',name:'관리자 테스트',site:'hq',role:'admin'},TEST_USER={id:'user',name:'사용자 테스트',site:'hq',role:'staff'};
+  const ADMINS=[ADMIN,TEST_ADMIN],PWS={admin:'admin',user:'user'};
+  const findAcct=id=>ADMINS.find(a=>a.id===id)||st.users.find(u=>u.id===id)||(id===TEST_USER.id?TEST_USER:null);
   const ago=n=>{const t=new Date();t.setDate(t.getDate()-n);return iso(t)};
   const hm=n=>ago(n)+' '+['09:10','10:40','13:25','15:50','11:05'][n%5];
   /* 계정: 아이디는 사번. 관리자 1명(박이완), 담당자 5명 */
@@ -16,7 +20,7 @@ const API=(()=>{
     const M={g:'gg17',n:'hg15',d:'yangsan',r:'gg06'},NM={'김가온':'김하은','이나래':'조아현','박다솜':'송유림','최라온':'김지희'};
     if(!st.sites.some(s=>s.id==='hq'))st.sites.push({id:'hq',name:'본사권',region:'본사'},{id:'yangsan',name:'양산정수장',region:'낙동강유역본부'});
     st.items.forEach(r=>{r.site=M[r.site]||r.site;r.maker=vendorFor(r.name)||r.maker});st.log.forEach(l=>{l.site=M[l.site]||l.site;l.who=NM[l.who]||l.who});
-    st.users=ACCOUNTS.map(u=>({...u}));
+    st.users=[...ACCOUNTS,TEST_USER].map(u=>({...u}));
     const P=(site,name,maker,qty,unit,d,by)=>({site,name,maker,qty,unit,d:ago(d),by,ap:ADMIN.name});
     /* 담당자 5명이 꾸준히 일한 것처럼 보이는 추가 이력 (업체는 아래에서 CSV 대표 업체로 맞춘다) */
     const XP=[P('gg17','차아염소산나트륨 12%','',200,'L',38,'김하은'),P('gg17','페놀 표준물질','',100,'mL',55,'김하은'),P('gg17','황산 98%','',4,'L',14,'김하은'),
@@ -108,7 +112,7 @@ const API=(()=>{
   let lastTouch=0;
   const authRead=()=>{try{const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Date.now()-o.t<TTL)return o.id}catch(e){}return null};
   const authWrite=id=>{lastTouch=Date.now();try{id?localStorage.setItem(AKEY,JSON.stringify({id,t:lastTouch})):localStorage.removeItem(AKEY)}catch(e){}};
-  const fixMe=()=>{if(me&&me.role!=='admin')me=st.users.find(u=>u.id===me.id)||me};
+  const fixMe=()=>{if(!st.users.some(u=>u.id===TEST_USER.id))st.users.push({...TEST_USER});if(me&&me.role!=='admin')me=st.users.find(u=>u.id===me.id)||me};
   /* 저장소 종류: 'remote' 서버 공유, 'local' 이 브라우저만, 'nostore' 서버 함수는 있으나 Redis가 연결되지 않음(이때도 브라우저에만 저장) */
   let mode='',baseRev=0;
   const jget=async u=>{const r=await fetch(u,{cache:'no-store'});let b=null;try{b=await r.json()}catch(e){}return{status:r.status,body:b}};
@@ -137,7 +141,7 @@ const API=(()=>{
   const blob=id=>files[id]||new Blob([bin(docOf(st.items.find(r=>r.id===id).name).data)],{type:'application/pdf'});
   const parse=async f=>{const P=window.MSDSREAD;try{const{lib,KoMaps}=await pdfLib(),L=await P.pdfLines(o=>lib.getDocument(o),{CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,disableFontFace:true,verbosity:0},new Uint8Array(await f.arrayBuffer()));
     if(P.sq(L.map(l=>l.t).join('')).length<80)return{error:'scan'};const o=P.parseMsds(L);if(L.table)o.warn.push('표 모양의 자료라 옆 칸 내용이 섞였을 수 있습니다. 응급조치부터 하나씩 비교하세요.');return{result:o}}catch(e){return{error:e&&e.name==='PasswordException'?'password':'broken'}}};
-  const A={session:async()=>{if(!me){const id=authRead();me=id===ADMIN.id?ADMIN:st.users.find(u=>u.id===id)||null;if(me)authWrite(me.id)}return{user:me,mode:'demo'}},store:async()=>mode,login:async(id,pw)=>{const u=String(id||"").trim()===ADMIN.id?ADMIN:st.users.find(x=>x.id===String(id||"").trim());if(!u||pw!==PW)throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");authWrite(u.id);return{user:me=u}},
+  const A={session:async()=>{if(!me){const id=authRead();me=findAcct(id);if(me)authWrite(me.id)}return{user:me,mode:'demo'}},store:async()=>mode,login:async(id,pw)=>{const u=findAcct(String(id||"").trim());if(!u||pw!==(PWS[u.id]||PW))throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");authWrite(u.id);return{user:me=u}},
     reqAdd:async o=>{const it=st.items.find(r=>r.id===o.item);if(st.requests.some(q=>q.st==="pending"&&o.item&&q.item===o.item))throw new Error("이미 승인을 기다리는 요청이 있습니다.");const q={...o,id:"q"+Date.now().toString(36),site:me.site,by:me.name,maker:o.maker||(it?it.maker:""),when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),st:"pending",at:"",ap:"",note:""};st.requests.unshift(q);st.log.unshift({site:q.site,when:q.when,who:me.name,what:"구입 요청함: "+q.name+" "+q.qty+" "+q.unit});rev++;return{rev}},
     reqCancel:async id=>{const i=st.requests.findIndex(q=>q.id===id&&q.st==="pending");if(i<0)throw new Error("이미 처리된 요청입니다.");const q=st.requests.splice(i,1)[0];st.log.unshift({site:q.site,when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),who:me.name,what:"구입 요청을 취소함: "+q.name});rev++;return{rev}},
     reqDecide:async(id,ok,note)=>{const q=st.requests.find(x=>x.id===id);if(!q||q.st!=="pending")throw new Error("이미 처리된 요청입니다.");const now=iso(new Date());q.st=ok?"approved":"rejected";q.at=now;q.ap=me.name;q.note=note||"";

@@ -88,6 +88,16 @@ const API=(()=>{
       LG('hq','정수민',5,'차아염소산나트륨 12%: 업체에 새 MSDS를 요청함'),LG('hq','정수민',10,'페놀 표준물질: 0.5 mL 사용함'),LG('hq','정수민',17,'차아염소산나트륨 12%: 새로 등록함'),
       LG('hg15','조아현',1,'염산 35%: 6 mL 사용함'),LG('hg15','조아현',7,'페놀 표준물질: 남은 양을 적음 (40 mL)'),LG('hg15','조아현',15,'염산 35%: 새로 등록함'),LG('hg15','조아현',19,'염산 35%: 보관 위치를 시약실 선반에서 시약실 산 보관함(으)로 옮김')
     ]);
+    /* 사람마다 한 일(변경 기록)이 15~20건이 되도록, 사업장의 시약으로 사용·확인·점검 기록을 더 채운다 (건수는 사람마다 다르게) */
+    const CK=['MSDS 원본 두기','경고표지 붙이기','1장 요약본 붙이기','작업자 교육하기'];
+    Object.entries({김하은:['gg17',19],김지희:['gg06',16],조아현:['hg15',20],정수민:['hq',15],송유림:['yangsan',17]}).forEach(([who,[site,goal]])=>{
+      const its=st.items.filter(r=>r.site===site),have=st.log.filter(l=>l.who===who).length;
+      for(let i=0;i<goal-have;i++){
+        const r=its[(i*2+1)%its.length],u=+r.daily?+Math.max(+r.daily*(1+i%3),0.01).toFixed(+r.daily<1?2:0):1,lf=Math.min(+r.full||1e9,+(+(r.left||0)+(+r.daily||0.5)*(3+i)).toFixed(1));
+        const what=[`${r.name}: ${u} ${r.unit} 사용함`,`${r.name}: 남은 양을 적음 (${lf.toLocaleString('ko-KR')} ${r.unit})`,`점검표 ‘${CK[(i>>2)%4]}’: 시약 ${its.length}개 모두 확인함`,`${r.name}: 다음 확인일을 ${ago(-(10+i))}로 정함`][i%4];
+        st.log.push({site,who,when:hm(2+i*2+i%3),what});
+      }
+    });
     st.log.sort((x,y)=>x.when<y.when?1:-1);
   }
   init();

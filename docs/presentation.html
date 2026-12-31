@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSDS Partner | 발표자료 (5분)</title>
+<meta name="theme-color" content="#040F22">
+<link rel="icon" type="image/svg+xml" href="img/present/favicon.svg">
+<style>
+@font-face{font-family:Pretendard;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/Pretendard-400.woff2) format("woff2")}
+@font-face{font-family:Pretendard;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/Pretendard-700.woff2) format("woff2")}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#020814;color:#fff;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* ===== 무대 ===== */
+#viewport{position:fixed;inset:0;overflow:hidden;background:#020814}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{
+  position:absolute;inset:0;width:1280px;height:720px;padding:42px 60px 44px;
+  display:none;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(1050px 560px at 10% -6%,rgba(0,91,172,.42),transparent 62%),
+    radial-gradient(900px 520px at 98% 106%,rgba(20,184,166,.30),transparent 60%),
+    #040F22;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.slide.active{display:flex;animation:fade .26s ease}
+.slide>*{position:relative;z-index:1}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
+
+/* ===== 글자 ===== */
+.kick{display:inline-flex;align-items:center;gap:10px;margin:0 0 9px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#5EEAD4}
+.kick::before{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,#38BDF8,#2EE6C5)}
+h1{margin:0;font-size:58px;line-height:1.2;letter-spacing:-.025em;font-weight:700}
+h2{margin:0;font-size:37px;line-height:1.24;letter-spacing:-.02em;font-weight:700;word-break:keep-all}
+.lead{margin:10px 0 0;font-size:18px;line-height:1.55;color:#BCCDDF;word-break:keep-all}
+.grad{background:linear-gradient(90deg,#38BDF8,#5EEAD4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mint{color:#5EEAD4}
+.dim{color:#8FA6C2;font-size:13.5px}
+.head{margin-bottom:16px}
+
+/* ===== 카드·글머리 ===== */
+.card{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 22px;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.card h3{margin:0 0 8px;font-size:19px;line-height:1.35;letter-spacing:-.01em}
+.card p{margin:0;font-size:15px;line-height:1.6;color:#BCCDDF;word-break:keep-all}
+.bullets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.bullets li{position:relative;padding-left:19px;font-size:16.5px;line-height:1.5;color:#DCE7F3;word-break:keep-all}
+.bullets li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:#2EE6C5;box-shadow:0 0 10px rgba(46,230,197,.75)}
+.bullets b{color:#fff}
+.bullets small{display:block;margin-top:2px;font-size:13.5px;line-height:1.5;color:#93A9C4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid rgba(94,234,212,.34);background:rgba(20,184,166,.12);color:#CFFAF4;font-size:13px;font-weight:700;white-space:nowrap}
+.row{display:flex;gap:22px}
+.grow{flex:1;min-width:0}
+.callout{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 18px;border-radius:14px;border:1px solid rgba(94,234,212,.28);background:linear-gradient(90deg,rgba(20,184,166,.16),rgba(56,189,248,.06));font-size:16px;line-height:1.45;color:#E6F7FF;word-break:keep-all}
+.callout b{color:#5EEAD4}
+
+/* ===== 화면 캡처 ===== */
+.shot{margin:0;min-width:0}
+.shot .frame{border-radius:15px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#081a33;box-shadow:0 24px 56px rgba(0,0,0,.45)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{margin-top:8px;font-size:13.5px;line-height:1.45;color:#BCCDDF;word-break:keep-all}
+.shot figcaption b{color:#CFFAF4;font-weight:700}
+
+/* ===== 표지 ===== */
+.cover{justify-content:space-between}
+.cover::after{content:"";position:absolute;right:-170px;top:-190px;width:640px;height:640px;border-radius:50%;border:1px solid rgba(56,189,248,.22);box-shadow:0 0 0 80px rgba(56,189,248,.035),0 0 0 170px rgba(46,230,197,.028);pointer-events:none;z-index:0}
+.cover .ctop{display:flex;align-items:center;gap:14px}
+.cover .ctop img{width:54px;height:54px}
+.brandname{font-size:25px;font-weight:700;letter-spacing:-.01em}
+.brandname em{font-style:normal;background:linear-gradient(90deg,#38BDF8,#2EE6C5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover h1{margin-top:14px;font-size:60px;line-height:1.18}
+.cover .cover-lead{margin-top:18px;font-size:21px;line-height:1.6}
+.cover .cfoot{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.cover code{font-family:inherit;color:#BCCDDF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:1px 6px;border-radius:6px;font-size:12.5px}
+
+/* ===== 용어·문제 ===== */
+.defcard{padding:18px 20px}
+.defcard h3{font-size:18px;margin-bottom:6px}
+.term{display:flex;gap:10px;margin-top:9px}
+.term .tk{flex:none;width:134px;font-size:13.5px;font-weight:700;line-height:1.5;color:#5EEAD4;word-break:keep-all}
+.term .tv{font-size:14.5px;line-height:1.55;color:#DCE7F3;word-break:keep-all}
+.stack{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.stack .card{padding:13px 18px;border-radius:15px}
+.stack .card h3{display:flex;align-items:center;gap:8px;margin-bottom:3px;font-size:16.5px}
+.stack .pnum{font-size:12px;font-weight:700;letter-spacing:.08em;color:#5EEAD4}
+.stack .card p{font-size:14px;line-height:1.5}
+.problem .grid{display:flex;gap:18px;margin-top:14px}
+
+/* ===== 역할 ===== */
+.role{padding:18px 22px}
+.role h3{display:flex;align-items:center;gap:9px;margin-bottom:11px;font-size:19px}
+.role h3 .dot{width:9px;height:9px;border-radius:50%;background:#38BDF8;box-shadow:0 0 12px #38BDF8}
+.role.adm h3 .dot{background:#F59E0B;box-shadow:0 0 12px #F59E0B}
+.role .bullets{gap:9px}
+.role .bullets li{font-size:16.5px}
+
+/* ===== 미니 카드 ===== */
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.mini.two{grid-template-columns:repeat(2,1fr)}
+.mini .card{padding:12px 16px;border-radius:14px}
+.mini h4{margin:0 0 4px;font-size:15px;color:#5EEAD4}
+.mini p{margin:0;font-size:13.5px;line-height:1.5;color:#C6D5E6;word-break:keep-all}
+
+/* ===== 흐름 ===== */
+.flow{display:flex;align-items:center;gap:9px;margin-top:12px}
+.flow .fstep{flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);text-align:center;font-size:14.5px;font-weight:700;color:#E6F7FF}
+.flow .fstep small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#93A9C4}
+.flow .arr{color:#5EEAD4;font-size:17px;flex:none}
+
+/* ===== 마무리 ===== */
+.end{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.end h1{font-size:74px;line-height:1.15}
+.end .endline{margin:18px 0 0;font-size:25px;line-height:1.5;color:#DCE7F3;letter-spacing:-.01em}
+.end .next{margin-top:22px;padding:14px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.045);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.end .next .nt{font-size:13px;font-weight:700;letter-spacing:.12em;color:#5EEAD4}
+.end .endfoot{margin-top:12px}
+
+/* ===== 발표자 도구 ===== */
+#bar{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#38BDF8,#2EE6C5);z-index:30;transition:width .2s ease}
+#hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;background:rgba(4,15,34,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:31;font-size:13px;color:#BCCDDF;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:opacity .25s;white-space:nowrap}
+#hud button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
+#hud button:hover{background:rgba(94,234,212,.18);border-color:rgba(94,234,212,.5)}
+#hud .cnt{min-width:58px;text-align:center;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#hud .ttl{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#CFFAF4;font-weight:700;padding:0 4px}
+#hud .sep{width:1px;height:16px;background:rgba(255,255,255,.18);margin:0 2px}
+#hud .key{font-size:11.5px;color:#8FA6C2;padding-right:4px}
+#notes{position:fixed;left:50%;bottom:68px;transform:translateX(-50%);width:min(920px,calc(100% - 60px));max-height:38vh;overflow:auto;padding:15px 20px;border-radius:14px;background:rgba(6,21,42,.95);border:1px solid rgba(94,234,212,.38);box-shadow:0 22px 50px rgba(0,0,0,.55);z-index:32;font-size:14.5px;line-height:1.65;color:#DCE7F3;display:none}
+#notes.show{display:block}
+#notes b{color:#5EEAD4}
+body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
+
+/* ===== 인쇄 / PDF ===== */
+@media print{
+  @page{size:13.333in 7.5in;margin:0}
+  html,body{height:auto;overflow:visible;background:#040F22}
+  #viewport{position:static;display:block;overflow:visible;background:none}
+  #stage{width:auto;height:auto;position:static;transform:none!important}
+  .slide{display:flex!important;position:relative;inset:auto;animation:none!important;page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  #hud,#bar,#notes{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<div id="viewport">
+<div id="stage">
+
+<!-- 01 표지 -->
+<section class="slide cover active" data-title="표지">
+  <div class="ctop">
+    <img src="img/present/msds-mark.svg" alt="">
+    <span class="brandname">MSDS <em>Partner</em></span>
+  </div>
+  <div>
+    <p class="kick">시약·MSDS 통합 안전관리 · 5분 발표</p>
+    <h1>깨끗한 물을 만드는 현장,<br>시약 안전도 <span class="grad">완벽해야</span> 합니다.</h1>
+    <p class="lead cover-lead">시약 목록부터 MSDS 원본·개정 비교·비치 점검·구입 승인까지<br>현장에서 바로 꺼내 쓰는 한 화면, <b style="color:#fff">MSDS Partner</b>입니다.</p>
+  </div>
+  <div class="cfoot">
+    <div class="chips">
+      <span class="chip">사업장 5곳 · 시약 28건</span>
+      <span class="chip">MSDS 원본 5종</span>
+      <span class="chip">직원 5 · 관리자 1</span>
+    </div>
+    <span class="dim">시연용 웹 앱 <code>index.html</code></span>
+  </div>
+  <div class="say" hidden><b>15초</b> · 안녕하세요. 시약과 MSDS를 한 곳에서 관리하는 <b>MSDS Partner</b>입니다. 현장에서 시약을 안전하게 쓰기 위한 앱을 5분 안에 보여 드리겠습니다.</div>
+</section>
+
+<!-- 02 문제 -->
+<section class="slide problem" data-title="문제: MSDS를 손으로 확인">
+  <div class="head">
+    <p class="kick">PROBLEM · 왜 만들었나요</p>
+    <h2>시약의 안전 문서, <span class="mint">찾기도 확인도</span> 모두 손으로 하고 있었습니다</h2>
+    <p class="lead">진단 준비 중, KOSHA MSDS 번호가 없는 옛 MSDS를 수기로 발견해 업체에서 새로 받아 비치한 경험에서 시작했습니다.</p>
+  </div>
+  <div class="grid">
+    <div class="card defcard" style="width:440px;flex:none">
+      <h3>먼저, <span class="mint">MSDS</span>가 뭔가요?</h3>
+      <div class="term"><span class="tk">MSDS</span><span class="tv">화학물질의 <b>위험성·보호구·응급조치·보관 방법</b>을 적은 안전 문서입니다. 시약을 두는 곳에는 최신본을 비치해야 합니다.</span></div>
+      <div class="term"><span class="tk">KOSHA MSDS 번호</span><span class="tv">안전보건공단이 관리하는 MSDS 고유 번호. 번호가 없으면 <b>옛 자료이거나 공식 자료가 아닐 수</b> 있습니다.</span></div>
+      <div class="term"><span class="tk">신호어</span><span class="tv">위험 정도를 알려 주는 말로, <b>‘위험’</b> 또는 <b>‘경고’</b>가 붙습니다.</span></div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="pnum">01</span>어떤 자료가 옛 것인지 모릅니다</h3><p>KOSHA MSDS 번호가 없거나 최종 개정일이 오래된 자료를 하나씩 열어 확인해야 했습니다.</p></div>
+      <div class="card"><h3><span class="pnum">02</span>날짜를 손으로 확인합니다</h3><p>제조일자나 유효기간이 비어 있거나 이미 지난 시약을 목록에서 눈으로 찾아야 했습니다.</p></div>
+      <div class="card"><h3><span class="pnum">03</span>필요한 순간에 정보가 없습니다</h3><p>쓰려는 시약의 위험성·보호구·응급조치는 두꺼운 MSDS를 뒤져야 나옵니다.</p></div>
+    </div>
+  </div>
+  <div class="callout">확인은 사람이, 기록은 종이로 — <b>같은 일을 반복</b>하고 있었습니다.</div>
+  <div class="say" hidden><b>40초</b> · 먼저 MSDS가 무엇인지부터 말씀드리겠습니다. MSDS는 화학물질의 위험성, 보호구, 응급조치, 보관 방법을 적은 안전 문서입니다. 그런데 진단 준비 중에 <b>KOSHA MSDS 번호가 없는 옛 MSDS</b>를 손으로 찾아낸 적이 있습니다. 어떤 자료가 옛 것인지, 어떤 시약의 유효기간이 지났는지 하나씩 열어 봐야 했습니다. 이 반복을 줄이자는 것이 출발점입니다.</div>
+</section>
+
+<!-- 03 해결 -->
+<section class="slide" data-title="해결: 한 곳에 모은 안전관리">
+  <div class="head">
+    <p class="kick">SOLUTION · 한 줄 소개</p>
+    <h2>시약과 MSDS를 <span class="mint">한 곳</span>에 모은 안전관리 앱</h2>
+    <p class="lead">직원은 현장에서 바로 꺼내 쓰고, 관리자는 사업장 전체를 한눈에 봅니다.</p>
+  </div>
+  <div class="row">
+    <div class="card role grow">
+      <h3><span class="dot"></span>직원 · 사업장 담당</h3>
+      <ul class="bullets">
+        <li><b>오늘 할 일</b> — 앱이 알아서 골라 주는 할 일 목록</li>
+        <li><b>시약 목록·상세</b> — 남은 양, MSDS 상태, 보관 위치</li>
+        <li><b>응급 상황</b> · MSDS 원본 · 1장 요약본</li>
+        <li><b>개정 비교</b> · <b>비치 점검표</b></li>
+        <li><b>구입 요청</b> — 부족해진 시약을 바로 요청</li>
+      </ul>
+    </div>
+    <div class="card role adm grow">
+      <h3><span class="dot"></span>관리자 · 본사</h3>
+      <ul class="bullets">
+        <li><b>전체 현황 대시보드</b> — 지금 상태를 숫자로</li>
+        <li><b>구입 승인·반려</b> — 사업장별 요청 검토</li>
+        <li><b>사업장별 약품 현황</b> — 부족한 시약·확인 필요</li>
+        <li><b>사업장별 구입 이력</b> — 필터·CSV 내려받기</li>
+        <li><b>사용자·발령 관리</b> — 계정과 사업장 관리</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mini">
+    <div class="card"><h4>① 할 일 자동 계산</h4><p>남은 양·유효기간·MSDS 상태를 보고 오늘 할 일을 앱이 대신 정리합니다.</p></div>
+    <div class="card"><h4>② 원본 + 한 장 요약</h4><p>MSDS 원본은 그대로 두고, 현장에는 꼭 필요한 내용만 한 장으로 뽑아 줍니다.</p></div>
+    <div class="card"><h4>③ 요청 → 승인 → 발주</h4><p>부족한 시약은 직원이 요청하고, 관리자가 승인하면 발주함으로 바뀝니다.</p></div>
+  </div>
+  <div class="say" hidden><b>35초</b> · 그래서 시약과 MSDS를 한 곳에 모았습니다. 직원은 자기 사업장에서 오늘 할 일을 보고 바로 조치하고, 관리자는 전체 사업장 현황을 보며 승인합니다. 핵심은 세 가지입니다. 할 일은 앱이 자동으로 계산하고, MSDS는 원본과 한 장 요약본을 함께 주며, 구입 요청부터 승인까지 한 줄로 이어집니다.</div>
+</section>
+
+<!-- 04 첫 화면 -->
+<section class="slide" data-title="직원 첫 화면: 오늘 할 일·시약 목록">
+  <div class="head">
+    <p class="kick">01 · 직원이 로그인하면</p>
+    <h2>오늘 할 일과 시약 상태를 <span class="mint">앱이 먼저</span> 보여 줍니다</h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/03-home.jpg" alt="오늘 할 일 화면"></div>
+      <figcaption><b>① 오늘 할 일</b> — 김하은 · 충남중부권지사. 지금 해야 할 일 9건을 앱이 골라 줍니다 (지금 바로 3 · 이번 주 5 · 그다음 1)</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/04-list.jpg" alt="시약 목록 화면"></div>
+      <figcaption><b>② 시약 목록</b> — 시약 6건의 상태를 한눈에. 남은 양 비커를 누르면 사용량을 적고, 부족해지면 바로 ‘발주 필요’로 바뀝니다</figcaption>
+    </figure>
+  </div>
+  <div class="callout">할 일은 <b>남은 양 · 유효기간 · MSDS 상태</b>로 자동 계산됩니다. 함께 두면 안 되는 약품은 떨어뜨리도록 안내합니다.</div>
+  <div class="say" hidden><b>35초</b> · 직원이 로그인하면 먼저 <b>오늘 할 일</b>이 나옵니다. 지금 해야 할 일 9건을 앱이 골라 줍니다. 옆의 시약 목록에서는 시약마다 상태를 배지로 보여 주고, 남은 양을 누르면 사용량을 적을 수 있습니다. 적은 만큼 남은 양이 줄어서 발주가 필요한지 바로 바뀝니다.</div>
+</section>
+
+<!-- 05 상세·응급 -->
+<section class="slide" data-title="시약 상세와 응급 상황">
+  <div class="head">
+    <p class="kick">02 · 시약을 눌렀을 때</p>
+    <h2>위험한 순간, <span class="mint">버튼 하나로</span> 응급조치까지</h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/05-detail.jpg" alt="시약 상세 창"></div>
+      <figcaption><b>① 시약 상세</b> — 염산 35%: 남은 양 1 L(20%), 보관 위치, 날짜, KOSHA 번호, 신호어 ‘위험’</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/06-sos.jpg" alt="응급 상황 창"></div>
+      <figcaption><b>② 응급 상황</b> — “위급하면 먼저 119에 신고하세요”와 눈·피부·들이마심·삼킴별 조치</figcaption>
+    </figure>
+  </div>
+  <div class="mini">
+    <div class="card"><h4>상태를 한눈에</h4><p>남은 양 · 보관 위치 · 제조일자/유효기간 · MSDS 상태를 한 창에 모았습니다.</p></div>
+    <div class="card"><h4>응급 상황 버튼</h4><p>119 전화 버튼과 노출 경로별 응급조치를 바로 보여 줍니다.</p></div>
+    <div class="card"><h4>옛 자료 경고</h4><p>옛 MSDS로 적은 내용이면 “새 MSDS로 다시 확인하세요”를 표시합니다.</p></div>
+  </div>
+  <div class="say" hidden><b>35초</b> · 시약을 누르면 남은 양, 보관 위치, 날짜, MSDS 상태가 한눈에 보입니다. 위험한 순간에는 <b>응급 상황</b> 버튼을 누릅니다. 먼저 119에 신고하라는 안내와 함께 눈, 피부, 들이마심, 삼킴별 응급조치가 바로 나옵니다. 옛 MSDS로 적은 내용에는 다시 확인하라는 경고도 붙습니다.</div>
+</section>
+
+<!-- 06 원본·요약본 -->
+<section class="slide" data-title="MSDS 원본과 1장 요약본">
+  <div class="head">
+    <p class="kick">03 · MSDS를 보는 두 가지 방법</p>
+    <h2>원본은 그대로, 현장에는 <span class="mint">한 장 요약본</span></h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/07-file.jpg" alt="MSDS 원본 뷰어"></div>
+      <figcaption><b>① MSDS 원본</b> — 앱 안에서 PDF를 바로 보고 확대·축소·내려받기. 업체가 준 원본이 있으면 올려서 교체합니다</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/08-sheet.jpg" alt="1장 요약본"></div>
+      <figcaption><b>② 1장 요약본</b> — 위험성·보호구·보관·함께 두면 안 되는 물질만 뽑아 인쇄하거나 PDF로 저장</figcaption>
+    </figure>
+  </div>
+  <div class="mini two">
+    <div class="card"><h4>출처를 분명하게</h4><p>공공 MSDS는 ‘참고 자료’임을 화면에 적고, 업체가 준 이 제품의 MSDS와 구분합니다.</p></div>
+    <div class="card"><h4>근거를 함께</h4><p>“MSDS 2번”, “MSDS 8번”처럼 원문 항목 번호를 붙여 믿고 볼 수 있게 했습니다.</p></div>
+  </div>
+  <div class="say" hidden><b>35초</b> · MSDS 원본은 앱 안에서 바로 볼 수 있고, 확대하거나 내려받을 수 있습니다. 공공 자료는 참고용이라는 점을 분명히 적고, 업체가 준 원본이 있으면 올려서 바꿀 수 있습니다. 그리고 현장에서 다 읽기 어려운 내용은 <b>한 장 요약본</b>으로 뽑았습니다. 위험성, 보호구, 보관, 함께 두면 안 되는 물질만 담아 인쇄하거나 PDF로 저장할 수 있습니다.</div>
+</section>
+
+<!-- 07 개정 비교·점검표 -->
+<section class="slide" data-title="개정 비교와 비치 점검표">
+  <div class="head">
+    <p class="kick">04 · 바뀐 내용 확인과 현장 점검</p>
+    <h2>새 MSDS는 <span class="mint">무엇이 바뀌었는지</span>, 현장은 점검표로</h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/09-diff.jpg" alt="개정 비교 화면"></div>
+      <figcaption><b>① 개정 비교</b> — 폴리염화알루미늄 17%: 개정일 2024-03-10 → 2025-08-08, 신호어 없음 → 경고, 보호구 변경</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/10-check.jpg" alt="비치 점검표"></div>
+      <figcaption><b>② 비치 점검표</b> — 5개 항목 × 시약 6건 = 30칸 중 22칸 확인(73%). 체크하면 진행률이 자동으로 계산됩니다</figcaption>
+    </figure>
+  </div>
+  <div class="mini two">
+    <div class="card"><h4>개정 비교</h4><p>이전 MSDS와 새 MSDS를 항목별로 나란히 보여 주고, ‘개정 내용 확인함’을 누르면 변경 기록에 남습니다.</p></div>
+    <div class="card"><h4>비치 점검표 5가지</h4><p>MSDS 원본 두기 · 경고표지 붙이기 · 1장 요약본 붙이기 · 작업자 교육하기 · 개정 확인하기</p></div>
+  </div>
+  <div class="say" hidden><b>30초</b> · 새 MSDS가 오면 <b>개정 비교</b> 화면에서 이전 자료와 새 자료를 나란히 보여 줍니다. 개정일, 신호어, 보호구가 어떻게 바뀌었는지 바로 보입니다. <b>비치 점검표</b>는 MSDS 원본, 경고표지, 요약본, 작업자 교육, 개정 확인 다섯 가지를 시약별로 체크하고 진행률을 자동으로 계산합니다.</div>
+</section>
+
+<!-- 08 구입 요청·승인 -->
+<section class="slide" data-title="구입 요청과 승인">
+  <div class="head">
+    <p class="kick">05 · 부족한 시약은 어떻게 사나요</p>
+    <h2>직원이 요청하고, 관리자가 <span class="mint">검토해 승인</span>합니다</h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/11-req.jpg" alt="구입 요청 목록"></div>
+      <figcaption><b>① 직원 · 구입 요청</b> — 시약이 부족해지면 시약명·수량·사유·필요일을 적어 요청합니다</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/13-adm-req.jpg" alt="관리자 구입 승인"></div>
+      <figcaption><b>② 관리자 · 구입 승인</b> — 승인 대기 7 · 승인됨 15 · 반려됨 2 · 전체 24. 사업장별로 검토합니다</figcaption>
+    </figure>
+  </div>
+  <div class="flow">
+    <div class="fstep">직원 요청<small>시약 · 수량 · 사유 · 필요일</small></div>
+    <span class="arr">→</span>
+    <div class="fstep">관리자 검토<small>지금 재고와 사업장 현황 확인</small></div>
+    <span class="arr">→</span>
+    <div class="fstep">승인 / 반려<small>승인하면 구입 이력에 등록</small></div>
+    <span class="arr">→</span>
+    <div class="fstep">발주함 표시<small>해당 시약이 ‘발주함’으로 바뀜</small></div>
+  </div>
+  <div class="say" hidden><b>30초</b> · 시약이 부족해지면 직원이 구입을 요청합니다. 시약명을 검색해 판매 업체 후보와 함께 수량, 사유, 필요일을 적습니다. 관리자는 사업장별 요청을 검토해 승인하거나 반려합니다. 승인하면 구입 이력에 올라가고, 그 시약은 발주함으로 표시됩니다.</div>
+</section>
+
+<!-- 09 관리자 -->
+<section class="slide" data-title="관리자: 전체 사업장 한눈에">
+  <div class="head">
+    <p class="kick">06 · 관리자 화면</p>
+    <h2>전체 사업장 현황을 <span class="mint">숫자와 목록</span>으로 한눈에</h2>
+  </div>
+  <div class="row">
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/12-adm-dash.jpg" alt="관리자 대시보드"></div>
+      <figcaption><b>① 전체 현황 대시보드</b> — 승인 대기 7 · 발주 필요 7 · 이번 달 구입 12 · MSDS 확인 필요 8 · 유효기간 확인 5</figcaption>
+    </figure>
+    <figure class="shot grow">
+      <div class="frame"><img src="img/present/14-adm-stock.jpg" alt="사업장별 약품 현황"></div>
+      <figcaption><b>② 사업장별 약품 현황</b> — 5개 사업장·시약 28건. 사업장마다 발주 필요·MSDS 확인 건수를 보여 줍니다</figcaption>
+    </figure>
+  </div>
+  <div class="mini two">
+    <div class="card"><h4>대시보드에서 바로 처리</h4><p>오래 기다린 승인 요청부터 승인·반려 버튼으로 처리합니다.</p></div>
+    <div class="card"><h4>구입 이력 · 사용자 관리</h4><p>구입 이력 35건은 유역본부·사업장·검색으로 걸러 CSV로 내려받고, 계정과 사업장 발령을 관리합니다.</p></div>
+  </div>
+  <div class="say" hidden><b>25초</b> · 관리자 대시보드에는 승인 대기, 발주 필요, MSDS 확인 필요 같은 숫자가 한 화면에 모입니다. 사업장별로 시약이 몇 건이고 무엇이 부족한지도 볼 수 있고, 구입 이력은 필터와 검색으로 찾아 CSV로 내려받을 수 있습니다.</div>
+</section>
+
+<!-- 10 마무리 -->
+<section class="slide" data-title="마무리">
+  <div class="end">
+    <p class="kick">MSDS PARTNER · 5분 요약</p>
+    <h1>감사합니다.</h1>
+    <p class="endline">확인은 앱이, 판단은 사람이. — <span class="grad">MSDS Partner</span></p>
+    <div class="next">
+      <span class="nt">다음 단계</span>
+      <div class="chips">
+        <span class="chip">서버 저장 연결 (Vercel + Upstash Redis)</span>
+        <span class="chip">유효기간 자동 알림</span>
+        <span class="chip">업체 요청 · 외부 조회 자동화</span>
+      </div>
+    </div>
+    <p class="dim endfoot">시연 앱: <code style="font-family:inherit;color:#BCCDDF">index.html</code> · 배포: msds-partner.vercel.app · 발표 멘트는 <b style="color:#5EEAD4;font-weight:700">N</b> 키로 볼 수 있습니다</p>
+  </div>
+  <div class="say" hidden><b>15초</b> · 정리하면, MSDS Partner는 시약과 MSDS를 한 곳에 모아 확인과 기록을 줄여 주는 앱입니다. 앞으로 서버 저장을 연결해 여러 사업장이 함께 쓰고, 유효기간 알림과 업체 요청 자동화로 넓혀 가겠습니다. 감사합니다.</div>
+</section>
+
+</div>
+</div>
+
+<div id="hud" role="group" aria-label="슬라이드 이동">
+  <button type="button" id="prev" aria-label="이전 슬라이드">‹</button>
+  <span class="cnt" id="cnt">1 / 1</span>
+  <button type="button" id="next" aria-label="다음 슬라이드">›</button>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="ttl" id="ttl"></span>
+  <span class="key">N 노트 · H 숨기기 · F 전체 화면</span>
+</div>
+<div id="notes" role="note" aria-live="polite"></div>
+
+<script>
+(function(){
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var cnt = document.getElementById('cnt');
+  var ttl = document.getElementById('ttl');
+  var bar = document.getElementById('bar');
+  var notes = document.getElementById('notes');
+  var cur = 0;
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  function show(i, fromHash){
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function(el, k){ el.classList.toggle('active', k === cur); });
+    cnt.textContent = (cur + 1) + ' / ' + slides.length;
+    ttl.textContent = slides[cur].dataset.title || '';
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    var say = slides[cur].querySelector('.say');
+    notes.innerHTML = say ? '<b>발표 멘트</b> · ' + say.innerHTML : '';
+    if (!fromHash) {
+      try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+    }
+  }
+  function step(d){ show(cur + d); }
+
+  window.addEventListener('resize', fit);
+  document.getElementById('prev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('next').addEventListener('click', function(){ step(1); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); step(1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); step(-1); }
+    else if (k === 'Home') { e.preventDefault(); show(0); }
+    else if (k === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (k === 'n' || k === 'N') { notes.classList.toggle('show'); }
+    else if (k === 'h' || k === 'H') { document.body.classList.toggle('hidehud'); }
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+      else if (document.exitFullscreen) { document.exitFullscreen(); }
+    }
+  });
+
+  var m = /^#(\d+)$/.exec(location.hash);
+  var start = m ? Math.min(slides.length, Math.max(1, parseInt(m[1], 10))) - 1 : 0;
+  fit();
+  show(start, true);
+})();
+</script>
+</body>
+</html>

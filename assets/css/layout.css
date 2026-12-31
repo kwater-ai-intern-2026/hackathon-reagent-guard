@@ -110,15 +110,3 @@ h2.t{font-size:19px;letter-spacing:-.01em}
 #sideClose svg.i{width:17px;height:17px;transition:transform .22s ease}
 .closed #sideClose svg.i{transform:rotate(180deg)}
 @media(hover:hover){#sideClose:hover{width:28px}}
-
-/* 오른쪽 아래 도움 도우미: 안경 쓴 물방울 */
-.bot{position:fixed;right:22px;bottom:18px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:0;border:0;border-radius:16px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bot-say{position:relative;margin:0 30px 6px 0;padding:9px 16px;border:2px solid #2f6fd0;border-radius:12px;background:#fff;color:#14202b;font-size:15px;font-weight:600;line-height:1.35;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:botSay 3.2s ease-in-out infinite}
-.bot-say::after{content:"";position:absolute;right:20px;bottom:-7px;width:11px;height:11px;background:#fff;border-right:2px solid #2f6fd0;border-bottom:2px solid #2f6fd0;transform:rotate(45deg);border-radius:0 0 4px 0}
-.bot-fig{display:block;width:72px;height:80px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));animation:botBob 2.8s ease-in-out infinite}
-.bot-fig svg{display:block;width:100%;height:100%;overflow:visible}
-@keyframes botBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
-@keyframes botSay{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.botgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(max-width:860px){.bot{right:14px;bottom:14px}.bot-fig{width:58px;height:64px}.bot-say{font-size:12.5px;padding:7px 12px;margin-right:22px}.bot-say::after{right:14px}}
-@media(prefers-reduced-motion:reduce){.bot-fig,.bot-say{animation:none!important}}

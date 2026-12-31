@@ -26,9 +26,6 @@ const ACT={
   home:b=>{const v=b.dataset.v;S.home=S.home===v?'all':v;S.more=false;render();const n=document.querySelector(`[data-act=home][data-v="${v}"]`);if(n)n.focus({preventScroll:true});const r=$('.today').getBoundingClientRect();if(r.top<0||$('#todo').getBoundingClientRect().top>innerHeight*.6)$('#todo').scrollIntoView({block:'start'})},
   logout:()=>{API.logout().catch(()=>{});signedOut(true)},
   go:b=>{S.view=b.dataset.v;render();scrollTo(0,0)},
-  bot:()=>{const adm=S.user.role==='admin',go=adm?[['adm_dash','대시보드'],['adm_req','구입 승인'],['adm_buy','구입 이력'],['adm_stock','약품 현황'],['adm_users','사용자·발령']]:[['home','오늘 할 일'],['list','시약 목록'],['req','구입 요청'],['diff','개정 비교'],['check','비치 점검표'],['account','계정 확인']];
-    open('무엇을 도와드릴까요?',`<p>가고 싶은 화면을 고르면 바로 옮겨 드려요.</p><div class="botgo">${go.map(([v,t])=>`<button type="button" class="btn" data-act="botgo" data-v="${v}">${t}</button>`).join('')}</div><p class="dim">시약 이름을 누르면 상세 화면에서 MSDS 원본과 1장 요약본을 볼 수 있어요.</p>${adm?'':'<button type="button" class="btn" data-act="msdshelp">MSDS 상태가 무슨 뜻인가요?</button>'}`)},
-  botgo:b=>{D.close();ACT.go(b)},
   site:b=>{S.site=b.dataset.id;S.sheet=null;if(S.view==='account'||S.view==='req'||S.view.startsWith('adm_'))S.view='home';S.home='all';clear();$('#sq').value='';render();scrollTo(0,0)},
   use:b=>{S.use=b.dataset.v;S.q='';render()},
   filter:b=>{S.filter=b.dataset.v;S.q='';$('#q').value='';drawList()},

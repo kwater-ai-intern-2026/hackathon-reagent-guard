@@ -60,22 +60,22 @@ const API=(()=>{
     /* 본사권(정수민)은 시약이 하나도 없었다: 다른 사업장 시약을 본떠 3종을 넣는다. 점검은 모두 끝낸 상태 */
     const back=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-n);return iso(t)};
     const clone=(from,id,over)=>{const o=JSON.parse(JSON.stringify(st.items.find(r=>r.id===from)));Object.assign(o,{id,site:'hq',st:'new',ordered:'',orderQty:'',asked:'',placed:'',next:'',diff:null,recheck:false,stop:false,check:{original:true,label:true,sheet:true,train:true,review:true}},over);o.hist=[{d:o.hist[0].d,q:o.left}];o.qty=over.qty;o.maker=vendorFor(o.name)||o.maker;return o};
-    st.items.push(clone('r10','r16',{place:'본사 시험실 시약장 1',left:45,unit:'L',qty:'45 L',daily:1.5,full:100,rev:ago(40),made:ago(70),exp:ago(-300)}),
-      clone('r6','r17',{place:'본사 시험실 산 보관함',left:6,unit:'L',qty:'6 L',daily:0.1,full:8,rev:ago(35),made:ago(60),exp:ago(-500),recheck:true}),
-      clone('r11','r18',{place:'본사 시험실 산 보관함',left:3,unit:'L',qty:'3 L',daily:0.2,full:5,rev:ago(30),made:ago(45),exp:ago(-400)}));
+    st.items.push(clone('r10','r16',{place:'본사 시험실 시약장 1',left:45,unit:'L',qty:'45 L',daily:1.5,full:100,made:ago(70),exp:ago(-300)}),
+      clone('r6','r17',{place:'본사 시험실 산 보관함',left:6,unit:'L',qty:'6 L',daily:0.1,full:8,made:ago(60),exp:ago(-500),recheck:true}),
+      clone('r11','r18',{place:'본사 시험실 산 보관함',left:3,unit:'L',qty:'3 L',daily:0.2,full:5,made:ago(45),exp:ago(-400)}));
     /* 담당자마다 시약을 5~6종으로 늘리고, 관리하는 중인 모습이 보이게 상태를 섞는다 (금산권지사는 시약 2종·할 일 0건이었다) */
     const X=(from,id,site,over)=>st.items.push(clone(from,id,{site,...over}));
-    X('r10','r19','gg06',{place:'약품동 1층',left:380,unit:'L',qty:'380 L',daily:18,full:1200,rev:ago(60),made:ago(80),exp:ago(-280)});                                  // 발주할 때가 됨
-    X('r6','r20','gg06',{place:'수질분석실 시약장 1',left:3,unit:'L',qty:'3 L',daily:0.05,full:5,rev:ago(90),made:ago(700),exp:ago(-18),ordered:ago(3),orderQty:4});     // 유효기간 임박, 발주함
+    X('r10','r19','gg06',{place:'약품동 1층',left:380,unit:'L',qty:'380 L',daily:18,full:1200,made:ago(80),exp:ago(-280)});                                  // 발주할 때가 됨
+    X('r6','r20','gg06',{place:'수질분석실 시약장 1',left:3,unit:'L',qty:'3 L',daily:0.05,full:5,made:ago(700),exp:ago(-18),ordered:ago(3),orderQty:4});     // 유효기간 임박, 발주함
     X('r4','r21','gg06',{place:'독성시약 냉장고 1',left:70,unit:'mL',qty:'70 mL',daily:0.6,full:100,st:'old',no:'',rev:ago(900),made:ago(300),exp:ago(-200)});            // 옛 MSDS: 새 MSDS 요청 필요
     X('r11','r22','gg06',{place:'수질실험실 시약장 1',left:450,unit:'mL',qty:'450 mL',daily:4,full:1000,st:'ask',no:'',asked:ago(9),rev:ago(500),made:ago(200),exp:ago(-400)}); // MSDS 답변 기다리는 중
-    X('r10','r25','yangsan',{place:'수질실험실 시약장 2',left:12,unit:'L',qty:'12 L',daily:0.2,full:20,rev:ago(50),made:ago(90),exp:ago(-12),ordered:ago(2),orderQty:10});                              // 유효기간 임박
-    X('r9','r26','yangsan',{place:'수질실험실 폐수 처리조',left:600,unit:'L',qty:'600 L',daily:25,full:1000,rev:ago(25),made:ago(40),exp:ago(-320)});                      // 발주할 때가 됨
+    X('r10','r25','yangsan',{place:'수질실험실 시약장 2',left:12,unit:'L',qty:'12 L',daily:0.2,full:20,made:ago(90),exp:ago(-12),ordered:ago(2),orderQty:10});                              // 유효기간 임박
+    X('r9','r26','yangsan',{place:'수질실험실 폐수 처리조',left:600,unit:'L',qty:'600 L',daily:25,full:1000,made:ago(40),exp:ago(-320)});                      // 발주할 때가 됨
     X('r15','r27','hq',{place:'본사 시험실 소독제 보관함',left:12,unit:'L',qty:'12 L',daily:0.3,full:20,st:'ask',no:'',asked:ago(4),rev:ago(400),made:ago(100),exp:ago(-150)});  // MSDS 답변 기다리는 중
-    X('r13','r28','hq',{place:'본사 시험실 냉장고',left:80,unit:'mL',qty:'80 mL',daily:0.3,full:100,rev:ago(20),made:ago(50),exp:ago(-12)});   // 유효기간 임박
-    X('r11','r29','hg15',{place:'시약실 산 보관함',left:800,unit:'mL',qty:'800 mL',daily:3,full:1000,rev:ago(30),made:ago(60),exp:ago(-340),
+    X('r13','r28','hq',{place:'본사 시험실 냉장고',left:80,unit:'mL',qty:'80 mL',daily:0.3,full:100,made:ago(50),exp:ago(-12)});   // 유효기간 임박
+    X('r11','r29','hg15',{place:'시약실 산 보관함',left:800,unit:'mL',qty:'800 mL',daily:3,full:1000,made:ago(60),exp:ago(-340),
       diff:{old:{'최종 개정일':ago(900),'보호구':'면장갑, 일반 보안경'},now:{'최종 개정일':ago(30),'보호구':'안면보호구, 내산 장갑'}}});                                   // MSDS 개정 확인
-    X('r13','r30','hg15',{place:'시약실 냉장고',left:40,unit:'mL',qty:'40 mL',daily:0.5,full:100,rev:ago(200),made:ago(400),exp:ago(3)});                                     // 기간 지남
+    X('r13','r30','hg15',{place:'시약실 냉장고',left:40,unit:'mL',qty:'40 mL',daily:0.5,full:100,made:ago(400),exp:ago(3)});                                     // 기간 지남
     Object.assign(st.items.find(r=>r.id==='r7'),{ordered:ago(4),orderQty:400});   // 조아현: 차아염소산나트륨 발주 진행 중
     /* 하루 사용량이 적혀 있는 시약에는 앞선 사용 기록을 채운다 (기록이 같은 속도로 줄어든 모양) */
     st.items.forEach(r=>{const dl=+r.daily,l=r.hist.length===1&&r.hist[0];if(!dl||!l)return;const pts=[24,16,8].map(n=>({d:back(l.d,n),q:+(l.q+dl*n).toFixed(2)}));if(pts[0].q<=(+r.full||Infinity))r.hist=[...pts,l]});

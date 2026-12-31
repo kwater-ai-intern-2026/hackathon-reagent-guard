@@ -1,12 +1,13 @@
-"""KOSHA MSDS 수집 + 전처리 (표준 라이브러리만 사용).
+"""KOSHA MSDS 수집 (표준 라이브러리만 사용). 내 컴퓨터에서 돌리는 수집 도구(수집 DB·결과 CSV 는 git 제외).
 
-  python msds_pipeline.py                 수집(오늘 한도까지) 후 CSV 내보내기
-  python msds_pipeline.py run --limit 9   이번에 9종만
-  python msds_pipeline.py status          진행 상황
-  python msds_pipeline.py export          CSV 만 다시 생성 (API 호출 없음)
-  python msds_pipeline.py reset           수집 데이터 초기화 (처음부터 다시)
+  python collect.py                 수집(오늘 한도까지) 후 CSV 내보내기
+  python collect.py run --limit 9   이번에 9종만
+  python collect.py status          진행 상황
+  python collect.py export                CSV 만 다시 생성 (API 호출 없음)
+  python collect.py reset           수집 데이터 초기화 (처음부터 다시)
 
-원본은 msds.db 에 그대로 보관하고, 정리한 결과는 out/ 에 CSV 로 만든다.
+원본은 msds.db 에 그대로 보관한다. export 때 out/ 에 항목별 CSV 와 dataset/msds_dataset.csv 형식의
+out/msds_dataset.csv 를 만든다 (만드는 규칙은 build_dataset.py). 이 파일을 확인한 뒤 직접 dataset/ 에 옮긴다.
 """
 import argparse
 import csv
@@ -20,6 +21,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import re
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,7 +44,7 @@ class Failed(Exception):
 
 def load_key():
     key = os.environ.get("KOSHA_KEY")
-    for path in (HERE / ".env", HERE.parent / ".env"):
+    for path in (HERE / ".env", HERE.parent.parent / ".env"):
         if key:
             break
         if path.exists():
@@ -151,7 +154,7 @@ def save(db, cas, chems, items):
             cid = c["chemId"]
             db.execute("DELETE FROM items WHERE chem_id=?", (cid,))
             db.execute("INSERT OR REPLACE INTO chemicals VALUES(?,?,?,?,?,?,?,?)",
-                       (cid, cas, c.get("chemNameKor"), c.get("keNo"), c.get("unNo"),
+                       (cid, cas, clean_name(c.get("chemNameKor")), c.get("keNo"), c.get("unNo"),
                         c.get("enNo"), c.get("lastDate"), now))
         db.executemany("INSERT INTO items VALUES(?,?,?,?,?,?,?,?)", items)
         db.execute("INSERT INTO queue(cas,status) VALUES(?,'done') ON CONFLICT(cas) "
@@ -166,13 +169,13 @@ def reset(db, yes):
     with db:
         for table in ("queue", "chemicals", "items"):
             db.execute(f"DELETE FROM {table}")
-    for name in ("chemicals.csv", "items_clean.csv", "item_values.csv"):
+    for name in ("chemicals.csv", "items_clean.csv", "item_values.csv", "msds_dataset.csv"):
         for path in (OUT / name, OUT / (name + ".tmp")):
             try:
                 path.unlink(missing_ok=True)
             except PermissionError:
                 print(f"{path.name} 이 열려 있어 지우지 못했습니다. 엑셀을 닫고 직접 삭제하세요.")
-    print("초기화했습니다. python msds_pipeline.py 로 처음부터 수집합니다.")
+    print("초기화했습니다. python collect.py 로 처음부터 수집합니다.")
 
 
 def fetch_chemical(db, key, limit, cas):
@@ -220,6 +223,11 @@ def run(db, max_new, limit):
         print(f"[{i}/{len(todo)}] 완료 {cas} {len(items)}행 (오늘 호출 {used_today(db)})")
 
 
+def clean_name(text):
+    """시약 이름: HTML 문자(&#39; 등)를 되돌리고 공백을 정리한다. (예전 코드는 항목 값만 정리해서 이름에 &#39; 가 남았다)"""
+    return " ".join(unicodedata.normalize("NFC", html.unescape(text or "")).split())
+
+
 def clean(text):
     """HTML 문자 변환, '|' 분리, 빈 조각 제거. 내용 자체는 바꾸지 않는다."""
     text = html.unescape(text or "").replace("\r\n", "\n")
@@ -260,6 +268,8 @@ def export(db):
               "is_heading", "no_data", "has_placeholder", "raw"], wide)
     write_csv("item_values.csv", ["chem_id", "cas", "section", "code", "name", "seq", "value"], long)
     print(f"내보내기 완료: {OUT} (항목 {len(wide)}행, 값 {len(long)}행)")
+    import build_dataset
+    build_dataset.build(db, OUT / "msds_dataset.csv")
 
 
 def status(db, limit):

@@ -3,8 +3,9 @@
 .env.*
 !.env.example
 
-# 내 컴퓨터에서만 쓰는 MSDS 수집 작업 폴더 (코드·원본 DB·중간 결과 모두)
-msds_local/
+# MSDS 수집 도구(tools/msds)의 내 컴퓨터 전용 결과: 수집 DB와 새로 만든 데이터셋 (DB는 아래 *.db 로도 제외)
+tools/msds/msds.db
+tools/msds/out/msds_dataset.csv
 
 # 파이썬 환경·캐시
 .venv/

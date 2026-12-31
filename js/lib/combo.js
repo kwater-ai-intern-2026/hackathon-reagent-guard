@@ -3,7 +3,7 @@
      groups(q)  보여 줄 목록 [{t:'묶음 이름', a:[{v:값, l:보이는 글자, m:오른쪽 안내(HTML), on:지금 값이면 true}]}]
      pick(v,입력칸)  하나를 골랐을 때      input(입력칸)  글자를 쓸 때(선택)
      free  목록에 없는 글자도 그대로 쓴다   ro  글자는 못 쓰고 고르기만 한다(항목이 적은 목록)
-     none  결과가 없을 때 안내(HTML)        max·minW·maxH  최대 개수, 목록 최소 너비, 목록 최대 높이
+     none  결과가 없을 때 안내(HTML)        max·minW·maxH  최대 개수(묶음이 여럿이면 골고루 나눔), 목록 최소 너비, 목록 최대 높이
    <select data-cb> 는 자동으로 콤보박스로 바꾸고, 원래 select는 숨긴 채 값만 이어 둔다(폼과 change 처리는 그대로). */
 const CB={
   reg:{},n:0,cur:null,
@@ -42,8 +42,11 @@ const CB={
     const ul=CB.list(inp),q=c.ro?'':CB.query(inp),MAX=c.max||60,gs=c.groups(q);
     let n=0,i=0,total=0,cur=null,html='';
     gs.forEach(g=>total+=g.a.length);
-    gs.forEach(g=>{
-      const rows=g.a.map(o=>{if(n>=MAX)return'';n++;const id=`${ul.id}-${i++}`;if(o.on)cur=id;
+    /* 앞 묶음이 자리를 다 차지하지 않게, 묶음마다 한 칸씩 돌아가며 나눈다 */
+    const cap=gs.map(()=>0);
+    for(let left=Math.min(MAX,total);left>0;)gs.forEach((g,k)=>{if(left>0&&cap[k]<g.a.length){cap[k]++;left--}});
+    gs.forEach((g,k)=>{
+      const rows=g.a.slice(0,cap[k]).map(o=>{n++;const id=`${ul.id}-${i++}`;if(o.on)cur=id;
         return `<li role="option" id="${id}" data-v="${esc(o.v)}" aria-selected="false"><span class="cn">${CB.hi(o.l,q)}</span><span class="cm">${o.m||''}</span></li>`}).join('');
       if(rows)html+=(g.t?`<li role="presentation" class="cg">${esc(g.t)} <small>${g.a.length}</small></li>`:'')+rows;
     });

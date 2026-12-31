@@ -38,7 +38,7 @@ function todo(r){
 /* MSDS 상태: 서류 그림과 세 칸 막대로, 어디까지 왔는지 보여 준다 */
 const STN={old:1,ask:2,new:3},SHAPE={old:'<path d="M12 10.500v4M12 17.200v.1"/>',ask:'<path d="M12 10.500v3.300l2.200 1.300"/>',new:'<path d="m8.800 13.800 2.300 2.300 4.200-4.700"/>'};
 const docIcon=st=>`<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M5 2.500h9.500L19 7v14.500H5z"/>${SHAPE[st]}</svg>`;
-const stSmall=r=>`<span class="ms ${r.st}">${docIcon(r.st)}<b>${ST[r.st]}</b></span>`;
+const stSmall=r=>`<span class="chip ${r.st}">${ST[r.st]}</span>`;
 const waited=r=>r.st==='ask'&&r.asked?Math.max(0,days(r.asked,today())):null;
-const stChip=r=>`<span class="ms ${r.st}">${docIcon(r.st)}<span><b>${ST[r.st]}</b><span class="trk" role="img" aria-label="3단계 중 ${STN[r.st]}단계">${[1,2,3].map(i=>`<i class="${i<=STN[r.st]?'f':''}"></i>`).join('')}</span>${waited(r)===null?'':`<small>${waited(r)?'요청한 지 '+waited(r)+'일':'오늘 요청함'}</small>`}</span></span>`+(r.stop?' <span class="chip stop">사용 중지</span>':'');
+const stChip=r=>`<span class="stt">${stSmall(r)}${waited(r)===null?'':`<small>${waited(r)?'요청한 지 '+waited(r)+'일':'오늘 요청함'}</small>`}${r.stop?'<span class="chip stop">사용 중지</span>':''}</span>`;
 const mode=id=>canEdit(id)?'<span class="chip new">내 사업장 · 수정 가능</span>':'<span class="chip view">보기 전용</span>';

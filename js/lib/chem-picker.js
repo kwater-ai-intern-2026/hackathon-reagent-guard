@@ -40,7 +40,8 @@ const CP={
     <fieldset class="w vpick"><legend>판매 업체 (한 곳을 고르세요)</legend><div id="vgrid" class="vgrid"><p class="dim vempty">시약을 고르면 판매 업체 후보가 나옵니다.</p></div></fieldset>`;
   }
 };
-CB.reg.chem={free:true,max:60,
+/* max: 한 번에 보여 줄 시약 수. 나머지는 글자를 써서 찾는다 */
+CB.reg.chem={free:true,max:6,maxH:440,
   groups(q){
     const m=CP.match(q),row=(c,own)=>({v:c.n,l:c.n,m:(own?'<em class="own">보유</em>':'')+(c.c?'CAS '+esc(c.c):'')+CP.sig(c.s)});
     return [{t:'우리 사업장 시약',a:m.own.map(c=>row(c,1))},{t:'MSDS 자료의 시약',a:m.list.map(c=>row(c,0))}];

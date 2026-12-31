@@ -16,6 +16,7 @@ function render(){
   if(S.view.startsWith('adm_'))$('#head').innerHTML=`<p class="dim">관리자</p><div class="row"><h1>${VN[S.view]}</h1><span class="chip ask">관리자</span>${db.mode==='demo'?'<button class="btn" data-act="reset" style="margin-left:auto">시연 자료 되돌리기</button>':''}</div>`;
   else if(S.view==='req')$('#head').innerHTML=`<p class="dim">${VN.req}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}</div>`;
   else $('#head').innerHTML=`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':adm?'<button class="btn main" data-act="go" data-v="adm_dash">관리자 대시보드로</button>':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
+  $('#app').dataset.view=S.view;   /* 유리 투명도를 화면마다 다르게 쓴다 (assets/css/glass.css) */
   $('#main').innerHTML=VIEW[S.view]();
   if(S.view==='list')drawList();
   try{sessionStorage.setItem('rg-view',JSON.stringify({v:S.view,s:S.site}))}catch(e){}
@@ -46,7 +47,7 @@ function homeView(){
   const all=duties(S.site),ed=canEdit(S.site),k=S.home,lv=/^g\d$/.test(k),L=k==='all'?all:all.filter(d=>lv?'g'+d.g===k:d.k===k),top=S.more?L:L.slice(0,SHOW);
   const name=k==='all'?'먼저 할 순서':lv?({g1:'지금 바로 할 일',g2:'이번 주 안에 할 일',g3:'그다음에 할 일'})[k]:HOME.find(h=>h[0]===k)[1];
   const sub={soon:d=>d.length?'가장 빠른 것 '+d.slice().sort((a,b)=>a.n-b.n)[0].tag:NEAR+'일 안에 없음',over:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.exp,today())))+'일 지남':'없음',ask:d=>d.length?'최대 '+Math.max(...d.map(x=>days(x.r.asked,today())))+'일 경과':'없음',diff:d=>d.length?'비교 필요':'없음',safe:d=>d.length?'원본과 비교 필요':'없음'};
-  const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
+  const row=d=>`<li><button class="go g${d.g}" data-act="${ed?d.act:'detail'}" data-id="${d.r.id}"><span class="tg ${d.g===1||d.k==='soon'?'stop':'ask'}">${d.tag}</span><span class="tx"><b>${esc(d.t)}</b><small>${esc(d.why)}</small></span><span class="do2">${ed?d.btn:'보기'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button></li>`;
   const low=itemsOf(S.site).filter(r=>['#dc2626','#ff9933'].includes(level(r).c)).sort((a,b)=>(pct(a)||0)-(pct(b)||0)).slice(0,4);
   return readOnly()+`<section class="today"><div class="tl1"><p>${+today().slice(5,7)}월 ${+today().slice(8)}일${ed?'':' · '+esc(siteName(S.site))}</p>
       <h2>${ed?esc(S.user.name)+' 님,<br>':''}${all.length?`오늘의 할 일<strong>${all.length}<small>건</small></strong>있어요`:'오늘의 할 일이 없어요'}</h2>

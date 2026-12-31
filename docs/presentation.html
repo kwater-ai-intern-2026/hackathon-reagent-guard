@@ -151,6 +151,23 @@ h2{margin:0;font-size:37px;line-height:1.24;letter-spacing:-.02em;font-weight:70
 .chem p{margin:0;font-size:14.5px;line-height:1.55}
 .chem .ex{margin-top:auto}
 
+/* ===== 제도 배경 ===== */
+.lawrow{display:flex;gap:14px;margin-top:14px}
+.lawrow .card{padding:15px 18px}
+.law{flex:1.5;min-width:0}
+.terms2{flex:1;min-width:0}
+.law h3,.terms2 h3{margin:0 0 3px;font-size:16.5px;line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.law h3 small{font-size:11.5px;font-weight:400;color:#8FA6C2}
+.law .tgt{margin:0 0 7px;font-size:12.5px;line-height:1.45;color:#93A9C4;word-break:keep-all}
+.lstep{display:flex;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.lstep .ld{flex:none;width:74px;font-size:12.5px;font-weight:700;line-height:1.5;color:#7DD3FC}
+.lstep p{margin:0;font-size:13px;line-height:1.5;color:#DCE7F3;word-break:keep-all}
+.lstep p b{color:#fff}
+.lstep.hot .ld{color:#FCA5A5}
+.lstep.hot p b{color:#FECACA}
+.terms2 p{margin:7px 0 0;font-size:13px;line-height:1.48;color:#BCCDDF;word-break:keep-all}
+.terms2 p b{display:inline-block;margin-right:6px;color:#5EEAD4}
+
 /* ===== 발표자 도구 ===== */
 #bar{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#38BDF8,#2EE6C5);z-index:30;transition:width .2s ease}
 #hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;background:rgba(4,15,34,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:31;font-size:13px;color:#BCCDDF;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:opacity .25s;white-space:nowrap}
@@ -218,13 +235,22 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     <div class="tstep"><span class="tn">4</span><b>파일 직접 수정</b><p>옛 파일을 새 자료로 바꿨습니다.</p></div>
     <div class="tstep warn"><span class="tn">5</span><b>만약 발견하지 못했다면?</b><p>이전 자료를 계속 사용하게 됩니다.</p></div>
   </div>
-  <div class="mini terms">
-    <div class="card"><h4>MSDS · 물질안전보건자료</h4><p>화학물질을 안전하게 다루기 위한 설명서입니다.</p></div>
-    <div class="card"><h4>제출번호 · KOSHA MSDS 번호</h4><p>MSDS마다 붙는 고유 번호. 자료가 어느 시점 기준인지 구분합니다.</p></div>
-    <div class="card"><h4>유예기간</h4><p>법이 바뀐 뒤 바로 적용하지 않고 시간을 주는 기간. 끝나면 새 기준을 따라야 합니다.</p></div>
+  <div class="lawrow">
+    <div class="card law">
+      <h3>제도 배경 — 산업안전보건법 <small>제110조 · 제111조</small></h3>
+      <p class="tgt">대상: 제104조·시행규칙 별표18의 유해성·위험성 분류기준에 해당하는 화학물질·혼합물</p>
+      <div class="lstep"><span class="ld">2021.1.16</span><p>개정법 시행 — 제조·수입 사업장은 <b>MSDS를 작성해 고용노동부에 제출</b>(제110조), 양도·제공할 때 <b>함께 제공</b>(제111조)</p></div>
+      <div class="lstep"><span class="ld">최대 5년</span><p>이미 유통 중이던 MSDS에는 제조·수입량에 따라 <b>유예기간</b> 부여</p></div>
+      <div class="lstep hot"><span class="ld">2026.1.16</span><p><b>마지막 유예(1톤 미만) 종료</b> — 이제 사용·양도·제공하는 MSDS에는 <b>제출번호</b>가 기재되어야 함 (영업비밀은 승인번호·유효기간·대체자료)</p></div>
+    </div>
+    <div class="card terms2">
+      <h3>용어 한눈에</h3>
+      <p><b>MSDS</b> 물질안전보건자료 — 화학물질의 위험성·보관·응급조치를 적은 설명서</p>
+      <p><b>제출번호</b> MSDS를 고용노동부에 제출할 때 부여되는 번호 (KOSHA MSDS 번호)</p>
+      <p><b>유예기간</b> 법이 바뀐 뒤 새 기준을 적용하기까지 주는 준비 기간</p>
+    </div>
   </div>
-  <div class="callout">사람이 매번 찾아보지 않으면 놓치기 쉬운 일 — <b>앱이 먼저 확인하도록</b> 만들었습니다.</div>
-  <div class="say" hidden><b>35초</b> · 이 앱을 만들게 된 이야기부터 말씀드리겠습니다. 인턴 당시 안전보건수준진단을 준비하며 현장점검을 하던 중, <b>제출번호가 빠진 MSDS</b>를 발견했습니다. 이미 법 개정 유예기간이 끝났는데도 이전 자료가 남아 있었습니다. 제조사에 요청해 새 MSDS를 받고 파일을 직접 고쳐야 했습니다. 그때 발견하지 못했다면 옛 자료를 계속 썼을 것입니다.</div>
+  <div class="say" hidden><b>45초</b> · 이 앱을 만들게 된 이야기부터 말씀드리겠습니다. 인턴 당시 안전보건수준진단을 준비하며 현장점검을 하던 중, <b>제출번호가 빠진 MSDS</b>를 발견했습니다. 2021년부터 유해·위험 화학물질은 MSDS를 작성해 고용노동부에 제출하고, 양도·제공할 때 함께 주도록 바뀌었습니다. 이미 쓰던 자료에는 최대 5년 유예가 주어졌는데, 그 유예기간이 이미 끝났는데도 이전 자료가 남아 있었습니다. 제조사에 요청해 새 MSDS를 받고 파일을 직접 고쳐야 했습니다. 그때 발견하지 못했다면 옛 자료를 계속 썼을 것입니다.</div>
 </section>
 
 <!-- 03 MSDS란 -->
@@ -279,7 +305,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     <div class="card"><h4>누락 없는 확인</h4><p>옛 MSDS와 확인이 필요한 시약을 앱이 먼저 알려 줍니다.</p></div>
   </div>
   <div class="callout" style="font-size:17.5px;padding:15px 20px">확인을 <b>사람의 눈에만</b> 맡기면 누락은 언제든 생깁니다 — <b>MSDS 기반 약품 관리 대시보드</b>를 제안합니다.</div>
-  <div class="say" hidden><b>35초</b> · 한국수자원공사 수질관리 현장에서는 소독제, 응집제, 분석용 시약 등 다양한 약품을 씁니다. 정확한 MSDS 관리가 작업자 안전을 지키고 안정적으로 수질을 관리하기 위한 기본입니다. 그런데 확인을 사람의 눈에만 맡기면 누락은 언제든 생길 수 있습니다. 그래서 MSDS에 맞춰 약품을 더 쉽고 정확하게 관리하는 대시보드를 제안합니다. 지금부터 주요 기능을 말씀드리겠습니다.</div>
+  <div class="say" hidden><b>30초</b> · 한국수자원공사 수질관리 현장에서는 소독제, 응집제, 분석용 시약 등 다양한 약품을 씁니다. 정확한 MSDS 관리가 작업자 안전을 지키고 안정적으로 수질을 관리하기 위한 기본입니다. 그런데 확인을 사람의 눈에만 맡기면 누락은 언제든 생길 수 있습니다. 그래서 MSDS에 맞춰 약품을 더 쉽고 정확하게 관리하는 대시보드를 제안합니다. 지금부터 주요 기능을 말씀드리겠습니다.</div>
 </section>
 
 <!-- 05 어떤 기능·핵심 기능 -->
@@ -336,7 +362,7 @@ body.hidehud #hud,body.hidehud #bar{opacity:0;pointer-events:none}
     </figure>
   </div>
   <div class="callout">할 일은 <b>남은 양 · 유효기간 · MSDS 상태</b>로 자동 계산됩니다. 함께 두면 안 되는 약품은 떨어뜨리도록 안내합니다.</div>
-  <div class="say" hidden><b>30초</b> · 직원이 로그인하면 먼저 <b>오늘 할 일</b>이 나옵니다. 지금 해야 할 일 9건을 앱이 골라 줍니다. 옆의 시약 목록에서는 시약마다 상태를 배지로 보여 주고, 남은 양을 누르면 사용량을 적을 수 있습니다. 적은 만큼 남은 양이 줄어서 발주가 필요한지 바로 바뀝니다.</div>
+  <div class="say" hidden><b>25초</b> · 직원이 로그인하면 먼저 <b>오늘 할 일</b>이 나옵니다. 지금 해야 할 일 9건을 앱이 골라 줍니다. 옆의 시약 목록에서는 시약마다 상태를 배지로 보여 주고, 남은 양을 누르면 사용량을 적을 수 있습니다. 적은 만큼 남은 양이 줄어서 발주가 필요한지 바로 바뀝니다.</div>
 </section>
 
 <!-- 07 상세·응급 -->

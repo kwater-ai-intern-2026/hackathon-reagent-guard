@@ -32,7 +32,7 @@ function duties(site){
   a.forEach(r=>{
     if(expired(r)){const n=days(r.exp,today());r.stop?add(2,900-n,'over',n+'일 지남',r,`${r.name} 폐기하기`,'사용 중지한 시약입니다.','expire','폐기 기록'):add(1,900-n,'over',n+'일 지남',r,`${r.name} 사용 멈추기`,`유효기간이 ${r.exp}에 끝났습니다.`,'expire','처리하기')}
     else if(r.exp){const n=days(today(),r.exp);if(n<=NEAR)add(n<=7?1:2,n,'soon',n?'D-'+n:'D-day',r,`${r.name} 유효기간 임박`,`${r.exp}에 끝납니다. 남은 양 ${r.qty||'모름'}`,'detail','확인하기')}
-    if(r.st==='old')add(1,950,'old','번호 없음',r,`${r.name} 새 MSDS 요청하기`,'제출번호가 없는 옛 MSDS만 있습니다.','ask','요청하기');
+    if(r.st==='old')add(1,950,'old','번호 없음',r,`${r.name} 새 MSDS 요청하기`,'KOSHA 번호가 없는 옛 MSDS만 있습니다.','ask','요청하기');
     if(r.st==='ask'){const n=Math.max(0,days(r.asked,today()));add(n>=WAIT?2:3,500-n,'ask',n?n+'일 경과':'오늘 요청',r,`${r.name} MSDS 답변 ${n>=WAIT?'재촉하기':'기다리는 중'}`,`${r.maker}에 ${r.asked} 요청`,'place','받았어요')}
     const blank=SAFE.filter(s=>!r.safe[s[0]]).length;
     if(r.recheck||blank)add(2,400,'safe','미확인',r,`${r.name} 안전 정보 확인하기`,r.recheck?(r.auto?'파일에서 옮긴 내용을 아직 원본과 비교하지 않았습니다.':'새 MSDS와 맞는지 아직 확인하지 않았습니다.'):`${blank}칸이 비어 있습니다.`,'edit','확인하기');
@@ -63,13 +63,13 @@ function homeView(){
 const sigTag=r=>`<span class="sig ${r.signal==='위험'?'d':r.signal==='경고'?'w':''}">신호어: ${esc(r.signal||'아직 확인하지 않음')}</span>`;
 function sheetCard(r){
   return `<article class="card sheet"><div class="row between"><div><h2>${esc(r.name)}</h2><p class="dim">${esc(siteName(r.site))} · ${esc(r.place)} · ${esc(r.maker)}</p></div>${sigTag(r)}</div>
-    <p>MSDS 제출번호(고유 식별번호): <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
+    <p>KOSHA MSDS 번호(고유 식별번호): <b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}</p>${warnOld(r)}
     <table class="info"><tbody>${safeRows(r)}</tbody></table><p><b>MSDS 원본과 함께 시약 가까이에 두세요.</b></p></article>`;
 }
 const VIEW={
   home:()=>homeView(),
   list:()=>`${readOnly()}
-    <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 제출번호로 찾기"></div>
+    <div class="row between" ><div class="sbox"><label for="q" class="sr">시약 찾기</label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><input id="q" type="search" value="${esc(S.q)}" placeholder="시약명 또는 KOSHA 번호로 찾기"></div>
     <div class="seg" role="group" aria-label="용도">${['전체 용도','수처리용','실험실용'].map(u=>`<button data-act="use" data-v="${u}" aria-pressed="${S.use===u}">${u}</button>`).join('')}</div>
     ${canEdit(S.site)?'<button class="btn main" data-act="add">새 시약 등록</button>':''}</div>
     <div id="list" style="display:grid;gap:18px"></div>
@@ -114,8 +114,8 @@ function drawList(){
   else if(a.length&&!k&&S.filter==='mix')body=placeBoard(a,ed);
   else if(!a.length)body=none('등록된 시약이 없습니다',ed?'‘새 시약 등록’을 눌러 첫 시약을 등록하세요.':'');
   else if(!rows.length)body=k?none(`‘${esc(S.q.trim())}’(으)로 찾은 시약이 없습니다`,'이름이나 번호가 다르거나 아직 등록하지 않은 시약일 수 있습니다.','<button class="btn" data-act="clear">검색어 지우기</button>'):none(`등록된 ${a.length}건 중 ‘${cond}’인 시약은 없습니다`,'이 조건만 확인한 결과이며, 모두 문제없다는 뜻은 아닙니다.','<button class="btn" data-act="clear">전체 보기</button>');
-  else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b><span class="dim"><b>제출번호</b>는 MSDS마다 붙는 고유 식별번호입니다.</span>${legend}</div>
-    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">MSDS 제출번호<br><span style="font-weight:400">고유 식별번호</span></th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th><th scope="col" style="width:172px">${ed?'다음에 할 일':'자세히'}</th></tr></thead><tbody>
+  else body=`<section class="card" style="overflow:hidden"><div class="row between pad" style="padding-top:12px;padding-bottom:12px"><b aria-live="polite">${title}</b><span class="dim"><b>KOSHA 번호</b>는 MSDS마다 붙는 고유 식별번호입니다.</span>${legend}</div>
+    <div class="scroll"><table class="list tcenter"><thead><tr><th scope="col">시약명</th><th scope="col">제조업체 · 보관 위치</th><th scope="col">KOSHA MSDS 번호<br><span style="font-weight:400">고유 식별번호</span></th><th scope="col">MSDS<br>최종 개정일</th><th scope="col">제조일자</th><th scope="col">유효기간</th><th scope="col">남은 양</th><th scope="col">MSDS 상태 <button class="help" data-act="msdshelp" aria-label="MSDS 상태가 무슨 뜻인지 보기">?</button></th><th scope="col" style="width:172px">${ed?'다음에 할 일':'자세히'}</th></tr></thead><tbody>
     ${rows.map(r=>{const t=todo(r);return `<tr><th scope="row" style="font-weight:400"><div class="nm"><button class="bkb" data-act="${ed?'spend':'detail'}" data-id="${r.id}" aria-label="${esc(r.name)}: ${esc(levelText(r))}${ed?'. 사용량 적기':''}" title="${esc(levelText(r))}">${beaker(r)}</button><div><button class="name" data-act="detail" data-id="${r.id}">${esc(r.name)}</button><div class="dim">${esc(r.use)}${r.purpose?' · '+esc(r.purpose):''}</div></div></div></th>
       <td>${esc(r.maker)}<div class="${TEST.mix(r)?'bad':'dim'}">${esc(r.place)}</div>${TEST.mix(r)?`<button class="lnk" data-act="filter" data-v="mix">함께 보관 주의</button>`:''}</td><td class="n">${r.no?esc(r.no):'<span class="bad">없음</span>'}</td><td class="n">${r.rev?esc(r.rev):'<span class="bad">비어 있음</span>'}</td>
       <td class="n">${r.made?esc(r.made):'<span class="bad">비어 있음</span>'}</td><td class="n">${!r.exp?'<span class="bad">비어 있음</span>':expired(r)?`<span class="bad">${esc(r.exp)}<br>기한 지남</span>`:esc(r.exp)}</td><td class="n">${qtyLv(r)}${(p=>p.s==='now'?'<div class="bad">발주 필요</div>':p.s==='soon'?`<div class="dim">${+p.order.slice(5,7)}/${+p.order.slice(8)}까지 발주</div>`:p.s==='done'?'<div style="color:var(--blue)">발주함</div>':'')(plan(r))}${ed?`<button class="lnk sp" data-act="spend" data-id="${r.id}">사용량 적기</button>`:''}</td>

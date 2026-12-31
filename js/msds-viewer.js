@@ -52,7 +52,7 @@ const readerBox=()=>`<section class="w reader" id="reader"><label class="drop"><
   <details><summary>파일을 읽지 못하면 글자를 붙여 넣기</summary><label><span class="sr">MSDS 글자</span><textarea id="paste" rows="5" placeholder="MSDS의 1번부터 16번까지 글자를 복사해 붙여 넣으세요"></textarea></label><button type="button" class="btn" data-act="paste">붙여 넣은 글 나눠 적기</button></details></section>`;
 function say(h,c=''){const e=$('#rd');if(e)e.innerHTML=`<p class="notice ${c}">${h}</p>`}
 const FAIL={scan:'글자가 들어 있지 않은 파일입니다(사진이나 스캔). 원본으로 함께 저장되지만 내용은 자동으로 읽을 수 없습니다. 원본을 보며 직접 적어 주세요.',password:'암호가 걸린 PDF라서 읽을 수 없습니다. 암호를 푼 파일을 넣거나 글자를 붙여 넣으세요.',broken:'파일을 읽지 못했습니다. 파일이 손상되지 않았는지 확인하거나 글자를 붙여 넣으세요.',timeout:'파일이 너무 커서 읽는 데 오래 걸립니다. 원본을 보며 직접 적어 주세요.',type:'PDF나 사진만 넣을 수 있습니다. 한글·워드 파일은 PDF로 저장해 넣거나 글자를 붙여 넣으세요.'};
-const FACE=[['name','시약명'],['maker','제조업체'],['no','제출번호'],['rev','최종 개정일'],['signal','신호어'],['hazard','위험성'],['tox','발암성·독성'],['ppe','보호구'],['store','취급·보관'],['avoid','함께 두면 안 되는 물질'],['flash','인화점·폭발 한계'],['eye','눈에 들어감'],['skin','피부에 묻음'],['inhale','들이마심'],['ingest','삼킴'],['fire','불이 났을 때'],['spill','쏟았을 때'],['waste','폐기·환경']];
+const FACE=[['name','시약명'],['maker','제조업체'],['no','KOSHA 번호'],['rev','최종 개정일'],['signal','신호어'],['hazard','위험성'],['tox','발암성·독성'],['ppe','보호구'],['store','취급·보관'],['avoid','함께 두면 안 되는 물질'],['flash','인화점·폭발 한계'],['eye','눈에 들어감'],['skin','피부에 묻음'],['inhale','들이마심'],['ingest','삼킴'],['fire','불이 났을 때'],['spill','쏟았을 때'],['waste','폐기·환경']];
 const STEPS=['문서 넣기','스캔하기','항목 찾기','정보 뽑기','카드로 정리','원본과 대조'];
 /* 원본에 내용 없이 '자료없음'만 적힌 칸은 채운 것으로 세지 않는다 */
 const isNil=t=>!sq(String(t||'').replace(/(^|\n)[^:\n]{1,14}:/g,'$1').replace(/자료\s*없음|해당\s*없음|[-.()]/g,''));
@@ -115,7 +115,7 @@ function fill(form,o){
     if(!v){miss.push(label);tag('못 찾음','bad');return}
     const L=o.src&&o.src[key]||[];e.value=v;e.dataset.auto='1';if(safe)isNil(v)?nil.push(label):n++;tag(L.length?`원본 ${L[0].p}쪽`:'파일에서 옮김','from');if(e.tagName==='TEXTAREA')e.dataset.grow='1'};
   if(/실험|시약|분석/.test(o.purpose))form.elements.use.value='실험실용';
-  [['name','시약명'],['maker','제조업체'],['purpose','쓰는 곳'],['no','제출번호'],['rev','최종 개정일'],['signal','신호어']].forEach(([k,l])=>put(k,l,o[k],k));
+  [['name','시약명'],['maker','제조업체'],['purpose','쓰는 곳'],['no','KOSHA 번호'],['rev','최종 개정일'],['signal','신호어']].forEach(([k,l])=>put(k,l,o[k],k));
   SAFE.forEach(s=>put('s_'+s[0],s[1],o.safe[s[0]],s[0],true));
   if(n||nil.length)$('#okbox').hidden=false;
   if(form.elements.kind&&!form.elements.kind.value)form.elements.kind.value=guessKind(form.elements.name.value);mixHint();grow();

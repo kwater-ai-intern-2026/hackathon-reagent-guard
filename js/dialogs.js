@@ -17,7 +17,7 @@ const ACT={
   begin:()=>{const e=$('#start'),go=()=>{S.start=false;e.classList.remove('leave');render();scrollTo(0,0);$('#uid').focus({preventScroll:true})};if(matchMedia('(prefers-reduced-motion:reduce)').matches)go();else{e.classList.add('leave');setTimeout(go,430)}},
   gohome:()=>{S.more=false;S.site=S.user.site||'g';S.view=S.user.role==='admin'?'adm_dash':'home';S.home='all';S.sheet=null;clear();$('#sq').value='';$('#app').classList.remove('drawer');sideSync();render();scrollTo(0,0)},
   msdshelp:()=>open('MSDS 상태는 무슨 뜻인가요?',`<p><b>MSDS</b>는 시약이 얼마나 위험한지, 사고가 나면 어떻게 할지 적은 안내서입니다. <b>MSDS 상태</b>는 그 안내서를 <b>최신 것으로 갖춰 두었는지</b>를 뜻합니다.</p>
-    <ol class="stx">${[['old','제출번호가 없는 예전 자료입니다.','업체에 새 자료를 요청하세요.'],['ask','업체에 요청했고 아직 받지 못했습니다.',WAIT+'일이 지나면 재촉할 일로 알려 줍니다.'],['new','제출번호가 적힌 자료를 갖췄습니다.','시약을 쓰는 곳에서 바로 볼 수 있게 두세요.']].map(([k,x,y],i)=>`<li class="${k}">${docIcon(k)}<b>${ST[k]}</b><p>${x}</p><p class="dim">${y}</p></li>`).join('')}</ol><p class="dim">시약의 품질이나 남은 양과는 관계가 없습니다.</p>`),
+    <ol class="stx">${[['old','KOSHA 번호가 없는 예전 자료입니다.','업체에 새 자료를 요청하세요.'],['ask','업체에 요청했고 아직 받지 못했습니다.',WAIT+'일이 지나면 재촉할 일로 알려 줍니다.'],['new','KOSHA 번호가 적힌 자료를 갖췄습니다.','시약을 쓰는 곳에서 바로 볼 수 있게 두세요.']].map(([k,x,y],i)=>`<li class="${k}">${docIcon(k)}<b>${ST[k]}</b><p>${x}</p><p class="dim">${y}</p></li>`).join('')}</ol><p class="dim">시약의 품질이나 남은 양과는 관계가 없습니다.</p>`),
   ckall:b=>{const k=b.dataset.c,c=CHECKS.find(x=>x[0]===k),a=itemsOf(S.site),on=!a.every(r=>r.check[k]);change(S.site,`점검표 ‘${c[1]}’: 시약 ${a.length}개 모두 ${on?'확인함':'확인 취소'}`,()=>a.forEach(r=>r.check[k]=on));const n=document.querySelector(`[data-act=ckall][data-c="${k}"]`);if(n)n.focus({preventScroll:true})},
   tocmp:()=>{const e=$('#scan'),box=e.querySelector('.pvbox'),f=D.querySelector('form');reading++;f.classList.remove('scanning');cmpOn(view.name,box);e.remove();grow();D.scrollTop=0;const x=f.elements.name;if(x)x.focus({preventScroll:true});view.go('name')},
   cmp:b=>{b.hidden=true;compare(b.dataset.id)},
@@ -47,7 +47,7 @@ const ACT={
     <table class="info tight"><tbody>
     <tr><th scope="row">보관 위치</th><td>${esc(r.place||'비어 있음')} · ${esc(r.maker)}</td></tr>
     <tr><th scope="row">날짜</th><td>제조일자 ${esc(r.made||'비어 있음')} · 유효기간 ${esc(r.exp||'비어 있음')}${expired(r)?' <b class="bad">기한 지남</b>':''}</td></tr>
-    <tr><th scope="row">MSDS 제출번호</th><td><b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}${r.asked?' · 업체 요청일 '+esc(r.asked):''}${r.placed?' · 갖춰 둔 날 '+esc(r.placed):''}</td></tr>
+    <tr><th scope="row">KOSHA MSDS 번호</th><td><b>${esc(r.no||'없음')}</b> · 최종 개정일 ${esc(r.rev||'비어 있음')}${r.asked?' · 업체 요청일 '+esc(r.asked):''}${r.placed?' · 갖춰 둔 날 '+esc(r.placed):''}</td></tr>
     <tr><th scope="row">발주</th><td>${(p=>`<span class="chip ${PC[p.s]}">${PT[p.s]}</span>${p.need?' '+p.need:''}${r.ordered?' 발주일 '+r.ordered:''}${p.order&&!p.need?' 발주할 날 '+p.order:''}${p.u?`\n하루 ${num(p.u.v)} ${r.unit} 사용 (${p.u.by}), ${p.out}에 다 씀`:''}${p.s==='none'?' '+p.t:''}`)(plan(r))}</td></tr>
     <tr><th scope="row">떨어뜨릴 약품<small>이 사업장에 있는 것</small></th><td>${!r.kind?'<b class="bad">성질을 정하지 않아 비교하지 못했습니다.</b>':clashOf(r).map(c=>`<b class="${spot(c.b)&&spot(c.b)===spot(r)?'bad':''}">${esc(c.b.name)}</b> (${esc(c.b.place||'위치 비어 있음')}${spot(c.b)&&spot(c.b)===spot(r)?', 지금 같은 곳에 있음':''})${c.lv===1?' · 확인 필요':''}<small>${esc(c.why)}</small>`).join('')||'등록된 시약 중에서는 찾지 못했습니다. MSDS 10번도 확인하세요.'}</td></tr></tbody></table>`,
     ed?`<button type="button" class="btn" data-act="edit" data-id="${r.id}">정보 고치기</button><button type="button" class="btn" data-act="spend" data-id="${r.id}">사용량 적기</button>${r.st==='old'?`<button type="button" class="btn" data-act="place" data-id="${r.id}">새 MSDS 받았어요</button>`:''}${t[0]!=='edit'?`<button type="button" class="btn main" data-act="${t[0]}" data-id="${r.id}">${esc(t[1])}</button>`:''}`:'')},
@@ -62,13 +62,13 @@ const ACT={
   zoom:b=>zoomBy(+b.dataset.v),
   tosheet:b=>{const r=get(b.dataset.id);if(!r)return;open('1장 요약본: '+esc(r.name),sheetCard(r),`<button type="button" class="btn" data-act="detail" data-id="${r.id}">상세로 돌아가기</button><button type="button" class="btn main" data-act="print">인쇄 또는 PDF 저장</button>`);D.classList.add('wide')},
   ask:b=>{const r=get(b.dataset.id);
-    open('업체에 요청하기: '+esc(r.name),`<p>아래 문구를 복사해 ${esc(r.maker)}에 보낸 뒤 ‘업체에 요청함’을 누르세요.</p><label><span><b>요청 문구</b></span><textarea id="msg" rows="6">안녕하세요. ${esc(siteName(r.site))} ${esc(S.user.name)}입니다.\n저희가 쓰는 ‘${esc(r.name)}’의 MSDS를 확인해 보니 제출번호가 적혀 있지 않습니다. 갖춰 둔 자료를 최신으로 바꾸려고 합니다.\n제출번호가 적힌 최신 MSDS를 보내 주시면 감사하겠습니다.</textarea></label><div><button type="button" class="btn" data-act="copy">문구 복사</button></div><div class="form">${fld('d','요청일',today(),'date')}</div>`,okBtn('업체에 요청함'),f=>{if(!f.d)return'요청일을 입력하세요.';change(r.site,`${r.name}: 업체에 새 MSDS를 요청함 (${f.d})`,()=>{r.st='ask';r.asked=f.d})})},
+    open('업체에 요청하기: '+esc(r.name),`<p>아래 문구를 복사해 ${esc(r.maker)}에 보낸 뒤 ‘업체에 요청함’을 누르세요.</p><label><span><b>요청 문구</b></span><textarea id="msg" rows="6">안녕하세요. ${esc(siteName(r.site))} ${esc(S.user.name)}입니다.\n저희가 쓰는 ‘${esc(r.name)}’의 MSDS를 확인해 보니 KOSHA 번호가 적혀 있지 않습니다. 갖춰 둔 자료를 최신으로 바꾸려고 합니다.\nKOSHA 번호가 적힌 최신 MSDS를 보내 주시면 감사하겠습니다.</textarea></label><div><button type="button" class="btn" data-act="copy">문구 복사</button></div><div class="form">${fld('d','요청일',today(),'date')}</div>`,okBtn('업체에 요청함'),f=>{if(!f.d)return'요청일을 입력하세요.';change(r.site,`${r.name}: 업체에 새 MSDS를 요청함 (${f.d})`,()=>{r.st='ask';r.asked=f.d})})},
   copy:()=>{const m=$('#msg');m.select();const old=()=>{toast(document.execCommand('copy')?'문구를 복사했습니다.':'복사하지 못했습니다. 문구를 직접 선택해 복사하세요.')};navigator.clipboard?navigator.clipboard.writeText(m.value).then(()=>toast('문구를 복사했습니다.'),old):old()},
   place:b=>{const r=get(b.dataset.id);
-    open('새 MSDS 받음: '+esc(r.name),`<p>새 MSDS에 적힌 제출번호와 개정일을 입력하세요. 둘 다 있어야 완료됩니다.</p><div class="form">${fld('no','MSDS 제출번호 (고유 식별번호)','')}${fld('rev','MSDS 최종 개정일','','date')}${fld('placed','갖춰 둔 날',today(),'date')}${fileFld}</div>`,okBtn('최신 MSDS 갖춤'),f=>{
-      const miss=[!f.no&&'제출번호',!f.rev&&'최종 개정일',!f.placed&&'갖춰 둔 날'].filter(Boolean);if(miss.length)return'빠진 칸: '+miss.join(', ');
+    open('새 MSDS 받음: '+esc(r.name),`<p>새 MSDS에 적힌 KOSHA 번호와 개정일을 입력하세요. 둘 다 있어야 완료됩니다.</p><div class="form">${fld('no','KOSHA MSDS 번호 (고유 식별번호)','')}${fld('rev','MSDS 최종 개정일','','date')}${fld('placed','갖춰 둔 날',today(),'date')}${fileFld}</div>`,okBtn('최신 MSDS 갖춤'),f=>{
+      const miss=[!f.no&&'KOSHA 번호',!f.rev&&'최종 개정일',!f.placed&&'갖춰 둔 날'].filter(Boolean);if(miss.length)return'빠진 칸: '+miss.join(', ');
       if(f.rev>today())return'최종 개정일이 오늘보다 뒤입니다. 다시 확인하세요.';
-      change(r.site,`${r.name}: 최신 MSDS를 갖춤 (${f.no})`,()=>{r.diff={old:{'제출번호':r.no||'없음','최종 개정일':r.rev||'비어 있음'},now:{'제출번호':f.no,'최종 개정일':f.rev}};r.no=f.no;r.rev=f.rev;r.placed=f.placed;r.st='new';r.recheck=true;r.check.original=true;r.check.sheet=false;takeFile(r.id,f)})})},
+      change(r.site,`${r.name}: 최신 MSDS를 갖춤 (${f.no})`,()=>{r.diff={old:{'KOSHA 번호':r.no||'없음','최종 개정일':r.rev||'비어 있음'},now:{'KOSHA 번호':f.no,'최종 개정일':f.rev}};r.no=f.no;r.rev=f.rev;r.placed=f.placed;r.st='new';r.recheck=true;r.check.original=true;r.check.sheet=false;takeFile(r.id,f)})})},
   expire:b=>{const r=get(b.dataset.id);
     open('기한 지난 시약: '+esc(r.name),`<p>유효기간이 <b>${esc(r.exp)}</b>에 지났습니다. 처리한 내용을 고르세요.</p><div class="form"><label class="w"><span>처리 내용</span><select name="how">${r.stop?'':'<option value="stop">사용 중지로 표시</option>'}<option value="gone">폐기 완료 (목록에서 빠지고 변경 기록에 남음)</option><option value="fix">라벨을 다시 보고 유효기간 고치기</option></select></label></div>`,okBtn('저장'),f=>{
       if(f.how==='fix'){ACT.edit(b);return false}
@@ -118,7 +118,7 @@ const ACT={
 };
 /* 발주: 업체별 요청 문구를 만들고, 보낸 뒤 발주함으로 기록한다 */
 function orderText(){const f=D.querySelector('form'),M={};(f._items||[]).forEach(r=>(M[r.maker]=M[r.maker]||[]).push(r));
-  return Object.entries(M).map(([m,L])=>`[${m}]\n안녕하세요. ${siteName(L[0].site)} ${S.user.name}입니다.\n아래 시약을 구입하려고 합니다. 견적과 도착 예정일을 알려 주시면 감사하겠습니다.\n${L.map(r=>`- ${r.name}: ${f.elements['n_'+r.id].value||'(수량)'} ${r.unit}`).join('\n')}\n제출번호가 적힌 최신 MSDS도 함께 보내 주세요.`).join('\n\n')}
+  return Object.entries(M).map(([m,L])=>`[${m}]\n안녕하세요. ${siteName(L[0].site)} ${S.user.name}입니다.\n아래 시약을 구입하려고 합니다. 견적과 도착 예정일을 알려 주시면 감사하겠습니다.\n${L.map(r=>`- ${r.name}: ${f.elements['n_'+r.id].value||'(수량)'} ${r.unit}`).join('\n')}\nKOSHA 번호가 적힌 최신 MSDS도 함께 보내 주세요.`).join('\n\n')}
 /* 구입 요청: 사업장이 요청을 올리면 본사 관리자가 승인한다. 승인되면 발주함으로 기록된다 */
 /* 필요한 날짜: 오늘 이후만 고를 수 있고, 처음 값은 오늘 */
 const needFld=()=>`<label><span>필요한 날짜</span><input type="date" name="d" value="${today()}" min="${today()}" max="2099-12-31"></label>`;
@@ -143,7 +143,7 @@ function form(r){
   const x=r||{safe:{},use:'수처리용'},L=k=>lockedMsds(r,k),lockN=r?SAFE.filter(s=>L(s[0])).length+(L('signal')?1:0):0;
   open(r?'정보 고치기: '+esc(r.name):'새 시약 등록: '+esc(siteName(S.site)),`<div id="cmp"><div class="docp" hidden><p><b></b><br><span id="cmpnote" class="dim"></span></p><div class="pvbox" tabindex="0" aria-label="MSDS 원본"></div></div><div class="form">${r?(db.files[r.id]||db.ref[r.id]?`<div class="w"><button type="button" class="btn" data-act="cmp" data-id="${r.id}">MSDS 원본과 나란히 보기</button></div>`:''):readerBox()}${fld('name','시약명 (필수)',x.name)}<label><span>용도</span><select name="use">${['수처리용','실험실용'].map(u=>`<option ${x.use===u?'selected':''}>${u}</option>`).join('')}</select></label>
     ${fld('purpose','쓰는 곳',x.purpose)}${fld('maker','제조업체 (필수)',x.maker)}${fld('place','보관 위치',x.place)}${r?'':`<label><span>남은 양</span><input type="number" name="q" min="0" step="any" inputmode="decimal"></label>`+unitSel('L')+`<label><span>가득 찼을 때 양</span><input type="number" name="full" min="0" step="any" inputmode="decimal"></label>`+`<label><span>하루 사용량 <span class="dim" style="font-weight:400">선택</span></span><input type="number" name="daily" min="0" step="any" inputmode="decimal"></label>`}<label><span>성질</span><select name="kind"><option value="">아직 정하지 않음</option>${Object.keys(KINDS).map(k=>`<option value="${k}" ${x.kind===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select></label><p class="w notice bad" id="mixhint" hidden></p>${fld('made','제조일자',x.made,'date')}${fld('exp','유효기간',x.exp,'date')}
-    ${r?'':fld('no','MSDS 제출번호 (고유 식별번호)','')+fld('rev','MSDS 최종 개정일','','date')}
+    ${r?'':fld('no','KOSHA MSDS 번호 (고유 식별번호)','')+fld('rev','MSDS 최종 개정일','','date')}
     ${L('signal')?fld('signal','신호어',x.signal,'text','',true):`<label><span>신호어</span><select name="signal">${['','경고','위험'].map(s=>`<option value="${s}" ${(x.signal||'')===s?'selected':''}>${s||'아직 확인하지 않음'}</option>`).join('')}</select></label>`}
     <h3 class="w">안전 정보 <span class="dim" style="font-weight:400">${lockN?'':'MSDS 원본을 보고 옮겨 적으세요'}</span></h3>${SAFE.map(s=>fld('s_'+s[0],s[1]+' <span class="dim" style="font-weight:400">'+s[2]+'</span>',x.safe[s[0]],'area','',L(s[0]))).join('')}
     ${x.recheck?'<label class="w row"><input type="checkbox" name="done" value="1" style="width:20px;height:20px"> 안전 정보가 MSDS 원본과 맞는지 확인했습니다</label>':''}
@@ -154,7 +154,7 @@ function form(r){
     if(f.made&&f.exp&&f.exp<f.made)return'유효기간이 제조일자보다 앞섭니다. 다시 확인하세요.';
     if(f.made>today())return'제조일자가 오늘보다 뒤입니다. 다시 확인하세요.';
     if(!r&&(f.q!==''&&!(+f.q>=0)||f.daily!==''&&!(+f.daily>=0)))return'남은 양과 하루 사용량은 0 이상의 숫자로 적으세요.';
-    if(!r&&f.no&&!f.rev)return'제출번호를 적었다면 MSDS 최종 개정일도 입력하세요.';
+    if(!r&&f.no&&!f.rev)return'KOSHA 번호를 적었다면 MSDS 최종 개정일도 입력하세요.';
     const put=t=>{['name','use','purpose','maker','place','made','exp','signal','kind'].forEach(k=>{if(!(r&&lockedMsds(r,k)))t[k]=f[k]});SAFE.forEach(s=>{if(!(r&&lockedMsds(r,s[0])))t.safe[s[0]]=f['s_'+s[0]]});if(f.done)t.recheck=t.auto=false;if(!expired(t))t.stop=false;t.guess=false};
     if(r)change(r.site,`${f.name}: 정보를 고침`,()=>put(r));
     else{const t={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),site:S.site,st:f.no?'new':'old',no:f.no,rev:f.rev,asked:'',placed:'',next:'',recheck:false,diff:null,safe:{},check:{},left:f.q===''?'':+f.q,unit:f.unit,daily:f.daily===''?'':+f.daily,lead:14,spare:7,ordered:'',hist:f.q===''?[]:[{d:today(),q:+f.q}],full:Math.max(+f.full||0,+f.q||0)||''};t.qty=qtyText(t);clear();

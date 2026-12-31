@@ -3,7 +3,7 @@
 const API=(()=>{
   const X=window.PVDATA,bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),files={};let st,rev=1,me=null;
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const init=()=>{const mv=Math.round((new Date(iso(new Date())+'T12:00:00')-new Date(X.seed.base+'T12:00:00'))/864e5);st=JSON.parse(JSON.stringify(X.seed).replace(/\b\d{4}-\d\d-\d\d\b/g,d=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+mv);return iso(t)}));st.items.forEach(r=>r.v=1);st.photos={};for(const k in files)delete files[k];seedAdmin();rev++};
+  const init=()=>{const mv=Math.round((new Date(iso(new Date())+'T12:00:00')-new Date(X.seed.base+'T12:00:00'))/864e5);st=JSON.parse(JSON.stringify(X.seed).replace(/\b\d{4}-\d\d-\d\d\b/g,(d,i,all)=>{if(/"(rev|최종 개정일)":"$/.test(all.slice(Math.max(0,i-12),i)))return d;const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+mv);return iso(t)}));st.items.forEach(r=>r.v=1);st.photos={};for(const k in files)delete files[k];seedAdmin();rev++};
   /* 관리자 시연 자료: 사용자, 구입 요청, 구입 이력 (날짜는 오늘 기준으로 만든다) */
   const PW='kwater26';
   const ADMIN={id:'40054178',name:'박이완',site:'hq',role:'admin'};

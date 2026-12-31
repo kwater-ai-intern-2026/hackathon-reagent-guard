@@ -20,6 +20,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#app').classL
 /* 파일을 끌어다 놓기 */
 ['dragover','dragleave','drop'].forEach(t=>D.addEventListener(t,e=>{const z=$('#reader');if(!z)return;e.preventDefault();z.classList.toggle('over',t==='dragover');if(t==='drop'&&e.dataTransfer.files[0]){const i=z.querySelector('input[type=file]');i.files=e.dataTransfer.files;i.dispatchEvent(new Event('change',{bubbles:true}))}}));
 /* ===== 7. 시작 ===== */
+/* 발표·시연 바로가기: index.html?as=staff&v=list (또는 #as=staff&v=diff), as 에는 사번도 된다
+   이 탭만 그 계정으로 연다(sessionStorage rg-as, js/api.js가 읽는다). 다른 탭의 로그인은 그대로 둔다 */
+try{const _q=new URLSearchParams(location.search||'');if(!_q.get('as')&&(location.hash||'').indexOf('as=')>=0)new URLSearchParams(location.hash.replace(/^#/,'')).forEach((v,k)=>_q.set(k,v));const _as=_q.get('as'),_v=_q.get('v');if(_as){const _id=({'staff':'40054156','김하은':'40054156',user:'40054156',admin:'40054178','박이완':'40054178'})[_as]||_as,_ad=_id==='40054178';sessionStorage.setItem('rg-as',_id);if(_v)sessionStorage.setItem('rg-view',JSON.stringify({v:_v,s:_ad?'hq':'gg17'}));else sessionStorage.removeItem('rg-view')}}catch(e){}
 async function enter(user,restore){setState(await API.state());S.user=user;S.site=user.site||'g';S.start=false;S.view=user.role==='admin'?'adm_dash':'home';S.home='all';
   if(restore)try{const o=JSON.parse(sessionStorage.getItem('rg-view')||'null');if(o&&VIEW[o.v]&&SITES.some(s=>s.id===o.s)&&(user.role==='admin'?o.v!=='req':!o.v.startsWith('adm_'))){S.view=o.v;S.site=o.s}}catch(e){}
   clear();$('#login').innerHTML='';render();scrollTo(0,0);}

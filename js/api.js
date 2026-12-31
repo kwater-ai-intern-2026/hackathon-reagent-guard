@@ -110,7 +110,9 @@ const API=(()=>{
      자료 모양을 바꾸면 DATA_KEY 숫자와 api/db.js의 키 숫자를 함께 올린다 */
   const DATA_KEY='reagent-guard-demo-v4',AKEY='reagent-guard-auth',TTL=8*3600*1000;
   let lastTouch=0;
-  const authRead=()=>{try{const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Date.now()-o.t<TTL)return o.id}catch(e){}return null};
+  /* 이 탭만 다른 계정으로 여는 바로가기(index.html?as=staff&v=home). js/main.js가 sessionStorage에 넣고, 로그아웃·로그인을 하면 지운다 */
+  const tabAs=()=>{try{return sessionStorage.getItem('rg-as')||null}catch(e){return null}};
+  const authRead=()=>{try{const a=tabAs();if(a)return a;const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Date.now()-o.t<TTL)return o.id}catch(e){}return null};
   const authWrite=id=>{lastTouch=Date.now();try{id?localStorage.setItem(AKEY,JSON.stringify({id,t:lastTouch})):localStorage.removeItem(AKEY)}catch(e){}};
   /* 시행일이 된 발령을 옮긴다. 어느 브라우저에서 해도 결과가 같다 */
   const due=()=>{const t=iso(new Date()),nm=s=>(st.sites.find(x=>x.id===s)||{}).name||s;st.users.forEach(u=>{const n=u.next;if(!n||n.d>t)return;const w=n.d+' 00:00',i=st.log.findIndex(l=>l.when<=w);
@@ -138,13 +140,13 @@ const API=(()=>{
   /* 모든 호출 앞에서 최신 자료를 받고, 바꾸는 호출은 뒤에서 저장한다. 다른 사람이 먼저 저장했으면 최신 자료로 처음부터 다시 한다 */
   const persist=A=>{const o={};for(const k in A){const f=A[k];o[k]=typeof f!=='function'?f:async(...x)=>{
     let r;for(let i=0;;i++){await pull(i>0);r=await f(...x);if(!MUT.has(k))break;fixMe();if(await save())break;if(i>=3)throw new Error('다른 사용자가 동시에 저장하고 있습니다. 잠시 뒤 다시 시도하세요.')}
-    if(me&&Date.now()-lastTouch>6e4)authWrite(me.id);return r}}return o};
+    if(me&&!tabAs()&&Date.now()-lastTouch>6e4)authWrite(me.id);return r}}return o};
   const docOf=n=>{const k=String(n).trim().split(/\s+/)[0].replace(/[([][^)\]]*[)\]]/g,'').replace(/[\d.]+%?$/,'');return X.docs.find(d=>d.alias.includes(k))};
   const c=x=>JSON.parse(JSON.stringify(x)),state=async()=>({...c({rev,mode:'demo',sites:st.sites,items:st.items,log:st.log,photos:st.photos,users:st.users,requests:st.requests,purchases:st.purchases}),files:Object.fromEntries(Object.entries(files).map(([k,f])=>[k,{name:f.name,type:f.type}])),ref:Object.fromEntries(st.items.filter(r=>!files[r.id]&&docOf(r.name)).map(r=>[r.id,docOf(r.name).id])),docs:Object.fromEntries(X.docs.map(d=>[d.id,d.name]))});
   const blob=id=>files[id]||new Blob([bin(docOf(st.items.find(r=>r.id===id).name).data)],{type:'application/pdf'});
   const parse=async f=>{const P=window.MSDSREAD;try{const{lib,KoMaps}=await pdfLib(),L=await P.pdfLines(o=>lib.getDocument(o),{CMapReaderFactory:KoMaps,cMapPacked:true,cMapUrl:'x/',useWorkerFetch:false,isEvalSupported:false,disableFontFace:true,verbosity:0},new Uint8Array(await f.arrayBuffer()));
     if(P.sq(L.map(l=>l.t).join('')).length<80)return{error:'scan'};const o=P.parseMsds(L);if(L.table)o.warn.push('표 모양의 자료라 옆 칸 내용이 섞였을 수 있습니다. 응급조치부터 하나씩 비교하세요.');return{result:o}}catch(e){return{error:e&&e.name==='PasswordException'?'password':'broken'}}};
-  const A={session:async()=>{if(!me){const id=authRead();me=findAcct(id);if(me)authWrite(me.id)}return{user:me,mode:'demo'}},store:async()=>mode,login:async(id,pw)=>{const u=findAcct(String(id||"").trim());if(!u||pw!==(PWS[u.id]||PW))throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");authWrite(u.id);return{user:me=u}},
+  const A={session:async()=>{if(!me){const id=authRead();me=findAcct(id);if(me&&!tabAs())authWrite(me.id)}return{user:me,mode:'demo'}},store:async()=>mode,login:async(id,pw)=>{const u=findAcct(String(id||"").trim());if(!u||pw!==(PWS[u.id]||PW))throw new Error("아이디(사번) 또는 비밀번호가 맞지 않습니다.");try{sessionStorage.removeItem('rg-as')}catch(e){}authWrite(u.id);return{user:me=u}},
     reqAdd:async o=>{const it=st.items.find(r=>r.id===o.item);if(st.requests.some(q=>q.st==="pending"&&o.item&&q.item===o.item))throw new Error("이미 승인을 기다리는 요청이 있습니다.");const q={...o,id:"q"+Date.now().toString(36),site:me.site,by:me.name,maker:o.maker||(it?it.maker:""),when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),st:"pending",at:"",ap:"",note:""};st.requests.unshift(q);st.log.unshift({site:q.site,when:q.when,who:me.name,what:"구입 요청함: "+q.name+" "+q.qty+" "+q.unit});rev++;return{rev}},
     reqCancel:async id=>{const i=st.requests.findIndex(q=>q.id===id&&q.st==="pending");if(i<0)throw new Error("이미 처리된 요청입니다.");const q=st.requests.splice(i,1)[0];st.log.unshift({site:q.site,when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),who:me.name,what:"구입 요청을 취소함: "+q.name});rev++;return{rev}},
     reqDecide:async(id,ok,note)=>{const q=st.requests.find(x=>x.id===id);if(!q||q.st!=="pending")throw new Error("이미 처리된 요청입니다.");const now=iso(new Date());q.st=ok?"approved":"rejected";q.at=now;q.ap=me.name;q.note=note||"";
@@ -157,7 +159,7 @@ const API=(()=>{
       if(o.site&&o.site!==u.site){const m=o.memo?" ("+o.memo+")":"";
         if(o.d&&o.d>now){u.next={site:o.site,d:o.d,memo:o.memo||"",who:me.name};lg(u.site,u.name+" 님 발령 예정: "+nm(u.site)+" → "+nm(o.site)+", "+o.d+m)}
         else{const was=u.site;u.site=o.site;u.moved=o.d||now;delete u.next;lg(u.site,u.name+" 님 발령: "+nm(was)+" → "+nm(u.site)+m)}}
-      rev++;return{rev}},logout:async()=>{me=null;authWrite(null);sessionStorage.removeItem('rg-view');return{}},rev:async()=>({rev}),state,
+      rev++;return{rev}},logout:async()=>{me=null;try{sessionStorage.removeItem('rg-as')}catch(e){}authWrite(null);sessionStorage.removeItem('rg-view');return{}},rev:async()=>({rev}),state,
     changes:async b=>{const bad=[];b.put.forEach(p=>{const o=st.items.find(r=>r.id===p.id);if(o)['signal',...SAFE.map(s=>s[0])].forEach(k=>{if(lockedMsds(o,k)&&msdsVal(p,k)!==msdsVal(o,k))bad.push(k==='signal'?'신호어':SAFE.find(s=>s[0]===k)[1])})});
       if(bad.length)throw new Error(MSDS_LOCK_MSG+' ('+bad.join(', ')+')');
       b.put.forEach(p=>{const i=st.items.findIndex(r=>r.id===p.id),n={...c(p),site:b.site,v:(p.v||0)+1};i<0?st.items.unshift(n):st.items[i]=n});st.items=st.items.filter(r=>!b.del.includes(r.id));b.del.forEach(k=>delete files[k]);const d=new Date();st.log.unshift({site:b.site,when:iso(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),who:me.name,what:b.what});return{items:c(st.items.filter(r=>b.put.some(p=>p.id===r.id))),del:b.del,rev:++rev}},

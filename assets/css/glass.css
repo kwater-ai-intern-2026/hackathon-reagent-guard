@@ -31,7 +31,7 @@
 #main :is(.btn,.pillb,.help,select),#app .pagehead .btn,#app input:not([type=checkbox],[type=radio],[type=file]){border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.09);color:#fff}
 #app ::placeholder{color:#c3d3e3}
 #app :is(.sbox svg.i,.sidefind>svg.i,.cbx-t,.cbx-x){color:#dbe7f2}
-#app input[type=search]{color-scheme:dark}
+#app input:is([type=search],[type=date]){color-scheme:dark}
 #main input[type=checkbox]{accent-color:#2fc7b4}
 #app #sideOpen{border-color:rgba(255,255,255,.3);background:#0d2748;color:#fff}
 #main .pillb[aria-pressed=true] b{color:#fff}
@@ -185,6 +185,40 @@ dialog .cnt{background:rgba(46,230,197,.18);color:#d3fbf4}
 @media(max-width:1100px){.dg1,.dg2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .pad{padding:18px 16px}.dn{flex-direction:column;align-items:stretch}.dnr{align-self:center;width:180px}.trend text{font-size:15px}.dash .dg2 .reqs li{flex-direction:column;align-items:stretch;max-height:none}.dash .reqs li>.row{justify-content:flex-end}.dash .watch button{align-items:flex-start;flex-direction:column}.dash .watch .tags{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.play .trr,.play .dns{animation:none}.trp{display:none}}
+
+/* ===== 관리자: 구입 승인, 구입 이력, 약품 현황, 사용자 관리 ===== */
+#app:is([data-view=adm_req],[data-view=adm_buy],[data-view=adm_stock],[data-view=adm_users]) #main :is(.card,.tile,.seg){border-color:rgba(255,255,255,.08);border-radius:14px;background:rgba(13,28,51,.7);box-shadow:0 12px 32px rgba(2,8,20,.35)}
+#app[data-view^=adm_] #main .seg{border-radius:12px;background:rgba(7,20,39,.85);box-shadow:none}#app[data-view^=adm_] #main .seg b{margin-left:3px;font-variant-numeric:tabular-nums}#app[data-view^=adm_] #main .seg [aria-pressed=true] b{color:#5EEAD4}
+#app[data-view^=adm_] #main .dim{color:#a9b8c9;font-size:13.5px}.hr.hr{margin-left:auto;color:#a9b8c9;font-size:14px}
+.mint{color:#5EEAD4}.wh{color:#fff}.wr{color:#FEF3C7;font-weight:600}
+.fbar .af{min-width:210px}.fbar .af>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fnd.fnd{flex:0 1 300px;min-width:200px}.fnd svg.i{bottom:auto;top:50%;transform:translateY(-50%)}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kp{padding:16px 18px;display:grid;gap:6px;align-content:space-between}.kp>span{font-size:14px;color:#c3d1e0}.kp p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 5px}.kp strong{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.kp strong.tx{font-size:19px}.kp strong.amber{color:#FDE68A}.kp small{font-size:14px;color:#c3d1e0}.kp p .dim{margin-left:auto}
+.th1{padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.08)}.tbl{overflow:hidden}
+#app[data-view^=adm_] #main .tbl .list{min-width:820px}#app[data-view^=adm_] #main .tbl .list :is(th,td){border-color:rgba(255,255,255,.07);font-size:15px;vertical-align:middle}#app[data-view^=adm_] #main .tbl .list thead th{padding-top:11px;padding-bottom:11px;background:rgba(255,255,255,.03);color:#c3d1e0;font-size:13.5px}#app[data-view^=adm_] #main .tbl .list :is(th,td):first-child{padding-left:22px}
+/* 왼쪽 목록 + 오른쪽 내용 */
+.md{display:grid;gap:18px;align-items:stretch}.mdr{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}.mdu{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.mdl{max-height:620px;min-height:440px;overflow:auto}.mdl2{overflow:hidden;display:flex;flex-direction:column}
+.md ul{margin:0;padding:0;list-style:none}.md li+li{border-top:1px solid rgba(255,255,255,.06)}
+.mi{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:66px;padding:11px 20px;border:0;background:none;color:#fff;text-align:left}.mi .gr{display:grid;gap:2px;min-width:0;line-height:1.4}.mi .gr>b{font-size:16px}
+.mi .mr{display:grid;gap:2px;justify-items:end;flex:none;font-size:13.5px;font-variant-numeric:tabular-nums}.mi .mr b{font-size:15px}.mi .ok{color:#5EEAD4}.mi .no{color:#FFC2CD}
+.mi[aria-current]{background:rgba(46,230,197,.13);box-shadow:inset 3px 0 0 var(--mint)}.mi[aria-current] .gr:first-child>b{color:#5EEAD4}
+.mi:focus-visible{outline-offset:-3px}
+.pane{padding:24px 26px;display:flex;flex-direction:column;scroll-margin-top:16px}.pt{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08)}.pt h2{font-size:21px;line-height:1.4}.pt .nm{gap:12px}.pt>.chip{flex:none}
+.pq{display:grid;justify-items:end;flex:none}.pq strong{font-size:26px;line-height:1.3;color:#5EEAD4}
+.p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.08)}.p2{grid-template-columns:1fr 1fr}.p3 dt,.pb h3{font-size:13.5px;font-weight:400;color:#a9b8c9}.p3 dd{margin:4px 0 0;font-weight:600}.p3 small{display:block;font-size:13.5px;font-weight:400;color:#a9b8c9}.p3 .nm{gap:8px}
+.pb{padding:18px 0}.pb h3{margin-bottom:6px}.pn{margin-top:14px;padding:12px 16px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.05);font-size:14.5px}.pn.wn{display:grid;gap:6px;justify-items:start;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}.pn.wn>b{color:#FEF3C7}
+.pf{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.pf .w{flex:1 1 100%}.pf label{display:grid;gap:6px;font-size:14px}.pf .end{margin-left:auto}.uf{margin:16px 0 18px}.pane .err{margin:0;color:#FFC2CD}
+.pane .btn{border-radius:99px}#main .btn.rej{border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.1);color:#FFD6DE}
+/* 사업장 고르기와 재고 막대 */
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}#main .sc{min-height:104px;gap:2px;align-content:start;padding:15px 18px}.sc b{font-size:16px}.sc .al{margin-top:8px;font-size:13.5px;color:#dbe5ef}#app[data-view=adm_stock] #main .sc[aria-pressed=true]{border-color:rgba(46,230,197,.75);background:rgba(20,62,82,.85)}.sc[aria-pressed=true] b{color:#5EEAD4}
+.lvl{--c:#94A3B8;display:flex;align-items:center;gap:10px;min-width:250px;font-size:14px}.lvl.ok{--c:var(--mint)}.lvl.mid{--c:var(--amber)}.lvl.low{--c:var(--coral)}.seg10{flex:1;display:flex;gap:3px}.seg10 i{flex:1;height:11px;border-radius:3px;background:rgba(255,255,255,.09)}.seg10 .on{background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}.lpc{width:42px;text-align:right;font-variant-numeric:tabular-nums}.lvl b{width:32px}.lvl.ok b{color:#5EEAD4}.lvl.mid b{color:#FDE68A}.lvl.low b{color:#FFC2CD}
+.none0{padding:0 4px;color:#c3d1e0;font-size:14px}.none0 summary{cursor:pointer;padding:6px 0}
+/* 사용자 목록 */
+.uh,.ui.ui{display:grid;grid-template-columns:1.1fr 1.2fr .6fr 116px;gap:12px;align-items:center}.uh{padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:#c3d1e0;font-size:13.5px;font-weight:600}.ui{font-size:15px}
+@media(hover:hover){.mi:not([aria-current]):hover{background:rgba(255,255,255,.06)}#main .btn.rej:hover{border-color:var(--coral);background:rgba(255,77,109,.24);color:#fff}#app[data-view=adm_stock] #main .sc:not([aria-pressed=true]):hover{border-color:rgba(94,234,212,.5);background:rgba(18,40,68,.85)}}
+@media(max-width:1100px){.mdr,.mdu{grid-template-columns:minmax(0,1fr)}.mdl{min-height:0;max-height:460px}.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.k3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.k3{grid-template-columns:minmax(0,1fr)}.fbar .af,.fnd.fnd{flex:1 1 100%;min-width:0}.fbar>.row{width:100%}.pane{padding:18px 16px}.p3{grid-template-columns:1fr 1fr}.th1{padding:14px 16px}.uh{display:none}.ui.ui{grid-template-columns:1fr auto}.ui .un{display:none}.scs{grid-template-columns:1fr 1fr}.hr.hr{margin-left:0}.uf{grid-template-columns:minmax(0,1fr)}}
 
 /* 시약 목록 표: 가운데 정렬. 비커는 왼쪽에 줄을 맞추고 이름만 가운데로 */
 #main .list.tcenter .nm>div{flex:1}#main .list.tcenter .name{margin:0;text-align:center}

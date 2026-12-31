@@ -25,7 +25,7 @@ const ACT={
   showpw:b=>{const e=$('#upw'),on=e.type==='password';e.type=on?'text':'password';b.textContent=on?'숨기기':'보기';b.setAttribute('aria-pressed',on)},
   home:b=>{const v=b.dataset.v;S.home=S.home===v?'all':v;S.more=false;render();const n=document.querySelector(`[data-act=home][data-v="${v}"]`);if(n)n.focus({preventScroll:true});const r=$('.today').getBoundingClientRect();if(r.top<0||$('#todo').getBoundingClientRect().top>innerHeight*.6)$('#todo').scrollIntoView({block:'start'})},
   logout:()=>{API.logout().catch(()=>{});signedOut(true)},
-  go:b=>{S.view=b.dataset.v;render();scrollTo(0,0)},
+  go:b=>{S.view=b.dataset.v;S.rqm=S.rqn=S.ut='';S.ud=null;render();scrollTo(0,0)},
   site:b=>{S.site=b.dataset.id;S.sheet=null;if(S.view==='account'||S.view==='req'||S.view.startsWith('adm_'))S.view='home';S.home='all';clear();$('#sq').value='';render();scrollTo(0,0)},
   filter:b=>{S.filter=b.dataset.v;S.q='';$('#q').value='';drawList()},
   clear:()=>{clear();render()},

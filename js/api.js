@@ -112,7 +112,10 @@ const API=(()=>{
   let lastTouch=0;
   const authRead=()=>{try{const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Date.now()-o.t<TTL)return o.id}catch(e){}return null};
   const authWrite=id=>{lastTouch=Date.now();try{id?localStorage.setItem(AKEY,JSON.stringify({id,t:lastTouch})):localStorage.removeItem(AKEY)}catch(e){}};
-  const fixMe=()=>{if(!st.users.some(u=>u.id===TEST_USER.id))st.users.push({...TEST_USER});if(me&&me.role!=='admin')me=st.users.find(u=>u.id===me.id)||me};
+  /* 시행일이 된 발령을 옮긴다. 어느 브라우저에서 해도 결과가 같다 */
+  const due=()=>{const t=iso(new Date()),nm=s=>(st.sites.find(x=>x.id===s)||{}).name||s;st.users.forEach(u=>{const n=u.next;if(!n||n.d>t)return;const w=n.d+' 00:00',i=st.log.findIndex(l=>l.when<=w);
+    st.log.splice(i<0?st.log.length:i,0,{site:n.site,when:w,who:n.who,what:u.name+' 님 발령: '+nm(u.site)+' → '+nm(n.site)+(n.memo?' ('+n.memo+')':'')});u.site=n.site;u.moved=n.d;delete u.next})};
+  const fixMe=()=>{due();if(!st.users.some(u=>u.id===TEST_USER.id))st.users.push({...TEST_USER});if(me&&me.role!=='admin')me=st.users.find(u=>u.id===me.id)||me};
   /* 저장소 종류: 'remote' 서버 공유, 'local' 이 브라우저만, 'nostore' 서버 함수는 있으나 Redis가 연결되지 않음(이때도 브라우저에만 저장) */
   let mode='',baseRev=0;
   const jget=async u=>{const r=await fetch(u,{cache:'no-store'});let b=null;try{b=await r.json()}catch(e){}return{status:r.status,body:b}};
@@ -147,7 +150,14 @@ const API=(()=>{
     reqDecide:async(id,ok,note)=>{const q=st.requests.find(x=>x.id===id);if(!q||q.st!=="pending")throw new Error("이미 처리된 요청입니다.");const now=iso(new Date());q.st=ok?"approved":"rejected";q.at=now;q.ap=me.name;q.note=note||"";
       if(ok){st.purchases.unshift({id:"p"+Date.now().toString(36),site:q.site,name:q.name,maker:q.maker,qty:q.qty,unit:q.unit,d:now,by:q.by,ap:me.name});const it=st.items.find(r=>r.id===q.item);if(it){it.ordered=now;it.orderQty=it.unit==='mL'&&q.unit==='L'?+q.qty*1000:+q.qty;it.v=(it.v||0)+1}}
       st.log.unshift({site:q.site,when:now+" "+new Date().toTimeString().slice(0,5),who:me.name,what:"구입 "+(ok?"승인":"반려")+": "+q.name+" "+q.qty+" "+q.unit+(ok||!note?"":" ("+note+")")});rev++;return{rev}},
-    userSave:async(id,o)=>{const u=st.users.find(x=>x.id===id);if(!u)throw new Error("사용자를 찾을 수 없습니다.");const was=u.site;Object.assign(u,o);if(was!==u.site){const nm=s=>(st.sites.find(x=>x.id===s)||{}).name||s;st.log.unshift({site:u.site,when:iso(new Date())+" "+new Date().toTimeString().slice(0,5),who:me.name,what:u.name+" 님 발령: "+nm(was)+" → "+nm(u.site)})}rev++;return{rev}},logout:async()=>{me=null;authWrite(null);sessionStorage.removeItem('rg-view');return{}},rev:async()=>({rev}),state,
+    /* 발령: 시행일(d)이 오늘 이후면 u.next에 두었다가 그날 옮긴다. cancel이면 예정된 발령을 없앤다 */
+    userSave:async(id,o)=>{const u=st.users.find(x=>x.id===id);if(!u)throw new Error("사용자를 찾을 수 없습니다.");const now=iso(new Date()),nm=s=>(st.sites.find(x=>x.id===s)||{}).name||s,lg=(site,what)=>st.log.unshift({site,when:now+" "+new Date().toTimeString().slice(0,5),who:me.name,what});
+      if(o.cancel){if(u.next){lg(u.site,u.name+" 님 발령 취소: "+nm(u.next.site)+" ("+u.next.d+" 예정)");delete u.next}rev++;return{rev}}
+      if(o.name)u.name=o.name;
+      if(o.site&&o.site!==u.site){const m=o.memo?" ("+o.memo+")":"";
+        if(o.d&&o.d>now){u.next={site:o.site,d:o.d,memo:o.memo||"",who:me.name};lg(u.site,u.name+" 님 발령 예정: "+nm(u.site)+" → "+nm(o.site)+", "+o.d+m)}
+        else{const was=u.site;u.site=o.site;u.moved=o.d||now;delete u.next;lg(u.site,u.name+" 님 발령: "+nm(was)+" → "+nm(u.site)+m)}}
+      rev++;return{rev}},logout:async()=>{me=null;authWrite(null);sessionStorage.removeItem('rg-view');return{}},rev:async()=>({rev}),state,
     changes:async b=>{const bad=[];b.put.forEach(p=>{const o=st.items.find(r=>r.id===p.id);if(o)['signal',...SAFE.map(s=>s[0])].forEach(k=>{if(lockedMsds(o,k)&&msdsVal(p,k)!==msdsVal(o,k))bad.push(k==='signal'?'신호어':SAFE.find(s=>s[0]===k)[1])})});
       if(bad.length)throw new Error(MSDS_LOCK_MSG+' ('+bad.join(', ')+')');
       b.put.forEach(p=>{const i=st.items.findIndex(r=>r.id===p.id),n={...c(p),site:b.site,v:(p.v||0)+1};i<0?st.items.unshift(n):st.items[i]=n});st.items=st.items.filter(r=>!b.del.includes(r.id));b.del.forEach(k=>delete files[k]);const d=new Date();st.log.unshift({site:b.site,when:iso(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),who:me.name,what:b.what});return{items:c(st.items.filter(r=>b.put.some(p=>p.id===r.id))),del:b.del,rev:++rev}},

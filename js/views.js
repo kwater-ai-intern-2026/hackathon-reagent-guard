@@ -15,7 +15,7 @@ function render(){
   $('#navAdm').hidden=!adm;$('#navSite').hidden=adm&&S.view.startsWith('adm_');document.querySelectorAll('#navSite [data-v]').forEach(b=>b.hidden=!openView(b.dataset.v));
   [['#reqBadge',adm],['#myReqBadge',!adm]].forEach(([k,on])=>{const e=$(k);e.textContent=pendN;e.hidden=!on||!pendN});
   document.querySelectorAll('aside [data-v]').forEach(b=>b.dataset.v===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(S.view.startsWith('adm_'))$('#head').innerHTML=`<p class="dim">관리자</p><div class="row"><h1>${VN[S.view]}</h1><span class="chip ask">관리자</span>${db.mode==='demo'?'<button class="btn" data-act="reset" style="margin-left:auto">시연 자료 되돌리기</button>':''}</div>`;
+  if(S.view.startsWith('adm_'))$('#head').innerHTML=`<p class="dim">관리자</p><div class="row"><h1>${VN[S.view]}</h1><span class="chip ask">${admHead(S.view)[0]}</span>${admHead(S.view)[1]?`<span class="dim hr">${admHead(S.view)[1]}</span>`:db.mode==='demo'?'<button class="btn" data-act="reset" style="margin-left:auto">시연 자료 되돌리기</button>':''}</div>`;
   else if(S.view==='req')$('#head').innerHTML=`<p class="dim">${VN.req}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}</div>`;
   else $('#head').innerHTML=`<p class="dim">${VN[S.view]}</p><div class="row"><h1>${esc(siteName(S.site))}</h1>${mode(S.site)}${canEdit(S.site)?'':adm?'<button class="btn main" data-act="go" data-v="adm_dash">관리자 대시보드로</button>':'<button class="btn" data-act="site" data-id="'+S.user.site+'">내 사업장으로</button>'}</div>`;
   if(S.view==='list')$('#head').insertAdjacentHTML('beforeend',listTools());

@@ -84,6 +84,9 @@ const finder=(k,ph)=>`<label class="sbox fnd"><span class="sr">${ph}</span><svg 
 const kpi=(l,v,u='',sub='',c='')=>`<div class="card kp"><span>${l}</span><p><strong class="${c}">${v}</strong>${u?`<small>${u}</small>`:''}${sub?`<span class="dim">${sub}</span>`:''}</p></div>`;
 /* 좁은 화면에서는 오른쪽 칸이 아래에 있으므로, 고르면 그쪽으로 내려간다 */
 const toPane=()=>{const p=$('#pane');if(p&&matchMedia('(max-width:1100px)').matches)p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+/* 오른쪽 칸은 목록에서 하나를 누르면 열리고, 닫기·Esc·같은 항목을 다시 누르면 닫힌다 */
+const shut='<button class="shut" data-act="pclose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
+function pickIn(k,id){const was=S[k];S[k]=was===id?'':id;keep();if(S[k]){if(!was)$('#pane').classList.add('in');toPane()}}
 /* 왼쪽 목록의 스크롤 자리를 지키며 다시 그린다 */
 function keep(){const y=($('#mdl')||{}).scrollTop||0,a=document.activeElement,id=a&&a.dataset&&a.closest('#mdl')?a.dataset.id:null;render();const m=$('#mdl');if(m){m.scrollTop=y;const b=id&&m.querySelector(`[data-id="${id}"]`);if(b)b.focus({preventScroll:true})}}
 
@@ -91,11 +94,11 @@ function keep(){const y=($('#mdl')||{}).scrollTop||0,a=document.activeElement,id
 const reqItem=q=>get(q.item)||db.items.find(r=>r.site===q.site&&r.name===q.name);
 function admReq(){
   const f=S.aq||'pending',sf=S.as||'',all=db.requests.filter(q=>!sf||q.site===sf),n=k=>all.filter(q=>k==='all'||q.st===k).length,rows=all.filter(q=>f==='all'||q.st===f).sort((a,b)=>(a.st==='pending'?0:1)-(b.st==='pending'?0:1)||b.when.localeCompare(a.when));
-  const seg=[['pending','승인 대기'],['approved','승인됨'],['rejected','반려됨'],['all','전체']],q=rows.find(x=>x.id===S.rq)||rows[0];
-  if(q&&q.id!==S.rq){S.rq=q.id;S.rqm='';S.rqn=''}
+  const seg=[['pending','승인 대기'],['approved','승인됨'],['rejected','반려됨'],['all','전체']],q=rows.find(x=>x.id===S.rq);
+  if(!q)S.rq=S.rqm=S.rqn='';
   return `<div class="row between fbar"><div class="seg" role="group" aria-label="요청 상태">${seg.map(([k,t])=>`<button data-act="aq" data-v="${k}" aria-pressed="${f===k}">${t} <b>${n(k)}</b></button>`).join('')}</div>${aSel('as',siteOpts(),sf,'사업장')}</div>
-  <div class="md mdr"><section class="card mdl" id="mdl" aria-label="요청 목록">${rows.length?`<ul>${rows.map(x=>`<li><button class="mi" data-act="rqpick" data-id="${x.id}" ${x===q?'aria-current="true"':''}><span class="gr"><b>${esc(x.name)}</b><span class="dim">${esc(sObj(x.site).name)} · ${esc(x.by)}</span></span><span class="mr"><b>${qLabel(x)}</b><span class="${x.st==='approved'?'ok':x.st==='rejected'?'no':'dim'}">${x.st==='pending'?esc(x.when.slice(5,10)):RQ[x.st][1]}</span></span></button></li>`).join('')}</ul>`:empty(f==='pending'?'승인을 기다리는 요청이 없습니다':'해당하는 요청이 없습니다')}</section>
-  <section class="card pane" id="pane" aria-label="요청 내용">${q?reqPane(q):empty('볼 요청이 없습니다')}</section></div>`;
+  <div class="md mdr${q?'':' one'}"><section class="card mdl" id="mdl" aria-label="요청 목록">${rows.length?`<ul>${rows.map(x=>`<li><button class="mi" data-act="rqpick" data-id="${x.id}" ${x===q?'aria-current="true"':''}><span class="gr"><b>${esc(x.name)}</b><span class="dim">${esc(sObj(x.site).name)} · ${esc(x.by)}</span></span><span class="mr"><b>${qLabel(x)}</b><span class="${x.st==='approved'?'ok':x.st==='rejected'?'no':'dim'}">${x.st==='pending'?esc(x.when.slice(5,10)):RQ[x.st][1]}</span></span></button></li>`).join('')}</ul>`:empty(f==='pending'?'승인을 기다리는 요청이 없습니다':'해당하는 요청이 없습니다')}</section>
+  ${q?`<section class="card pane" id="pane" aria-label="요청 내용">${reqPane(q)}</section>`:''}</div>`;
 }
 function reqPane(q){
   const s=sObj(q.site),r=reqItem(q),m=S.rqm;
@@ -103,7 +106,7 @@ function reqPane(q){
     :m==='no'?`<label class="w"><span>반려 사유 (요청자에게 보입니다)</span><input type="text" id="rqn" value="${esc(S.rqn||'')}" maxlength="200" placeholder="예: 5 L 이하로 줄여 다시 요청하세요."></label><p class="err w" id="rqe" role="alert" hidden></p><div class="row end"><button class="btn" data-act="rqmode" data-v="">취소</button><button class="btn rej" data-act="rqdo" data-v="no">반려 확정</button></div>`
     :m==='ok'?`<p class="dim w">승인하면 구입 이력에 올라가고, 등록된 시약은 ‘발주함’으로 표시됩니다.</p><div class="row end"><button class="btn" data-act="rqmode" data-v="">취소</button><button class="btn main" data-act="rqdo" data-v="ok">승인 확정</button></div>`
     :`<button class="lnk" data-act="admsite" data-id="${q.site}">사업장 현황 보기</button><div class="row"><button class="btn rej" data-act="rqmode" data-v="no">반려</button><button class="btn main" data-act="rqmode" data-v="ok">승인</button></div>`;
-  return `<div class="pt"><div><p class="dim">${esc(s.region)} · ${esc(s.name)}</p><h2>${esc(q.name)}</h2><p class="dim">${esc(q.maker)}</p></div><p class="pq"><span class="dim">요청 수량</span><strong>${qLabel(q)}</strong></p></div>
+  return `<div class="pt"><div><p class="dim">${esc(s.region)} · ${esc(s.name)}</p><h2>${esc(q.name)}</h2><p class="dim">${esc(q.maker)}</p></div><p class="pq"><span class="dim">요청 수량</span><strong>${qLabel(q)}</strong></p>${shut}</div>
     <dl class="p3"><div><dt>요청자</dt><dd>${esc(q.by)}<small>${esc(q.when.slice(0,10))}</small></dd></div><div><dt>현재 재고</dt><dd>${r?`<span class="nm">${beaker(r,30)}${qtyLv(r,'모름')}</span>`:'신규 시약'}</dd></div><div><dt>필요일</dt><dd>${esc(q.need)||'<span class="dim">적지 않음</span>'}</dd></div></dl>
     <div class="pb"><h3>요청 사유</h3><p>${esc(q.reason)}</p>${q.note?`<div class="pn"><b>${q.st==='rejected'?'반려 사유':'메모'}</b><p>${esc(q.note)}</p></div>`:''}</div><div class="pf">${foot}</div>`;
 }
@@ -143,20 +146,20 @@ const uDraft=u=>({id:u.id,name:u.name,site:u.next?u.next.site:u.site,d:u.next?u.
 function admUsers(){
   const w=db.users.filter(u=>u.next).length,on=new Set(db.users.map(u=>u.site)).size;
   return `<div class="k4 k3">${kpi('전체 사용자',db.users.length,'명','사업장 담당자')}${kpi('발령 대기',w,'건',w?'시행일이 되면 옮겨집니다':'예정된 발령 없음',w?'amber':'')}${kpi('담당자가 있는 사업장',on,'곳',`전체 ${SITES.length}곳`,'mint')}</div>
-  <div class="md mdu"><section class="card mdl2"><div class="row between th1"><div class="seg" role="group" aria-label="사용자 구분"><button data-act="utab" data-v="" aria-pressed="${S.ut!=='next'}">전체 <b>${db.users.length}</b></button><button data-act="utab" data-v="next" aria-pressed="${S.ut==='next'}">발령 대기 <b>${w}</b></button></div>${finder('uq','이름, 사번, 사업장 찾기')}</div>
+  <div class="md mdu${curUser()?'':' one'}"><section class="card mdl2"><div class="row between th1"><div class="seg" role="group" aria-label="사용자 구분"><button data-act="utab" data-v="" aria-pressed="${S.ut!=='next'}">전체 <b>${db.users.length}</b></button><button data-act="utab" data-v="next" aria-pressed="${S.ut==='next'}">발령 대기 <b>${w}</b></button></div>${finder('uq','이름, 사번, 사업장 찾기')}</div>
     <div class="uh" aria-hidden="true"><span>사용자 · 사번</span><span>소속 사업장</span><span>구입 요청</span><span>상태</span></div><div id="admres">${userList()}</div></section>
-  <section class="card pane" id="pane" aria-label="사용자 정보와 발령">${userPane()}</section></div>`;
+  ${curUser()?`<section class="card pane" id="pane" aria-label="사용자 정보와 발령">${userPane()}</section>`:''}</div>`;
 }
-const curUser=()=>db.users.find(u=>u.id===S.us)||db.users[0];
+const curUser=()=>db.users.find(u=>u.id===S.us);
 const uChip=u=>u.next?'<span class="chip warn">발령 대기</span>':'<span class="chip new">재직</span>';
 function userList(){
   const rows=uRows(),c=curUser();
   return rows.length?`<ul id="mdl">${rows.map(u=>`<li><button class="mi ui" data-act="upick" data-id="${u.id}" ${u===c?'aria-current="true"':''}><span class="gr"><b>${esc(u.name)}</b><span class="dim">${esc(u.id)}</span></span><span class="gr"><span>${esc(sObj(u.site).name)}</span><span class="dim">${esc(sObj(u.site).region)}</span></span><span class="un">${db.requests.filter(q=>q.by===u.name).length}건</span><span>${uChip(u)}</span></button></li>`).join('')}</ul>`:empty(S.ut==='next'&&!(S.uq||'').trim()?'예정된 발령이 없습니다':'조건에 맞는 사용자가 없습니다');
 }
 function userPane(){
-  const u=curUser();if(!u)return empty('등록된 사용자가 없습니다');if(!S.ud||S.ud.id!==u.id)S.ud=uDraft(u);
+  const u=curUser();if(!S.ud||S.ud.id!==u.id)S.ud=uDraft(u);
   const d=S.ud,s=sObj(u.site),n=u.next;
-  return `<div class="pt"><div class="nm">${avatar(u)}<div><h2>${esc(u.name)}</h2><p class="dim">사번 ${esc(u.id)}</p></div></div>${uChip(u)}</div>
+  return `<div class="pt"><div class="nm">${avatar(u)}<div><h2>${esc(u.name)}</h2><p class="dim">사번 ${esc(u.id)}</p></div></div><div class="nm">${uChip(u)}${shut}</div></div>
     <dl class="p3 p2"><div><dt>현재 사업장</dt><dd>${esc(s.name)}<small>${esc(s.region)}</small></dd></div><div><dt>최근 발령일</dt><dd>${u.moved?esc(u.moved):'<span class="dim">기록 없음</span>'}<small>사업장 담당자</small></dd></div></dl>
     ${n?`<div class="pn wn"><b>발령 대기</b><p>${esc(n.d)}에 ${esc(sObj(n.site).name)}(${esc(sObj(n.site).region)})(으)로 옮겨집니다.${n.memo?`<br>메모: ${esc(n.memo)}`:''}</p><button class="btn" data-act="ucancel" data-id="${u.id}">발령 취소</button></div>`:''}
     <div class="form uf"><label class="w"><span>이름</span><input type="text" data-ud="name" value="${esc(d.name)}" maxlength="30"></label><label class="w"><span>발령 사업장</span><select data-ud="site" data-cb>${optSites(d.site)}</select></label><label><span>발령 시행일</span><input type="date" data-ud="d" value="${esc(d.d)}" max="2099-12-31"></label><label><span>발령 메모 (선택)</span><input type="text" data-ud="memo" value="${esc(d.memo)}" maxlength="100" placeholder="예: 정기 순환 이동"></label></div>
@@ -187,7 +190,8 @@ Object.assign(ACT,{
   admsite:b=>siteDialog(b.dataset.id),
   siteview:b=>{D.close();ACT.site(b)},
   /* 구입 승인 */
-  rqpick:b=>{S.rq=b.dataset.id;S.rqm='';S.rqn='';keep();toPane()},
+  rqpick:b=>{S.rqm=S.rqn='';pickIn('rq',b.dataset.id)},
+  pclose:()=>{const id=S.view==='adm_req'?S.rq:S.us;S.rq=S.us=S.rqm=S.rqn='';S.ud=null;keep();const n=document.querySelector(`#mdl [data-id="${id}"]`);if(n)n.focus()},
   rqmode:b=>{S.rqm=b.dataset.v;keep();const e=S.rqm==='no'?$('#rqn'):document.querySelector(S.rqm==='ok'?'[data-act=rqdo]':'[data-act=rqmode]');if(e)e.focus({preventScroll:true})},
   rqdo:b=>{const q=db.requests.find(x=>x.id===S.rq),ok=b.dataset.v==='ok',n=(S.rqn||'').trim();if(!q||q.st!=='pending'){toast('이미 처리된 요청입니다.');return}
     if(!ok&&!n){const e=$('#rqe');e.textContent='반려 사유를 적어 주세요.';e.hidden=false;$('#rqn').focus();return}
@@ -195,7 +199,7 @@ Object.assign(ACT,{
   spick:b=>{S.ss=b.dataset.id;render();const n=document.querySelector(`[data-act=spick][data-id="${S.ss}"]`);if(n)n.focus({preventScroll:true})},
   /* 사용자 관리 */
   utab:b=>{S.ut=b.dataset.v;render()},
-  upick:b=>{S.us=b.dataset.id;S.ud=null;keep();toPane()},
+  upick:b=>{S.ud=null;pickIn('us',b.dataset.id)},
   ureset:()=>{S.ud=null;keep()},
   ucancel:b=>{const u=db.users.find(x=>x.id===b.dataset.id);if(!u||!u.next)return;S.ud=null;done(API.userSave(u.id,{cancel:true}),u.name+' 님의 예정된 발령을 취소했습니다.')},
   usave:b=>{const u=db.users.find(x=>x.id===b.dataset.id),d=S.ud,bad=t=>{const e=$('#ude');e.textContent=t;e.hidden=false};if(!u||!d)return;
@@ -219,6 +223,7 @@ Object.assign(ACT,{
   reqcancel:b=>done(API.reqCancel(b.dataset.id),'구입 요청을 취소했습니다.')
 });
 /* 관리자 화면의 선택·검색 칸 */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!D.open&&!e.defaultPrevented&&$('#pane')&&!e.target.closest('.cbx'))ACT.pclose()});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(!k||t.tagName!=='SELECT')return;S[k]=t.value;if(k==='br')S.bs='';if(k==='as')S.rq='';render();const n=document.querySelector(`[data-adm="${k}"]`);if(n)n.focus({preventScroll:true})});
 /* 찾기: 글자를 쓰는 대로 결과 칸만 다시 그린다 (입력칸은 그대로 두어 한글 입력이 끊기지 않게 한다) */
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.adm;if(k&&t.type==='search'&&$('#admres')){S[k]=t.value;$('#admres').innerHTML=k==='uq'?userList():buyList();return}

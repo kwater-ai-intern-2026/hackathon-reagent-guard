@@ -41,3 +41,15 @@
 /* 사용량 적기 */
 .list td .sp{display:block;min-height:28px;color:var(--blue);font-weight:400}
 .spv{gap:18px}.spv p{font-size:18px;line-height:1.7}.lnk{min-height:32px}
+
+/* ===== 눌러서 쓰는 UI에는 글자·그림이 파랗게 선택되거나 터치 잔상이 남지 않게 한다 =====
+   본문, 제목, 표, 입력창은 그대로 선택·복사할 수 있다 */
+html{-webkit-tap-highlight-color:transparent}   /* 모바일에서 누를 때 번쩍이는 잔상 */
+button,summary,select,[data-act],[role=button],[role=option],[role=tab],label.pick,label.okbox,label.vopt,label:has(>input[type=checkbox]),label:has(>input[type=radio]),
+.btn,.lnk,.chip,.cnt,.cg,.sg,.sidetab,aside,#tip,#toast,#shade,.sr,.cbx-t,.cbx-x{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,summary,[data-act],[role=button],[role=option],[role=tab],label.pick,label.okbox,label.vopt,.btn,.lnk,.sidetab,.cbx-t,.cbx-x{touch-action:manipulation}   /* 두 번 누르면 확대되는 지연 제거 */
+img,svg,picture,canvas.ico,.ico,.rd{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+/* 선택·복사가 필요한 곳은 위 규칙이 덮지 않게 다시 열어 둔다 */
+input,textarea,[contenteditable=true],aside input,.cbx input{-webkit-user-select:text;user-select:text}
+button::selection,summary::selection,[data-act]::selection{background:transparent}
